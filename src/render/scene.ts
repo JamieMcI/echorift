@@ -1,0 +1,53 @@
+import * as THREE from 'three'
+import type { Quat } from '../quat'
+import { cameraQuaternion } from '../quat'
+import type { WorldState } from '../sim/world'
+import { EYE_HEIGHT, HORIZONTAL_FOV_DEG, MAX_PIXEL_RATIO } from '../tuning'
+import { verticalFovDegrees } from './fov'
+import { createLandscape } from './landscape'
+
+export type View = {
+  render: (world: WorldState, headingDeg: number, pitchDeg: number, orientation: Quat | null) => void
+  resize: () => void
+}
+
+export function createView(stage: HTMLElement): View {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  if (!renderer.getContext()) throw new Error('WebGL unavailable')
+  renderer.outputColorSpace = THREE.SRGBColorSpace
+  renderer.toneMapping = THREE.ACESFilmicToneMapping
+  renderer.toneMappingExposure = 1.05
+  renderer.setClearColor(0x05060a)
+  const canvas = renderer.domElement
+  stage.prepend(canvas)
+
+  const scene = new THREE.Scene()
+  scene.background = new THREE.Color(0x05060a)
+  const camera = new THREE.PerspectiveCamera(60, 1, 0.08, 800)
+  camera.position.set(0, EYE_HEIGHT, 0)
+  const landscape = createLandscape(scene)
+
+  const resize = (): void => {
+    const width = Math.max(stage.clientWidth, 1)
+    const height = Math.max(stage.clientHeight, 1)
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, MAX_PIXEL_RATIO))
+    renderer.setSize(width, height, false)
+    camera.aspect = width / height
+    camera.fov = verticalFovDegrees(HORIZONTAL_FOV_DEG, camera.aspect)
+    camera.updateProjectionMatrix()
+  }
+  const observer = new ResizeObserver(resize)
+  observer.observe(stage)
+  resize()
+
+  return {
+    resize,
+    render(world, headingDeg, pitchDeg, orientation) {
+      const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
+      camera.quaternion.set(aim.x, aim.y, aim.z, aim.w)
+      landscape.firmament.position.copy(camera.position)
+      landscape.update(world)
+      renderer.render(scene, camera)
+    },
+  }
+}

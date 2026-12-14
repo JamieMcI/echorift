@@ -1,29 +1,33 @@
 # EchoRift experiments
 
-These are proposed playtests. Record the device, what surprised you and one change to try after each.
+Record the device, what surprised you and one change to try after each playtest. Steps 2–5 are proposals.
 
 ## 1. The Window
 
-Build a portrait view into a dark 360° landscape with three distinct fixed landmarks and one slowly orbiting light. Include Start, Recenter, motion input and mouse or touch drag. Leave out scoring, sound and collision logic.
+**Complete.** The first playtest confirmed the phone works as a moving window into a persistent landscape. Preserve the scene, orientation controls, recentering and desktop fallback as the court takes shape.
 
-**Try it** — Turn right, pass a landmark, then turn back. It should stay put while the light keeps moving. Cross north without a jump. Deny motion access and repeat by dragging.
+## 2. The Catch
 
-## 2. The Hunt
+**Next. Play in silence.** Work through three short drills in the existing world.
 
-Add headphones, mute and three orbs with distinct voices. Begin with one. Look away, listen, point and check the screen. Repeat with all three. Compare turning head and phone together with moving only the phone. Note wrong-way turns and whether the target was visible on the first try.
+1. **Read the room.** Add the [visible court](GAMEPLAY.md#reading-the-court) and send a slow fireball toward a wall. Pause just before impact and ask which floor seam it will cross next. Repeat from a different viewing angle. If players guess wrong, adjust perspective and landmarks before adding aim aids.
+2. **Place a shot.** Deflect once, catch once, then hit a practice target directly and off a side wall. Repeat the bank shot from the same heading. Watch for a player deliberately setting up the rebound.
+3. **Feel the pressure.** Run the [paired arrival drill](GAMEPLAY.md#first-playtest). Turn away from the second ball. Can you tell which way to turn and how urgently from the edge glow alone?
 
-## 3. The Catch
+Move on when players can predict a rebound and sometimes choose to block even when they could catch.
 
-Run the [paired arrival drill](GAMEPLAY.md#first-playtest). Test a block, a quick catch and throw, then a delayed throw. The second ball should punish the delay. Check that lifting early never launches a ball.
+## 3. The Arena
 
-## 4. The Arena
+Keep sound off. Add breakable panels, a core, a simple opponent and immediate rematches. Try a direct hit and a bank shot through a gap. Check that players can distinguish a panel that breaks from a wall that reflects. Do they ask for another round?
 
-Add panels, a core, a simple opponent and rematch. Try one round with audible gaps and one without. Keep the cue if it helps players aim without masking incoming balls.
+## 4. The Hunt
+
+Add spatial sound, distinct voices and mute. Replay the same rally with visuals alone, then with headphones. Does hearing the bounce help you turn earlier? Try locating one ball by ear with the image hidden before adding more. Compare moving just the wrist with turning head and phone together. Keep the silent game playable.
 
 ## 5. The Duel
 
-Connect two phones in a private room. Play on separate networks. Compare the result of a close catch on both screens, interrupt one connection and try a rematch. Both players should agree on the winner and start fresh.
+Connect two phones in a private room on separate networks. Compare a close catch and a bank shot on both screens. Interrupt one connection and try a rematch. Both players should agree on the winner and start fresh.
 
-## First Cursor prompt
+## Next Cursor prompt
 
-Read AGENTS.md and implement only The Window. Include setup commands and an HTTPS phone test checklist. Verify the build and report which checks still need a real phone.
+Read AGENTS.md and the design docs. Preserve The Window. Implement only Experiment 2, The Catch, starting with a readable court and a predictable rebound. Add the target, catch and release, then the two-ball drill and directional edge glow. Keep it silent. Verify the build and give us a short phone playtest.

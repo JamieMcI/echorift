@@ -1,6 +1,6 @@
 # Proposed architecture
 
-Start with Vite, TypeScript and Three.js in a portrait browser. Add Web Audio in the second experiment. Use an HTTPS preview for phones and local development on Mac. No camera feed is needed.
+Start with Vite, TypeScript and Three.js in a portrait browser. Keep Experiments 2 and 3 silent. Add Web Audio in Experiment 4, The Hunt. Use an HTTPS preview for phones and local development on Mac. No camera feed is needed.
 
 ## One world, several views
 
@@ -9,6 +9,14 @@ Start with Vite, TypeScript and Three.js in a portrait browser. Add Web Audio in
 - **Rendering** reads world state each frame. Use Y up and forward along negative Z. Define positive heading toward the right. Convert horizontal field of view to vertical for the camera using the current aspect ratio. Wrap heading differences across the 0° boundary.
 - **Audio** gives each ball a persistent spatial source using HRTF panning. Update from the same positions as graphics, including offscreen objects. Ramp gain on transitions and provide mute. Phone direction approximates head direction. Turning only the wrist will shift the apparent sound field. Test this explicitly.
 - **Networking later** sends timestamped aim and button transitions to a room server over WebSockets. Let the server resolve contacts and broadcast snapshots. Show local aim immediately. Test delayed catches before adding more players.
+
+## Court and cues
+
+Define the court once in world coordinates. Generate wall meshes, rails, floor seams and collision planes from those dimensions. Keep the camera independent of the court. Recenter changes the view without changing the rebound.
+
+For each simulation step, sweep the ball center to the earliest wall contact, allowing for radius. Advance to contact, reflect the velocity component perpendicular to that face, then use the remaining time. At a simultaneous rectangular corner hit, reverse both horizontal components once. Emit one impact event with position, surface and ball ID. Use it for the flash now and spatial sound later.
+
+For each free ball, project its current path to the next wall or defensive arc, whichever comes first. If it reaches the defense first, use time to that crossing for urgency. Recompute on each tick. Select the edge by signed wrapped bearing relative to camera yaw. Check horizontal visibility using the actual field of view. Smooth the transition at the frame edge and keep the previous side near directly behind to avoid flicker. Reduce to the earliest threat per side. Draw the glow in screen space independently of wall lighting.
 
 ## Browser lifecycle
 

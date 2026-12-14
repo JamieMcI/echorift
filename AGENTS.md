@@ -1,7 +1,9 @@
 # Working on EchoRift
 
-Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). Start with The Window unless the requested task specifies another scope.
+Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). Preserve The Window and work on Experiment 2, The Catch, unless the requested task specifies another scope.
 
+- Keep The Catch and The Arena playable in silence. Introduce audio in The Hunt. Preserve the ability to drive visuals and audio independently.
+- Derive visible walls and collisions from the same geometry. Test straight, shallow and corner impacts, edge glow on both sides, and cue removal on entry or deflection.
 - Inspect existing files and changes before editing. Preserve collaborators' work.
 - Keep each experiment independently playable. Defer multiplayer, native apps and VR until requested.
 - Favor small TypeScript modules and original procedural visuals and sounds. Keep simulation independent of rendering and sound.

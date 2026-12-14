@@ -18,6 +18,13 @@ For each simulation step, sweep the ball center to the earliest wall contact, al
 
 For each free ball, project its current path to the next wall or defensive arc, whichever comes first. If it reaches the defense first, use time to that crossing for urgency. Recompute on each tick. Select the edge by signed wrapped bearing relative to camera yaw. Check horizontal visibility using the actual field of view. Smooth the transition at the frame edge and keep the previous side near directly behind to avoid flicker. Reduce to the earliest threat per side. Draw the glow in screen space independently of wall lighting.
 
+## Experiment 2B implementation
+
+- **Modes.** Share one simulation. Planar mode constrains flight and aim to the horizontal plane. In 3D use yaw and pitch, including vertical drag on Mac. Add floor and ceiling to the same swept collision solver. Reverse all contacted normal components at a corner. No gravity.
+- **Dome.** Use concentric radii centered on the player. Resolve inbound crossings in time order. Test shield coverage by angular distance from aim at the outer shell, then map the inner shell intersection to a stable tile ID. An occupied shield skips interception. Consume a ball on tile damage and let a later hit through a gap register a breach.
+- **Capture.** Store incoming speed and simulation time at contact. Sample the [charge curve](GAMEPLAY.md#charging-a-throw) on release. Freeze elapsed charge while paused. Keep visual growth separate from collision radius. Offset the held center outward enough to clear the shield even at maximum size. Spawn the outgoing ball clear of the shield along aim. Cap successive charged returns at a tunable absolute speed for playtesting.
+- **3D glow.** Replace yaw-only cues in 3D. Predict the next dome crossing before a wall hit. Project the threatening ball into camera space and use both view angles to choose the nearest edge or corner toward it. Handle behind-camera bearings without mirroring. Keep independent threats visible and re-evaluate after rebounds.
+
 ## Browser lifecycle
 
 Offer a Start button. Request orientation permission where required directly from that gesture. Once audio exists, unlock it in the same gesture before awaiting permission. Provide drag controls when sensors are absent, denied or silent. Separate drag and catch inputs in fallback mode, for example drag plus Space on Mac or a dedicated hold pad on touch.

@@ -1,19 +1,40 @@
 # The catch or block decision
 
-The first rally uses horizontal movement inside a 3D landscape. Hold the phone upright. Turn to move the shield along a defensive arc. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
+Planar practice uses yaw alone. In 3D, add phone tilt for elevation. Hold the phone upright. Turn to move the shield along a defensive arc. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
 
 | At contact | Outcome |
 | --- | --- |
-| Aligned, thumb up | Reflect the ball immediately. Stay ready for the next one. |
-| Aligned, thumb down | Catch one ball. It contracts into a pulsing orb below the aiming line. |
+| Aligned, thumb up | Reflect immediately at unchanged speed. Stay ready for the next one. |
+| Aligned, thumb down | Catch one ball. It contracts into a pulsing orb outside the shield. |
 | Already holding a ball | A second ball passes through to your defenses, even if aligned. |
 | Outside the shield | The ball continues toward the wall or exposed core. |
 
-While holding, turn to aim. Lift your thumb to throw along the current horizontal heading. Reopen the shield immediately. Releasing before contact simply disarms the catch. Keep the thumb clear of the aiming line by accepting a press anywhere on the play surface.
+While holding, turn to aim. Lift your thumb to throw along the current aim direction. Reopen the shield immediately. Releasing before contact simply disarms the catch. Keep the thumb clear of the aiming line by accepting a press anywhere on the play surface.
+
+## The Fortress
+
+Stand at the core inside a translucent hemispherical dome. Looking outward, the layers are your viewpoint, destructible tiles, movable shield, held orb, open court, opposing shield, opposing dome and opposing core. Use a practice target until opponents arrive.
+
+Turn left or right and tilt up or down. The shield slides across the outside of the dome, directly under your aim. Start with a reachable front patch of 120° wide by 70° high. Keep practice arrivals inside that patch. Preserve faint tile seams so you can tell which tile you are covering without losing sight of the court.
+
+A missed save breaks one intact tile. A few fragments drift inward and the opening persists. A later ball through that opening exposes the core to a hit. In practice, signal a breach and allow reset. The shield can still cover a hole.
+
+## Charging a throw
+
+At contact the caught orb stops traveling and compresses. Keep it floating beyond the shield on the arena side. As it grows, brighten its glow, spill light onto nearby tiles and let fine tendrils escape. A pulse marks parity with incoming speed. At full charge, hold a restless bright state while keeping the aiming line readable.
+
+| Time since capture | Launch speed relative to incoming speed |
+| --- | --- |
+| Immediate release | 50% |
+| 0.5 s | 100% |
+| 1 s | 150% |
+| 2 s and beyond | 200% |
+
+These are tuning values. Interpolate between rows. A quick throw changes the rhythm. Waiting buys power and aiming time while leaving every tile exposed. At full charge the player still chooses when to release.
 
 ## Reading the court
 
-Try a rectangular court floating in the existing landscape. Start near the middle of one short end, looking toward a distant target. Keep the ball on a horizontal plane slightly below eye level so the floor gives its path depth.
+Try a rectangular court floating in the existing landscape. Start near the middle of one short end, looking toward a distant target. In 2D keep flight on a horizontal plane. In 3D add a transparent ceiling with a luminous rim and seams matching the floor. Allow deliberate high and low throws. Floor, ceiling and side walls reflect equally with no gravity.
 
 - Trace each transparent side wall with a continuous low rail, evenly spaced uprights and a fine line at ball height. Join adjacent faces at unmistakable corner posts. Carry faint floor seams from one rail to the other. Keep distant scenery dimmer.
 - Give the fireball a short fading trail and a pool of light directly below it. A shallow approach should skim along the wall. A square hit should come straight back. Keep speed constant and angles symmetric about the wall normal.
@@ -24,9 +45,9 @@ Try a rectangular court floating in the existing landscape. Start near the middl
 
 The wall flash tells you where a bounce happened. The edge glow tells you where to turn now.
 
-When an incoming fireball threatens your defense outside the view, feather its color inward from the left or right edge along the shortest turn toward it. Start faint and narrow. Brighten and widen as time to impact shrinks. Keep the center clear. Fade as the ball enters view and clear the cue when it stops threatening you. Reassess after every bounce.
+When an incoming fireball threatens your defense outside the view, feather its color inward from the edge toward its current bearing. In 3D include top, bottom and corners, so a high threat to the right lights the upper-right corner. Start faint and narrow. Brighten and widen as time to impact shrinks. Keep the center clear. Fade as the ball enters view and clear the cue when it stops threatening you. Reassess after every bounce.
 
-Both edges can glow at once. On the same side, give priority to the soonest arrival. Keep warning about other balls during a catch. A held ball never lights its own edge.
+Multiple edges can glow at once. On the same side, give priority to the soonest arrival. Keep warning about other balls during a catch. A held ball never lights its own edge.
 
 ## First playtest
 

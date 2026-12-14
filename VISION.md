@@ -17,4 +17,10 @@ How long can you afford to aim?
 
 First make a silent rally satisfying. Then put on headphones and hear the second ball ricochet before the edge of the screen lights up. Eventually, try closing your eyes and playing by ear alone. Sight, sound and both together should draw on the same world and rules.
 
-[The Window](ROADMAP.md#1-the-window) passed its first playtest. Next comes [The Catch](ROADMAP.md#2-the-catch). See [Gameplay](GAMEPLAY.md) for the rules, [Architecture](ARCHITECTURE.md) for implementation and [AGENTS.md](AGENTS.md) for coding guidance.
+[The Window](ROADMAP.md#1-the-window) passed its first playtest. The Catch is working. Next comes [The Fortress](ROADMAP.md#2b-the-fortress).
+
+You stand inside a translucent hemispherical dome. Turn or tilt the phone to slide a shield over its outer surface. A caught orb floats on the arena side of the shield, growing brighter as you hold it. Through the tiles, you can see a high bank shot opening up. Can you take another half second to charge before the next ball breaks through?
+
+The dome and orb placement are settled. The experiment asks whether adding height makes that decision more interesting and still feels comfortable one-handed.
+
+See [Gameplay](GAMEPLAY.md) for the rules, [Architecture](ARCHITECTURE.md) for implementation and [AGENTS.md](AGENTS.md) for coding guidance.

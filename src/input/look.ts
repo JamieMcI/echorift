@@ -15,6 +15,7 @@ export type LookController = {
   clearPointer: () => void
   recenter: () => void
   orientation: () => Quat | null
+  usesOrientation: () => boolean
 }
 
 function screenAngleDegrees(): number {
@@ -37,8 +38,8 @@ function requestOrientationPermission(): Promise<'granted' | 'denied'> | null {
 function pointerHint(): string {
   const fine = window.matchMedia('(pointer: fine)').matches
   return fine
-    ? 'Click the view, then move the mouse. Esc releases the cursor.'
-    : 'Drag sideways to turn.'
+    ? 'Move the mouse to look. Hold Space to catch. Esc releases the cursor.'
+    : 'Drag to turn. Hold the pad to catch.'
 }
 
 export function createLook(options: {
@@ -115,7 +116,7 @@ export function createLook(options: {
   function onPointerDown(event: PointerEvent): void {
     if (!started || usingOrientation) return
     const target = event.target
-    if (target instanceof Element && target.closest('#recenter')) return
+    if (target instanceof Element && target.closest('#recenter, #hold')) return
     if (event.pointerType === 'mouse' && !lockFailed && document.pointerLockElement !== options.stage) {
       const request = options.stage.requestPointerLock()
       void Promise.resolve(request).catch(() => {
@@ -216,6 +217,9 @@ export function createLook(options: {
     },
     orientation() {
       return usingOrientation ? orientationQuat : null
+    },
+    usesOrientation() {
+      return usingOrientation
     },
   }
 }

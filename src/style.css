@@ -58,7 +58,7 @@ body {
 #recenter,
 #intro,
 #look-hint {
-  z-index: 2;
+  z-index: 3;
 }
 
 #heading {
@@ -148,10 +148,40 @@ button {
   pointer-events: none;
 }
 
+.edge {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+}
+
+#edge-left {
+  left: 0;
+  background: linear-gradient(to right, var(--glow, transparent), transparent 78%);
+}
+
+#edge-right {
+  right: 0;
+  background: linear-gradient(to left, var(--glow, transparent), transparent 78%);
+}
+
+#hold {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  min-width: 7.5rem;
+}
+
 #intro[hidden],
 #look-hint[hidden],
 #heading[hidden],
-#recenter[hidden] {
+#recenter[hidden],
+#hold[hidden] {
   display: none !important;
 }
 

@@ -49,3 +49,26 @@ export const WANDERER = {
   degreesPerSecond: 4,
   color: 0xf4e2a8,
 } as const
+
+/**
+ * Rectangular practice court, in world meters.
+ * The player stands near the middle of the near short end (positive Z)
+ * and looks toward the far wall (negative Z) at the start.
+ * Collision insets and meshes both come from these values.
+ */
+export const COURT = {
+  halfWidth: 8,
+  nearZ: 5,
+  farZ: -26,
+  ballRadius: 0.34,
+  ballAltitude: 1.12,
+  shieldRadius: 4.6,
+  shieldWidthDeg: 20,
+  targetHalfWidth: 1.6,
+  throwSpeed: 8,
+} as const
+
+export const FIREBALL = {
+  amber: 0xff9a3c,
+  blue: 0x8eb7ff,
+} as const

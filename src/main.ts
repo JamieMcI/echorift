@@ -1,7 +1,10 @@
 import { wrapDegrees } from './angles'
+import { createCatchInput } from './input/catch'
 import { createLook } from './input/look'
+import { paintEdge } from './render/courtView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
+import { createRally, stepRally } from './sim/rally'
 import { createWorld, stepWorld } from './sim/world'
 import { FIXED_STEP_SECONDS } from './tuning'
 import './style.css'
@@ -19,16 +22,24 @@ const hint = required('#hint', HTMLElement)
 const lookHint = required('#look-hint', HTMLElement)
 const heading = required('#heading', HTMLElement)
 const recenterButton = required('#recenter', HTMLButtonElement)
+const hold = required('#hold', HTMLButtonElement)
+const edgeLeft = required('#edge-left', HTMLElement)
+const edgeRight = required('#edge-right', HTMLElement)
+const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Esc releases the cursor. R recenters.'
-  : 'Turn the phone to look. Start allows motion.'
+  ? 'Click the view, then move the mouse. Hold Space to catch. R recenters.'
+  : 'Turn the phone to look. Hold the glass to catch.'
 
 const world = createWorld()
+const rally = createRally()
 const clock = createClock()
 let started = false
 let hidden = document.hidden
 let lastNow = 0
+let catchArmed = false
+let gripValid = false
+let releaseQueued = false
 
 let view: ReturnType<typeof createView>
 try {
@@ -49,6 +60,26 @@ const look = createLook({
   },
 })
 
+const catchInput = createCatchInput({
+  stage,
+  pad: hold,
+  active: () => started && !hidden,
+  orientation: () => look.usesOrientation(),
+  onPress() {
+    catchArmed = true
+    gripValid = true
+  },
+  onRelease() {
+    catchArmed = false
+    releaseQueued = true
+  },
+  onCancel() {
+    catchArmed = false
+    gripValid = false
+    releaseQueued = false
+  },
+})
+
 function formatHeading(degrees: number): string {
   const shown = Math.round(wrapDegrees(degrees)) % 360
   return `${shown.toString().padStart(3, '0')}°`
@@ -59,11 +90,25 @@ function frame(now: number): void {
   lastNow = now
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
-    for (let i = 0; i < steps; i += 1) stepWorld(world, FIXED_STEP_SECONDS)
+    for (let i = 0; i < steps; i += 1) {
+      stepWorld(world, FIXED_STEP_SECONDS)
+      stepRally(rally, FIXED_STEP_SECONDS, {
+        aimHeadingDeg: look.aim.headingDeg,
+        catchArmed,
+        release: i === 0 && releaseQueued,
+        gripValid,
+      })
+    }
+    releaseQueued = false
   } else {
     resetClock(clock)
   }
-  view.render(world, look.aim.headingDeg, look.aim.pitchDeg, look.orientation())
+  hold.hidden = look.usesOrientation() || !coarsePointer
+  const leftCue = rally.cues.find((cue) => cue.side === 'left')
+  const rightCue = rally.cues.find((cue) => cue.side === 'right')
+  paintEdge(edgeLeft, leftCue)
+  paintEdge(edgeRight, rightCue)
+  view.render(world, rally, look.aim.headingDeg, look.aim.pitchDeg, look.orientation())
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }
@@ -95,6 +140,7 @@ window.addEventListener('keydown', (event) => {
 document.addEventListener('visibilitychange', () => {
   hidden = document.hidden
   look.clearPointer()
+  catchInput.cancel()
   resetClock(clock)
   lastNow = 0
 })

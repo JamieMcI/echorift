@@ -1,13 +1,21 @@
 import * as THREE from 'three'
 import type { Quat } from '../quat'
 import { cameraQuaternion } from '../quat'
+import type { RallyState } from '../sim/rally'
 import type { WorldState } from '../sim/world'
 import { EYE_HEIGHT, HORIZONTAL_FOV_DEG, MAX_PIXEL_RATIO } from '../tuning'
+import { createCourtView } from './courtView'
 import { verticalFovDegrees } from './fov'
 import { createLandscape } from './landscape'
 
 export type View = {
-  render: (world: WorldState, headingDeg: number, pitchDeg: number, orientation: Quat | null) => void
+  render: (
+    world: WorldState,
+    rally: RallyState,
+    headingDeg: number,
+    pitchDeg: number,
+    orientation: Quat | null,
+  ) => void
   resize: () => void
 }
 
@@ -26,6 +34,7 @@ export function createView(stage: HTMLElement): View {
   const camera = new THREE.PerspectiveCamera(60, 1, 0.08, 800)
   camera.position.set(0, EYE_HEIGHT, 0)
   const landscape = createLandscape(scene)
+  const court = createCourtView(scene)
 
   const resize = (): void => {
     const width = Math.max(stage.clientWidth, 1)
@@ -42,11 +51,12 @@ export function createView(stage: HTMLElement): View {
 
   return {
     resize,
-    render(world, headingDeg, pitchDeg, orientation) {
+    render(world, rally, headingDeg, pitchDeg, orientation) {
       const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
       camera.quaternion.set(aim.x, aim.y, aim.z, aim.w)
       landscape.firmament.position.copy(camera.position)
       landscape.update(world)
+      court.update(rally, headingDeg)
       renderer.render(scene, camera)
     },
   }

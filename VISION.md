@@ -1,22 +1,20 @@
 # EchoRift
 
-Your headphones reveal the whole arena. Your phone shows the sliver you're facing.
+Your phone is a narrow window into a much larger world. The landscape stretches to the horizon. The game takes place inside a court you can see through.
 
-A low whistle passes your left ear. You turn the phone and catch a streak of amber crossing the horizon. You hold your thumb against the glass as it arrives. The whistle settles into a crackle in your hand. Across the rift, a gap in a rival's defenses is humming. As you line up the throw, a second whistle starts getting louder.
+An amber fireball skims toward the right wall. From the angle of its trail against the rail, you can tell it will cross in front of you. You turn to meet it, thumb down. The fireball contracts into your shield. You spot a bank shot around your opponent's last panel. A blue glow starts building along the left edge of the glass.
 
 How long can you afford to aim?
 
 ## What we want to feel
 
-- **Discovery.** Hear something before you see it. Turn away and it keeps moving. Find it again where your ears told you it would be.
-- **Control.** One hand, one touch surface. A small turn should feel as precise as turning a physical dial.
+- **Place.** Turn away and the court stays put. A corner, a floor seam and a distant landmark help you find your bearings again.
+- **Mastery.** Read the wall, anticipate the bounce and arrive ahead of the ball. A good bank shot should be repeatable.
 - **Tension.** A block buys time. A catch buys control at the cost of an exposed defense.
-- **Company.** Two people in different places can learn each other's habits, bluff, and ask for one more round.
+- **Company.** Two people in different places can learn each other's habits, bluff and ask for one more round.
 
-Start with a dark horizon, a few luminous landmarks and plenty of silence between sounds. Give each moving object a voice you can recognize with your eyes closed. Let a successful catch change the music of the scene.
+## Three ways to play
 
-## First question
+First make a silent rally satisfying. Then put on headphones and hear the second ball ricochet before the edge of the screen lights up. Eventually, try closing your eyes and playing by ear alone. Sight, sound and both together should draw on the same world and rules.
 
-Can a player hear an object outside the frame, turn toward it, and feel that it was there all along?
-
-Start with [The Window](ROADMAP.md#1-the-window). See [Gameplay](GAMEPLAY.md) for the first rally, [Architecture](ARCHITECTURE.md) for the proposed implementation and [AGENTS.md](AGENTS.md) for coding guidance.
+[The Window](ROADMAP.md#1-the-window) passed its first playtest. Next comes [The Catch](ROADMAP.md#2-the-catch). See [Gameplay](GAMEPLAY.md) for the rules, [Architecture](ARCHITECTURE.md) for implementation and [AGENTS.md](AGENTS.md) for coding guidance.

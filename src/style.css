@@ -16,6 +16,8 @@ body {
   height: 100%;
   background: #000;
   color: var(--ink);
+  touch-action: none;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {

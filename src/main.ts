@@ -9,6 +9,24 @@ import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/four
 import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
 import './style.css'
 
+function lockViewportScale(): void {
+  const blockPinch = (event: Event) => event.preventDefault()
+  document.addEventListener('gesturestart', blockPinch)
+  document.addEventListener('gesturechange', blockPinch)
+  document.addEventListener('gestureend', blockPinch)
+  document.addEventListener('touchmove', (event) => {
+    if (event.touches.length > 1) event.preventDefault()
+  }, { passive: false })
+  let lastTap = 0
+  document.addEventListener('touchend', (event) => {
+    const now = Date.now()
+    if (now - lastTap < 300) event.preventDefault()
+    lastTap = now
+  }, { passive: false })
+}
+
+lockViewportScale()
+
 function required<T extends Element>(selector: string, kind: new () => T): T {
   const node = document.querySelector(selector)
   if (!(node instanceof kind)) throw new Error(`Missing ${selector}`)

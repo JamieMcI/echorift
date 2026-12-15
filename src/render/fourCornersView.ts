@@ -2,11 +2,12 @@ import * as THREE from 'three'
 import { degToRad } from '../angles'
 import { chargeRatio } from '../sim/charge'
 import {
-  BALL_COLORS, COURT_HEIGHT, GUARD_RADIUS, PERIMETER, SEATS, SHIELD_ANGLE, TILE_ANGLE,
+  BALL_COLORS, COURT_HEIGHT, GUARD_RADIUS, PERIMETER, SEATS, SHIELD_ANGLE,
   TILE_COUNT, direction, threatFor, tileHeading, type FourCorners,
 } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
 import { observatory } from './observatory'
+import { createArmor } from './armor'
 import { createLens } from './lens'
 import { createFireTrail } from './fireTrail'
 import { createBankRipples } from './bankRipple'
@@ -14,30 +15,6 @@ import { createBankRipples } from './bankRipple'
 const ALT = COURT.ballAltitude
 // A threatened tile should be readable with time to place a 20° shield.
 const TILE_WARNING_LEAD = 1.65
-
-function tileGeometry(seat: number, tile: number, row: number): THREE.BufferGeometry {
-  const vertices = []
-  const indices = []
-  for (let y = 0; y <= 5; y++) {
-    for (let x = 0; x <= 6; x++) {
-      const bevel = seat !== 0 && (x === 0 || x === 6 || y === 0 || y === 5)
-      const radius = FORTRESS.glass - (bevel ? .065 : 0)
-      const pitch = degToRad(row * 30 + .25 + [0,1,10,19.5,28.5,29.5][y])
-      const radial = direction(tileHeading(seat, tile) + (x / 6 - 0.5) * (TILE_ANGLE - 0.8))
-      vertices.push(radial.x * radius * Math.cos(pitch), radius * Math.sin(pitch),
-        radial.z * radius * Math.cos(pitch))
-      if (x < 6 && y < 5) {
-        const i = y * 7 + x
-        indices.push(i, i + 1, i + 7, i + 1, i + 8, i + 7)
-      }
-    }
-  }
-  const geo = new THREE.BufferGeometry()
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
-  geo.setIndex(indices)
-  geo.computeVertexNormals()
-  return geo
-}
 
 export function createFourCornersView() {
   const scene = new THREE.Scene()
@@ -90,49 +67,6 @@ export function createFourCornersView() {
 
   const guardSize = GUARD_RADIUS * Math.tan(degToRad(SHIELD_ANGLE / 2))
   const localLens = createLens(guardSize)
-  const seats = SEATS.map((seat, index) => {
-    const root = new THREE.Group()
-    root.position.set(seat.center.x, 0, seat.center.z)
-    scene.add(root)
-    const shell = new THREE.Group()
-    root.add(shell)
-    const tiles = Array.from({ length: TILE_COUNT }, (_, tile) => {
-      return Array.from({ length: 3 }, (_, row) => {
-        const material = new THREE.MeshStandardMaterial({
-          color: [0x77c9ff, 0x10b678, 0xe56821, 0x983eeb][index], roughness: index === 0 ? 0.3 : 0.38, flatShading: index !== 0,
-          metalness: index === 0 ? 0.07 : 0.26, side: THREE.DoubleSide,
-          transparent: index === 0, opacity: index === 0 ? 0.045 : 1,
-          depthWrite: index !== 0, emissive: seat.color, emissiveIntensity: 0,
-        })
-        const mesh = new THREE.Mesh(tileGeometry(index, tile, row), material)
-        shell.add(mesh)
-        return mesh
-      })
-    })
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.22, 32),
-      new THREE.MeshStandardMaterial({ color: 0x293547, metalness: 0.5, roughness: 0.32 }))
-    plinth.position.y = 0.11
-    root.add(plinth)
-    const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 1),
-      new THREE.MeshStandardMaterial({ color: seat.color, emissive: seat.color, emissiveIntensity: 1.35 }))
-    core.position.y = ALT
-    root.add(core)
-    const shield = new THREE.Group()
-    if (index === 0) {
-      shield.add(localLens.lens)
-      core.visible = plinth.visible = false
-    } else {
-      shield.add(new THREE.Mesh(new THREE.CircleGeometry(guardSize, 48), new THREE.MeshBasicMaterial({
-        color: seat.color, transparent: true, opacity: 0.085, depthWrite: false, side: THREE.DoubleSide,
-      })))
-      shield.add(new THREE.Mesh(new THREE.RingGeometry(guardSize * 0.96, guardSize, 48),
-        new THREE.MeshBasicMaterial({ color: seat.color, side: THREE.DoubleSide })))
-    }
-    root.add(shield)
-    return { tiles, core, shield }
-  })
-
-  const orbGeo = new THREE.IcosahedronGeometry(COURT.ballRadius, 1)
   const halo = (() => {
     const size = 64
     const data = new Uint8Array(size * size * 4)
@@ -148,6 +82,42 @@ export function createFourCornersView() {
     texture.needsUpdate = true
     return texture
   })()
+  const seats = SEATS.map((seat, index) => {
+    const root = new THREE.Group()
+    root.position.set(seat.center.x, 0, seat.center.z)
+    scene.add(root)
+    const shell = new THREE.Group()
+    root.add(shell)
+    const armor = createArmor(index, environment.grainMap, halo)
+    const tiles = Array.from({ length: TILE_COUNT }, (_, tile) => {
+      return Array.from({ length: 3 }, (_, row) => {
+        const mesh = armor.plate(tile, row)
+        shell.add(mesh)
+        return mesh
+      })
+    })
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.22, 32),
+      new THREE.MeshStandardMaterial({ color: 0x293547, metalness: 0.5, roughness: 0.32 }))
+    plinth.position.y = 0.11
+    root.add(plinth)
+    armor.core.position.y = ALT
+    root.add(armor.core)
+    const shield = new THREE.Group()
+    if (index === 0) {
+      shield.add(localLens.lens)
+      armor.core.visible = plinth.visible = false
+    } else {
+      shield.add(new THREE.Mesh(new THREE.CircleGeometry(guardSize, 48), new THREE.MeshBasicMaterial({
+        color: seat.color, transparent: true, opacity: 0.085, depthWrite: false, side: THREE.DoubleSide,
+      })))
+      shield.add(new THREE.Mesh(new THREE.RingGeometry(guardSize * 0.96, guardSize, 48),
+        new THREE.MeshBasicMaterial({ color: seat.color, side: THREE.DoubleSide })))
+    }
+    root.add(shield)
+    return { tiles, armor, shield }
+  })
+
+  const orbGeo = new THREE.IcosahedronGeometry(COURT.ballRadius, 1)
   const orbs = Array.from({ length: 2 }, () => {
     const mesh = new THREE.Mesh(orbGeo, new THREE.ShaderMaterial({
       uniforms: { tint: { value: new THREE.Color() }, time: { value: 0 } },
@@ -194,7 +164,7 @@ export function createFourCornersView() {
     update(state: FourCorners, camera: THREE.Camera, effects: { instability: number }) {
       environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
       const threat = threatFor(state, 0)
-      seats.forEach(({ tiles, core, shield }, index) => {
+      seats.forEach(({ tiles, armor, shield }, index) => {
         const corner = state.corners[index]!
         const aim = direction(corner.aim)
         const pitch = state.elevated ? corner.pitch : 0
@@ -216,17 +186,15 @@ export function createFourCornersView() {
         shield.rotation.order = 'YXZ'
         shield.rotation.y = Math.atan2(aim.x, aim.z)
         shield.rotation.x = -climb
-        core.material.emissiveIntensity = corner.alive ? 1.35 : 0
-        core.material.color.setHex(corner.alive ? SEATS[index]!.color : 0x232733)
+        armor.update(state.elapsed, corner.alive)
         tiles.forEach((stack, tile) => stack.forEach((mesh, row) => {
           mesh.visible = !corner.broken.has(tile) && corner.alive
           const warning = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0
           const normal = direction(tileHeading(index, tile))
           const spread = Math.max(0, aim.x * normal.x + aim.z * normal.z) ** 12
           const warmth = charge * 0.32 * spread / (row + 1)
-          mesh.material.emissive.setHex(warmth > warning ? 0xffa064 : SEATS[index]!.color)
-          mesh.material.emissiveIntensity = warning * 1.55 + warmth + (index ? .065 : 0)
-          if (index === 0) mesh.material.opacity = 0.012 + warning * 0.39 + warmth * 0.23
+          mesh.material.uniforms.warning.value = warning
+          mesh.material.uniforms.warmth.value = warmth
         }))
       })
       ceiling.visible = state.elevated

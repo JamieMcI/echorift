@@ -134,6 +134,7 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   floor.rotation.x = -Math.PI/2
   scene.add(floor)
   return {
+    grainMap,
     update(camera: THREE.Camera, alive: boolean[], elapsed: number) {
       sky.position.copy(camera.position)
       // Rotate only the cloud sampling axis around world Y, once per frame.

@@ -4,7 +4,7 @@ import { createLook } from './input/look'
 import { paintEdge } from './render/courtView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
-import { CUE_SIDES, createRally, resetFortress, stepRally } from './sim/rally'
+import { CUE_SIDES, adjustBalls, createRally, resetFortress, stepRally } from './sim/rally'
 import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
 import './style.css'
 
@@ -24,14 +24,17 @@ const controls = required('#controls', HTMLElement)
 const recenterButton = required('#recenter', HTMLButtonElement)
 const heightButton = required('#height', HTMLButtonElement)
 const resetButton = required('#reset', HTMLButtonElement)
+const fewerButton = required('#fewer', HTMLButtonElement)
+const moreButton = required('#more', HTMLButtonElement)
+const ballCount = required('#ball-count', HTMLElement)
 const hold = required('#hold', HTMLButtonElement)
 const breach = required('#breach', HTMLElement)
 const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, HTMLElement)]))
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space to catch. V changes height. X resets the domes. R recenters.'
-  : 'Turn the phone to look. Hold the glass to catch. Height and Reset stay off the glass.'
+  ? 'Click the view, then move the mouse. Hold Space to catch. + and − change the fireballs, up to six. V changes height. X resets the domes. R recenters.'
+  : 'Turn the phone to look. Hold the glass to catch. + and − change the fireballs. Height and Reset stay off the glass.'
 
 const rally = createRally()
 const clock = createClock()
@@ -42,6 +45,11 @@ let catchArmed = false
 let gripValid = false
 let releaseQueued = false
 let elevated = false
+
+function applyBalls(delta: number): void {
+  adjustBalls(rally, delta)
+  ballCount.textContent = String(rally.ballLimit)
+}
 
 function applyHeight(next: boolean): void {
   elevated = next
@@ -140,7 +148,7 @@ function stopPlay(event: Event): void {
   event.preventDefault()
 }
 
-for (const button of [recenterButton, heightButton, resetButton]) {
+for (const button of [recenterButton, heightButton, resetButton, fewerButton, moreButton]) {
   button.addEventListener('pointerdown', stopPlay)
 }
 
@@ -159,11 +167,23 @@ resetButton.addEventListener('click', (event) => {
   resetFortress(rally)
 })
 
+fewerButton.addEventListener('click', (event) => {
+  event.stopPropagation()
+  applyBalls(-1)
+})
+
+moreButton.addEventListener('click', (event) => {
+  event.stopPropagation()
+  applyBalls(1)
+})
+
 window.addEventListener('keydown', (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'r' || event.key === 'R') look.recenter()
   if (event.key === 'v' || event.key === 'V') applyHeight(!elevated)
   if (event.key === 'x' || event.key === 'X') resetFortress(rally)
+  if (event.key === '+' || event.key === '=') applyBalls(1)
+  if (event.key === '-' || event.key === '_') applyBalls(-1)
 })
 
 document.addEventListener('visibilitychange', () => {

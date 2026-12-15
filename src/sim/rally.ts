@@ -3,6 +3,8 @@ import { COURT, FIREBALL, FORTRESS, HORIZONTAL_FOV_DEG, PORTRAIT_WIDTH_OVER_HEIG
 import { launchSpeed } from './charge'
 import {
   advance,
+  ballClimb,
+  ballHeight,
   farSurface,
   headingOf,
   nextContact,
@@ -99,6 +101,8 @@ export type RallyState = {
   breach: boolean
   farCoreGlow: number
   farPasses: number
+  /** How many fireballs the court keeps, including one that is held. */
+  ballLimit: number
 }
 
 type Spawn = {
@@ -172,6 +176,7 @@ export function createRally(): RallyState {
     breach: false,
     farCoreGlow: 0,
     farPasses: 0,
+    ballLimit: 1,
   }
 }
 
@@ -271,8 +276,28 @@ function breakShell(state: RallyState, ball: Fireball, id: string, shell: 'near'
   const list = shell === 'near' ? state.brokenNear : state.brokenFar
   if (!list.includes(id)) list.push(id)
   state.fragments.push(...fragmentBurst(ball.x, ball.y, ball.z, shell))
-  dropBall(state, ball.id)
   flashAt(state, ball, shell === 'near' ? 'near-tile' : 'far-plate')
+}
+
+/** Reflect off a dome and step back into the court so the same shell is not hit again. */
+function bounceShell(ball: Fireball, center: { x: number; y: number; z: number }, elevated: boolean): void {
+  const y = elevated ? ballHeight(ball) : 0
+  const ox = ball.x - center.x
+  const oy = y - center.y
+  const oz = ball.z - center.z
+  const length = Math.hypot(ox, oy, oz) || 1
+  const nx = ox / length
+  const ny = oy / length
+  const nz = oz / length
+  const vy = ballClimb(ball)
+  const dot = ball.vx * nx + vy * ny + ball.vz * nz
+  ball.vx -= 2 * dot * nx
+  ball.vy = elevated ? vy - 2 * dot * ny : 0
+  ball.vz -= 2 * dot * nz
+  const step = 0.16
+  ball.x += nx * step
+  ball.z += nz * step
+  if (elevated && ball.y !== undefined) ball.y = y + ny * step
 }
 
 function moveBalls(state: RallyState, dt: number, input: RallyInput): void {
@@ -335,10 +360,12 @@ function meet(state: RallyState, ball: Fireball, contact: Arrival, input: RallyI
     }
     case 'near-tile':
       breakShell(state, ball, contact.id, 'near')
-      return true
+      bounceShell(ball, { x: 0, y: 0, z: 0 }, input.elevated === true)
+      return false
     case 'far-plate':
       breakShell(state, ball, contact.id, 'far')
-      return true
+      bounceShell(ball, farCenter(), input.elevated === true)
+      return false
     case 'near-core':
       state.breach = true
       flashAt(state, ball, 'core')
@@ -487,10 +514,54 @@ function throwHeld(state: RallyState, input: RallyInput): void {
   state.held = null
 }
 
+function population(state: RallyState): number {
+  return state.balls.length + (state.held ? 1 : 0)
+}
+
+function introduce(state: RallyState): void {
+  if (state.spawnIndex < SPAWNS.length) {
+    state.balls.push(spawn(SPAWNS[state.spawnIndex]!))
+    state.spawnIndex += 1
+    return
+  }
+  const headings = [0, 22, -18, 36, -28]
+  const heading = headings[state.spawnIndex % headings.length] ?? 0
+  state.balls.push(spawn({
+    time: state.elapsed,
+    id: `feed-${state.spawnIndex}`,
+    color: state.spawnIndex % 2 === 0 ? FIREBALL.amber : FIREBALL.blue,
+    ...lane(heading, 11, FORTRESS.practiceSpeed),
+  }))
+  state.spawnIndex += 1
+}
+
+function removeOne(state: RallyState): void {
+  const last = state.balls[state.balls.length - 1]
+  if (last) dropBall(state, last.id)
+  else state.held = null
+}
+
+/** Raise or lower how many fireballs are in play, up to the fortress maximum. */
+export function adjustBalls(state: RallyState, delta: number): void {
+  if (delta > 0) {
+    if (population(state) >= FORTRESS.maxBalls) return
+    introduce(state)
+    state.ballLimit = population(state)
+    return
+  }
+  if (delta < 0 && population(state) > 0) removeOne(state)
+  state.ballLimit = population(state)
+}
+
 export function stepRally(state: RallyState, dt: number, input: RallyInput): void {
   if (input.release && input.gripValid && state.held) throwHeld(state, input)
 
-  while (state.spawnIndex < SPAWNS.length && SPAWNS[state.spawnIndex]!.time <= state.elapsed) {
+  while (
+    state.spawnIndex < SPAWNS.length &&
+    SPAWNS[state.spawnIndex]!.time <= state.elapsed &&
+    population(state) < state.ballLimit &&
+    population(state) < FORTRESS.maxBalls
+  ) {
     state.balls.push(spawn(SPAWNS[state.spawnIndex]!))
     state.spawnIndex += 1
   }

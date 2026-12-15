@@ -55,7 +55,7 @@ export function createView(stage: HTMLElement): View {
       const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
       camera.quaternion.set(aim.x, aim.y, aim.z, aim.w)
       court.update(rally, headingDeg, pitchDeg, elevated)
-      fortress.update(rally, elevated)
+      fortress.update(rally, headingDeg, pitchDeg, elevated)
       renderer.render(scene, camera)
     },
   }

@@ -82,7 +82,8 @@ body {
   gap: 0.4rem;
 }
 
-#controls button {
+#controls button,
+#ball-count {
   font: inherit;
   font-size: 0.72rem;
   letter-spacing: 0.16em;
@@ -92,6 +93,13 @@ body {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.5rem 0.75rem;
+}
+
+#ball-count {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  pointer-events: none;
 }
 
 #height[aria-pressed='true'] {

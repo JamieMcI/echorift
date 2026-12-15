@@ -40,7 +40,7 @@ export function createCatchInput(options: {
     element.addEventListener('pointerdown', (event) => {
       if (!enabled()) return
       const target = event.target
-      if (target instanceof Element && target.closest('#recenter, #height, #reset')) return
+      if (target instanceof Element && target.closest('#controls')) return
       if (element === options.stage && target instanceof Element && target.closest('#hold')) return
       press(event)
     })

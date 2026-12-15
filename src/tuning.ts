@@ -65,6 +65,8 @@ export const FORTRESS = {
   practiceSpeed: 8,
   maxSpeed: 16,
   coreRadius: 0.55,
+  /** Live fireballs, counting one that is held. */
+  maxBalls: 6,
 } as const
 
 export const FIREBALL = {

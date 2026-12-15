@@ -38,8 +38,8 @@ function requestOrientationPermission(): Promise<'granted' | 'denied'> | null {
 function pointerHint(): string {
   const fine = window.matchMedia('(pointer: fine)').matches
   return fine
-    ? 'Move the mouse to look. Hold Space to catch. V changes height. X resets the domes. Esc releases the cursor.'
-    : 'Drag to turn. Hold the pad to catch. Height and Reset stay off the glass.'
+    ? 'Move the mouse to look. Hold Space to catch. + and − change the fireballs, up to six. V changes height. X resets the domes. Esc releases the cursor.'
+    : 'Drag to turn. Hold the pad to catch. + and − change the fireballs. Height and Reset stay off the glass.'
 }
 
 export function createLook(options: {
@@ -118,7 +118,7 @@ export function createLook(options: {
   function onPointerDown(event: PointerEvent): void {
     if (!started || usingOrientation) return
     const target = event.target
-    if (target instanceof Element && target.closest('#recenter, #hold, #height, #reset')) return
+    if (target instanceof Element && target.closest('#controls, #hold')) return
     if (event.pointerType === 'mouse' && !lockFailed && document.pointerLockElement !== options.stage) {
       const request = options.stage.requestPointerLock()
       void Promise.resolve(request).catch(() => {

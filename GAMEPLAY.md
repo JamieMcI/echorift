@@ -17,7 +17,7 @@ Stand at the core inside a translucent hemispherical dome. Looking outward, the 
 
 Turn left or right and tilt up or down. The shield slides across the outside of the dome, directly under your aim. Start with a reachable front patch of 120° wide by 70° high. Keep practice arrivals inside that patch. Preserve faint tile seams so you can tell which tile you are covering without losing sight of the court.
 
-A missed save breaks one intact tile. A few fragments drift inward and the opening persists. A later ball through that opening exposes the core to a hit. In practice, signal a breach and allow reset. The shield can still cover a hole.
+A missed save breaks one intact tile. The fireball stays in play and bounces back into the court. A few fragments drift inward and the opening persists. A later ball through that opening exposes the core to a hit. In practice, signal a breach and allow reset. The shield can still cover a hole. Keep at most six fireballs, counting one that is held. Plus adds one and minus removes one.
 
 ## Charging a throw
 

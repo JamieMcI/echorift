@@ -43,12 +43,19 @@ Esc releases the mouse. If the browser will not lock the pointer, drag across th
 
 The same court, still silent. Two glass domes face each other. Yours has a shield and tiles. The far dome has larger plates and nobody behind them.
 
-1. Press **Start**. You are inside the near dome, looking down the court at the far plates. **V** or **Height** lifts the ceiling into view and lets shots climb. Press it again and flight locks back to the ball's height. Looking can still tip. **X** or **Reset** restores both domes and does not throw.
+1. Press **Start**. You are inside the near dome, looking down the court at the far plates. One fireball comes in. **+** adds another and **−** removes one, up to six. **V** or **Height** lifts the ceiling into view and lets shots climb. Press it again and flight locks back to the ball's height. Looking can still tip. **X** or **Reset** restores both domes and does not throw.
 2. **Charge one feed.** Catch the straight amber ball. Release immediately: the return is slower than the ball you caught. Catch the next one and hold until the orb's pulse steadies, about half a second. The return matches the incoming speed. Hold longer and it comes back faster, up to twice the incoming speed. Switch away while you are holding, then come back. The charge has not advanced, and the ball does not throw until you press **Space** again and release.
-3. **The same near tile twice.** Let a ball miss the shield and break one near tile. The pieces drift inward. Send another ball at that hole with the shield aside. It passes through and the word Breach appears. Cover the same hole with the shield and catch the next one. **Reset** closes every hole.
+3. **The same near tile twice.** Let a ball miss the shield and break one near tile. The pieces drift inward and the ball bounces back. Send it through that hole with the shield aside. It passes through and the word Breach appears. Cover the same hole with the shield and catch the next one. **Reset** closes every hole.
 4. **A far plate, then the gap.** Face **000**, catch, hold to the steady pulse, and throw. One far plate drops and the pieces drift back toward you. Throw again through that gap. The ball keeps going and the core inside the empty dome brightens. Nothing throws it back.
 5. **High and low banks.** Press **Height**. A high ball and a low ball come in off to the side. Turn away. The glow can sit on a corner, or on the top or bottom edge, in that ball's color. Watch a steep ball meet the ceiling and a low ball meet the floor. Only the touched patch flashes. Press **Height** again and repeat. The same arrivals stay at ball height, and the glow stays on the left or right.
 6. Press **R** or **Recenter**. You face down the court again. The domes have not moved. **Reset** puts the plates back.
+
+Four things to look for, on a phone in portrait:
+
+1. Through the near glass, before anything breaks, the far dome is a warmer ring down the court and its core is already a dim point.
+2. With **Height** on, a high ball meets the ceiling. The thin rim around the ceiling lets you call the bank before the flash.
+3. After a near tile breaks and the flash fades, that tile stays outlined. A second hole beside it joins the first.
+4. While you are holding a charge, a second ball still lights the edge it is coming from. The seams near the orb warm, and they do not hide that warning.
 
 ## Try it on an iPhone
 

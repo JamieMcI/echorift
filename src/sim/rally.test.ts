@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { COURT } from '../tuning'
 import { launchSpeed } from './charge'
 import { headingOf } from './court'
-import { createRally, resetFortress, stepRally, type Fireball, type HeldBall, type RallyInput, type RallyState } from './rally'
+import { adjustBalls, createRally, resetFortress, stepRally, type Fireball, type HeldBall, type RallyInput, type RallyState } from './rally'
 
 function idle(over: Partial<RallyInput> = {}): RallyInput {
   return { aimHeadingDeg: 0, catchArmed: false, release: false, gripValid: false, ...over }
@@ -82,7 +82,9 @@ describe('catch and throw', () => {
     state.balls.push(ball({ id: 'blue', x: 0, z: -10, vx: 0, vz: 6, color: 0x8eb7ff }))
     stepRally(state, 1.2, idle({ catchArmed: true }))
     expect(state.held?.id).toBe('amber')
-    expect(state.balls.some((item) => item.id === 'blue')).toBe(false)
+    const blue = state.balls.find((item) => item.id === 'blue')
+    expect(blue).toBeTruthy()
+    expect(blue && blue.vz).toBeLessThan(0)
     expect(state.brokenNear.length).toBeGreaterThan(0)
   })
 
@@ -137,6 +139,38 @@ describe('fortress', () => {
     stepRally(state, 0.05, idle({ release: true, gripValid: true }))
     const thrown = state.balls.find((item) => item.id === 'amber')
     expect(thrown && Math.hypot(thrown.vx, thrown.vy, thrown.vz)).toBeCloseTo(8)
+  })
+
+  it('bounces a fireball back after it breaks a near tile', () => {
+    const state = createRally()
+    quiet(state)
+    const heading = (24 * Math.PI) / 180
+    const distance = 8
+    state.balls.push(ball({
+      id: 'amber',
+      x: Math.sin(heading) * distance,
+      z: -Math.cos(heading) * distance,
+      vx: -Math.sin(heading) * 7,
+      vz: Math.cos(heading) * 7,
+    }))
+    stepRally(state, 1.2, idle())
+    const amber = state.balls.find((item) => item.id === 'amber')
+    expect(state.brokenNear.length).toBeGreaterThan(0)
+    expect(amber).toBeTruthy()
+    expect(amber && amber.x * amber.vx + amber.z * amber.vz).toBeGreaterThan(0)
+  })
+
+  it('stops at six fireballs and lets plus and minus change the count', () => {
+    const state = createRally()
+    quiet(state)
+    for (let i = 0; i < 6; i += 1) adjustBalls(state, 1)
+    expect(state.ballLimit).toBe(6)
+    expect(state.balls).toHaveLength(6)
+    adjustBalls(state, 1)
+    expect(state.balls).toHaveLength(6)
+    adjustBalls(state, -1)
+    expect(state.ballLimit).toBe(5)
+    expect(state.balls).toHaveLength(5)
   })
 
   it('lets a second ball through a broken near tile and catches it when the shield covers the hole', () => {

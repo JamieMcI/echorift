@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { plateauGeometry, plateauShader } from './plateau'
 import { degToRad } from '../angles'
 import { SEATS } from '../sim/fourCorners'
 import { CLOUD_DRIFT_DEG_PER_SECOND } from '../tuning'
@@ -51,7 +52,9 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
       void main() {
         vec3 ray = normalize(world - cameraPosition);
         float h = max(0., ray.y);
+        float horizon = exp(-h*12.);
         vec3 color = mix(vec3(.086,.009,.18), vec3(.001,.002,.014), smoothstep(0.,.48,h));
+        color += vec3(.29,.115,.21)*horizon;
         vec2 uv = vec2(dot(ray.xz, cloudAxis), ray.y);
         float bend = .19 + .13*uv.x*uv.x + .14*cloud(uv*4.);
         float mist = cloud(uv*vec2(12.,68.));
@@ -70,6 +73,9 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   }))
   sky.renderOrder = -10
   scene.add(sky)
+  scene.add(new THREE.Mesh(plateauGeometry(), new THREE.ShaderMaterial({
+    uniforms: { grainMap }, vertexShader, fragmentShader: grain + plateauShader, side: THREE.DoubleSide,
+  })))
   const reflections = Array.from({ length: 5 }, () => new THREE.Vector3())
   const colors = Array.from({ length: 5 }, () => new THREE.Color(0))
   const points = outline.getPoints()

@@ -1,39 +1,58 @@
 # EchoRift experiments
 
-Record the device, what surprised you and one change to try after each playtest. Four Corners is the current experiment.
+Follow the question that needs a playtest. A concept image describes a direction. A working prototype shows what can run. An observed result tells us what to keep.
 
 ## 1. The Window
 
-**Complete.** The first playtest confirmed the phone works as a moving window into a persistent landscape. Preserve the scene, orientation controls, recentering and desktop fallback as the court takes shape.
+**Demonstrated.** The phone can feel like a moving window onto a persistent place. Keep the world stationary through turns and recentering. Keep a Mac fallback for quick iteration.
 
 ## 2. The Catch
 
-**Working.** Catch feel still needs tuning. Keep these as three short drills in the existing world.
-
-1. **Read the room.** Add the [visible court](GAMEPLAY.md#reading-the-court) and send a slow fireball toward a wall. Pause just before impact and ask which floor seam it will cross next. Repeat from a different viewing angle. If players guess wrong, adjust perspective and landmarks before adding aim aids.
-2. **Place a shot.** Deflect once, catch once, then hit a practice target directly and off a side wall. Repeat the bank shot from the same heading. Watch for a player deliberately setting up the rebound.
-3. **Feel the pressure.** Run the [paired arrival drill](GAMEPLAY.md#first-playtest). Turn away from the second ball. Can you tell which way to turn and how urgently from the edge glow alone?
-
-Move on when players can predict a rebound and sometimes choose to block even when they could catch.
+**Carried forward.** A block preserves speed and availability. A catch buys aim at the cost of an occupied Iris. Preserve the [paired arrival test](GAMEPLAY.md#first-playtest) as charge timing evolves.
 
 ## 2B. The Fortress
 
-**Removed from the playable build.** The rectangular practice court, its height toggle, and the paired-dome drill are gone. Charge, the dome, and the edge cue continue inside [Four Corners](#3-four-corners).
+**Retired as a separate mode.** The rectangular court and two-dome drill gave us the hemispherical defense, the orb held outside the shield and warnings before impact. Their useful parts live in Four Corners.
 
 ## 3. Four Corners
 
-Start with one human and three bots in the clipped square. With one orb, identify the diagonal opponent and the two nearer rivals. Try a direct return and a left or right bank. Add a second orb and see whether you deliberately block or release early to save a tile. Watch what happens to the match after a corner goes dark. Keep this trial silent and planar.
+**Playable and silent.** One human and three bots share a clipped square. Start with Height on. Use flat flight as a comparison. Can a player identify all three rivals, choose a bank and sometimes let an easy catch go to keep the Iris free?
 
-Look for the cool glass near you, the shaded rival plates and the ball's light falling on the floor. The pre-impact tile pulse should stand out against a quiet foreground. Verify a breach stays readable once the pulse fades.
+### Observations to preserve
+
+- Local illumination before a strike helped the player find the endangered tile. A dense foreground lattice got in the way.
+- A fireball's reflection gave an unexpected way to follow its horizontal position. Keep it readable through charge and high banks.
+- A regular star grid distracted from flight. A localized honeycomb at a bank and a slowly drifting sky worked better.
+- Looking beyond the court exposed an empty drop. The [plateau prototype](VISUALS.md#the-visual-prototype) grounds the arena and gives the rear view landmarks.
+- The first illuminated armor pass improved the surface. The open question is whether the player feels protective of the life inside it.
+
+### Next silent trial — the living fortress
+
+**Proposed.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
+
+1. Keep the nine sector IDs and existing collision boundaries. Share the breath phase as described in [Architecture](ARCHITECTURE.md#shared-state-and-events). Test the view from inside Blue as well as across the court.
+2. Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
+3. Try membrane strain after full charge separately. Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
 ## 4. The Hunt
 
-Add spatial sound, distinct voices and mute. Replay the same rally with visuals alone, then with headphones. Does hearing the bounce help you turn earlier? Try locating one ball by ear with the image hidden before adding more. Compare moving just the wrist with turning head and phone together. Keep the silent game playable.
+**Proposed.** Can the ear lead the turn? Follow the [listening trials](SOUND.md#listening-trials). Deliver one spatial ball, one bank and mute first. Compare identical rallies in silence, with headphones and briefly with the picture hidden. Test wrist-only versus head-and-phone turns.
+
+Add the held voice and a second free ball before introducing a quartet of seeds. If players can follow a ball but lose it when the music enters, simplify the mix. Try an opt-in eclipse only after repeatable blind saves. Keep silent play available.
 
 ## 5. The Duel
 
-Connect two phones in a private room on separate networks. Compare a close catch and a bank shot on both screens. Interrupt one connection and try a rematch. Both players should agree on the winner and start fresh.
+**Proposed.** Two people on separate networks join a private room. Bots can fill remaining seats. Compare a close catch, a bank and a breach on both screens. Interrupt a connection. Both players should agree on the winner and see all shells restored on rematch. The strongest signal is a request for one more round.
 
-## Next Cursor prompt
+## Playtest log
 
-Read the Four Corners sections of README.md and GAMEPLAY.md. Run the existing experiment with one orb, then two. Tune the visibility of near glass, bank surfaces and tile warnings in portrait. Check how often all three rivals get a useful shot. Record what you actually tried on a phone before proposing height or more players.
+Copy this entry for a trial. Keep a surprising observation separate from the change it suggests.
+
+- Date, build or commit, device, browser and headphones if used
+- Question and single change under test
+- Seat, ball count, Height, controls and sensory conditions
+- What the player did before being prompted
+- A moment of clarity, confusion or delight
+- Decision, next comparison and anything still untested
+
+When a result changes the design, update the relevant [guide](README.md#design-guide) and label what was observed. Preserve the previous trial as a comparison where practical.

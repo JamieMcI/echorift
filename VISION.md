@@ -1,28 +1,47 @@
 # EchoRift
 
-Four Corners tests the duel from four equal fortresses. Turn from a nearby rival to the opposite corner, catch a bank shot, then decide how long you can afford to hold it. The scene uses cool glass nearby, solid plates across the court and light from the orb to make the distance readable.
+## An ancient form of play
 
-Your phone is a narrow window into a much larger world. The landscape stretches to the horizon. The game takes place inside a court you can see through.
+On a plateau of black glass, four seeds wake. Light climbs through their roots. One by one, overlapping scales unfold around each seed until four living domes face each other across the court.
 
-An amber fireball skims toward the right wall. From the angle of its trail against the rail, you can tell it will cross in front of you. You turn to meet it, thumb down. The fireball contracts into your shield. You spot a bank shot around your opponent's last panel. A blue glow starts building along the left edge of the glass.
+Each has one clear, restless patch of skin. It turns where attention turns. This is the **Iris**.
 
-How long can you afford to aim?
+The first fireball comes skimming across the stone. The Iris stiffens and sends it back. On its return, the membrane softens around the light. The seed draws a breath. For a moment you can choose exactly where to send it.
 
-## What we want to feel
+Then you see a second reflection racing across the floor.
 
-- **Place.** Turn away and the court stays put. A corner, a floor seam and a distant landmark help you find your bearings again.
-- **Mastery.** Read the wall, anticipate the bounce and arrive ahead of the ball. A good bank shot should be repeatable.
-- **Tension.** A block buys time. A catch buys control at the cost of an exposed defense.
-- **Company.** Two people in different places can learn each other's habits, bluff and ask for one more round.
+*How long can you afford to hold on?*
 
-## Three ways to play
+The four have played this game for longer than anyone remembers. A broken scale stays broken for the round. A clean shot through the opening sends the seed into dormancy. One by one the voices fall quiet until a single voice holds the court.
 
-First make a silent rally satisfying. Then put on headphones and hear the second ball ricochet before the edge of the screen lights up. Eventually, try closing your eyes and playing by ear alone. Sight, sound and both together should draw on the same world and rules.
+At the next round, all four grow their shells again. That is how you know it was play.
 
-[The Window](ROADMAP.md#1-the-window) passed its first playtest. The current experiment is [Four Corners](ROADMAP.md#3-four-corners).
+## Who you are
 
-You stand inside a translucent hemispherical dome. Turn or tilt the phone to slide a shield over its outer surface. A caught orb floats on the arena side of the shield, growing brighter as you hold it. Through the tiles, you can see a high bank shot opening up. Can you take another half second to charge before the next ball breaks through?
+You play from inside one of these organisms. Your attention moves its Iris. Your thumb changes how it receives energy. When you make a difficult save, the first thing you see should be the light of that save traveling home through the branches.
 
-The dome and orb placement are settled. The experiment asks whether adding height makes that decision more interesting and still feels comfortable one-handed.
+From across the court you can see the seed you hope to reach. From inside your own shell you rarely see yours. Eventually you should know it by its pulse. Let that difference carry the story. Leave the origin of the game, the monoliths and the fireballs open.
 
-See [Gameplay](GAMEPLAY.md) for the rules, [Architecture](ARCHITECTURE.md) for implementation and [AGENTS.md](AGENTS.md) for coding guidance.
+## Words we share
+
+| Word | Meaning in the world | Meaning in the game |
+| --- | --- | --- |
+| Seed | The living center that sleeps between rounds | The core behind a defense. An open sector is vulnerable |
+| Shell | A canopy of protective mineral scales | The breakable dome. A visible scale can be part of a larger gameplay tile |
+| Iris | The single membrane that receives and returns energy | The movable shield or paddle. It can hold one fireball |
+| Fireball | Light passed among the four | A moving orb with its own identity, trail and future sound |
+| Rift | The space across which the four exchange light and sound | The shared court seen through a narrow window |
+| Dormancy | A seed withdraws until the next game | A breached corner leaves the round |
+| Regrowth | All four return to play | A fresh round restores the shells. No repair during a rally |
+
+Use **Iris** in player-facing design. Existing code may say `shield`, `guard` or `lens`. Those name the interaction, collision and rendering responsibilities of the same organ.
+
+## What to preserve
+
+- **A choice with a cost.** Blocking leaves the Iris free. Catching buys aim and power while exposing the shell. A player who can catch should still sometimes choose to block.
+- **A place you can learn.** Turn away and the court stays put. A bank you can predict today should be repeatable tomorrow. The reflection gives you a second way to follow a high ball.
+- **Care and rivalry.** Make the other seeds as worth protecting as your own. Give a good return the satisfaction of being answered. Let the last sound of a round leave room for the other voices to come back.
+- **One world across the senses.** A silent rally should stand on its own. Headphones should let you turn toward a ricochet before seeing it. In time, try playing through an eclipse by ear.
+- **Company.** The long-term test is whether two people in different places learn each other's habits, bluff and ask for another round.
+
+The phone carries forward the pleasure of a shared paddle game and the experiment behind Echo-Grid, finding another player by sound. The [current rules](GAMEPLAY.md) are playable. The living canopy, its responses and its music are a [direction to test](ROADMAP.md), described in [Visuals](VISUALS.md) and [Sound](SOUND.md).

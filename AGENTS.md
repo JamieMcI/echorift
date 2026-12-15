@@ -1,7 +1,10 @@
 # Working on EchoRift
 
-Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). The current experiment is Four Corners. It stays silent. Height starts on; turning it off locks shots to ball height.
+Start with the [guide](README.md#design-guide). Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). For presentation work consult [Visuals](VISUALS.md) and [Sound](SOUND.md). Four Corners stays silent. Height starts on. Turning it off locks shots to ball height.
 
+- Use Iris for the membrane the player moves. Preserve the existing shield, guard and lens identifiers unless a change requires a rename. A breach means dormancy for this round. All shells regrow on reset.
+- Separate shipped behavior, visual prototypes and proposals. Check the working revision before assuming a visual feature is present. A design note does not authorize implementation of a later experiment.
+- Keep the center of the view clear, the floor reflection legible and openings aligned with damage sectors. Derive light and future sound from shared simulation state and confirmed events.
 - Keep the held orb outside the movable shield, beyond the translucent hemispherical dome. Preserve the planar comparison mode. Use the charge table in GAMEPLAY.md.
 - Test shield occupancy during charge, tile gaps, bank cues, and charge timing across pause and resume.
 - Keep Four Corners playable in silence. Introduce audio in The Hunt. Preserve the ability to drive visuals and audio independently.

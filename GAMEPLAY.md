@@ -1,60 +1,61 @@
-# The catch or block decision
+# Four Corners
 
-## Four Corners
+The [ancient game](VISION.md) has one central decision. Block now and stay ready, or catch and leave your shell open while you aim.
 
-A square court with clipped corners seats one fortress per corner. The human controls Blue and bots control the other three. All four seats have the same shields, segmented domes and charge curve. The clipping walls close the space behind the fortresses. Look toward the two near rivals or down the diagonal to the far rival.
+## A round
 
-An unguarded hit breaks a tile and reflects the orb. For this trial, a second unguarded hit at the opening breaches that corner and removes it from contention. A surviving shield can still save an opening. The last intact core wins. Start with one orb and use + to try two. Reducing to one restarts the round.
+Play Blue against three bots. Amber is across the diagonal, Jade on the left and Violet on the right. The court is a square with all four corners clipped. Each of the four short diagonal faces backs a fortress. Shots can bank around the sides. The boundary keeps them from traveling out behind a seat.
 
-Height starts on. Looking up or down moves the shield and the throw off ball height, the ceiling is in view, and an orb rebounds off the floor or the ceiling. Turn Height off and shots lock back to ball height. Looking can still tip. The orb grows outside the shield during charge. A tile lights up locally before an imminent arrival. A colored edge cue points toward an offscreen incoming ball, including the top, bottom, and corners while Height is on.
+Each seat covers a half dome of nine 20° sectors. The three visible rows in each sector share one damage state. An unguarded strike breaks that sector and the ball rebounds. A later unguarded strike through the opening puts the seed to sleep. You can still defend a gap with the Iris. An exposed crystal is a visual cue. The game checks the open sector, so a shot need not hit the tiny crystal mesh.
 
-Hold the phone upright. Turn to move the shield along the dome. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
+If Blue goes dormant, you can spectate. The last active seed holds the court. Reset restores every shell and clears held shots, keeping the selected ball count and Height setting. Regrowth is immediate today. An unfolding canopy is a [visual proposal](VISUALS.md#the-round). There is no mid-round healing or cumulative score.
 
-| At contact | Outcome |
+## The Iris
+
+Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks the 20° interception width. You can look beyond the court. The Iris stops at the limit of your shell, 80° to either side of center. Recenter faces the opposite seat.
+
+| At arrival | Result |
 | --- | --- |
-| Aligned, thumb up | Reflect immediately at unchanged speed. Stay ready for the next one. |
-| Aligned, thumb down | Catch one ball. It contracts into a pulsing orb outside the shield. |
-| Already holding a ball | A second ball passes through to your defenses, even if aligned. |
-| Outside the shield | The ball continues toward the wall or exposed core. |
+| Aligned, thumb up | Block at unchanged speed. The Iris remains free |
+| Aligned, thumb down | Catch the fireball. It contracts and stays outside the Iris |
+| Already holding | A second ball passes the Iris even if aligned. The shell or an opening takes the hit |
+| Off target | Flight continues until the next contact |
 
-While holding, turn to aim. Lift your thumb to throw along the current aim direction. Reopen the shield immediately. Releasing before contact simply disarms the catch. Keep the thumb clear of the aiming line by accepting a press anywhere on the play surface.
+Press before contact to arm a catch. An early lift disarms it. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
 
 ## Charging a throw
 
-At contact the caught orb stops traveling and compresses. Keep it floating beyond the shield on the arena side. As it grows, brighten its glow, spill light onto nearby tiles and let fine tendrils escape. A pulse marks parity with incoming speed. At full charge, hold a restless bright state while keeping the aiming line readable.
+The held orb stops traveling. Its growing appearance communicates stored energy. Its collision radius stays fixed. The speed on release uses the incoming speed saved at capture.
 
-| Time since capture | Launch speed relative to incoming speed |
+| Hold time | Requested launch speed |
 | --- | --- |
-| Immediate release | 50% |
+| Immediate | 50% of incoming |
 | 0.5 s | 100% |
 | 1 s | 150% |
-| 2 s and beyond | 200% |
+| 2 s or longer | 200% |
 
-These are tuning values. Interpolate between rows. A quick throw changes the rhythm. Waiting buys power and aiming time while leaving every tile exposed. At full charge the player still chooses when to release.
+Interpolate between rows and cap the result at 16 m/s. An 8 m/s serve reaches 16 m/s after two seconds. A 12 m/s catch reaches the cap earlier. Time spent paused adds no charge. Full charge never forces a throw. See [charge.ts](src/sim/charge.ts) and [tuning.ts](src/tuning.ts).
 
 ## Reading the court
 
-Try a rectangular court floating in the existing landscape. Start near the middle of one short end, looking toward a distant target. In 2D keep flight on a horizontal plane. In 3D add a transparent ceiling with a luminous rim and seams matching the floor. Allow deliberate high and low throws. Floor, ceiling and side walls reflect equally with no gravity.
+Height starts on. Aim up or down to throw high or low. The floor and ceiling are flat. A free ball travels straight without gravity until contact. A square bank comes straight back. A shallow bank skims along the surface. A short trail shows the path already traveled.
 
-- Trace each transparent side wall with a continuous low rail, evenly spaced uprights and a fine line at ball height. Join adjacent faces at unmistakable corner posts. Carry faint floor seams from one rail to the other. Keep distant scenery dimmer.
-- Give the fireball a short fading trail and a pool of light directly below it. A shallow approach should skim along the wall. A square hit should come straight back. Keep speed constant and angles symmetric about the wall normal.
-- At contact, flash only the patch of wall the ball touches. Let the bent trail linger for a beat so the player can see both halves of the bounce. Leave the future path for the player to infer.
-- In practice, the far wall reflects and the target lights on contact. In a match, give breakable panels a distinct segmented surface. Gaps reveal the core. Keep the permanent side rails continuous.
+With Height off, free flight returns to 1.12 m, the line marked on the walls. You can still look up and down. Use this comparison to separate difficulty reading horizontal direction from difficulty reading elevation.
 
 ## Screen-edge glow
 
-The wall flash tells you where a bounce happened. The edge glow tells you where to turn now.
+The contact flash marks where the ball has been. A tile lights where it could hit. The feathered edge glow tells you where to turn.
 
-When an incoming fireball threatens your defense outside the view, feather its color inward from the edge toward its current bearing. In 3D include top, bottom and corners, so a high threat to the right lights the upper-right corner. Start faint and narrow. Brighten and widen as time to impact shrinks. Keep the center clear. Fade as the ball enters view and clear the cue when it stops threatening you. Reassess after every bounce.
+The current predictor considers a direct arrival or one bank and selects the earliest threat to Blue. An offscreen threat within 2.6 seconds can light one edge in the ball's color. Height adds top, bottom and corner directions. Urgency grows as contact approaches. Check that the cue clears on entry or deflection. A held orb should never mask the other ball.
 
-Multiple edges can glow at once. On the same side, give priority to the soonest arrival. Keep warning about other balls during a catch. A held ball never lights its own edge.
+**Proposal.** Try independent warnings on different edges only if players repeatedly lose the second ball. Keep the earliest arrival per edge. Compare against the current single cue before adding more signals.
 
 ## First playtest
 
-Start with a 45° horizontal view and a 20° shield. Treat both as tuning values. Send one slow amber ball toward center, then a blue ball from the right. Repeat the same pair with shorter gaps. Can a player block both, then catch the first and still save the second with a quick throw?
+1. Face Amber. Block the opening serve. Reset and catch it instead. Compare a quick return with a full charge.
+2. Try direct, shallow and ceiling banks. Name the next surface before impact. Repeat with Height off.
+3. Let a tile break. Once its warning fades, identify the gap and save a shot headed through it.
+4. Add a second orb. Hold one, turn away from the other and follow the edge cue. Try a quick throw in time to block the next arrival.
+5. Watch a corner go dark. Reset. Verify all four shells return and no held ball launches accidentally.
 
-Later, in The Hunt, keep both voices audible while one is held. A successful return should travel away audibly. Test a quiet tone leaking from a damaged wall so players can aim by ear.
-
-## A round to try later
-
-Two players face each other across a rift. Each protects a core behind breakable panels. A hit removes one panel. A direct hit through a gap ends the round. Offer an immediate rematch. Watch whether players sometimes choose to block even when catching is easy. If everyone always catches, shorten the gap between arrivals before adding more rules.
+Record one moment when you deliberately blocked, released early or regretted holding. That choice tells us more than a win count.

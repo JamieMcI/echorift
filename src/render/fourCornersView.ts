@@ -96,16 +96,10 @@ export function createFourCornersView() {
         return mesh
       })
     })
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.22, 32),
-      new THREE.MeshStandardMaterial({ color: 0x293547, metalness: 0.5, roughness: 0.32 }))
-    plinth.position.y = 0.11
-    root.add(plinth)
-    armor.core.position.y = ALT
     root.add(armor.core)
     const shield = new THREE.Group()
     if (index === 0) {
       shield.add(localLens.lens)
-      armor.core.visible = plinth.visible = false
     } else {
       shield.add(new THREE.Mesh(new THREE.CircleGeometry(guardSize, 48), new THREE.MeshBasicMaterial({
         color: seat.color, transparent: true, opacity: 0.085, depthWrite: false, side: THREE.DoubleSide,
@@ -186,7 +180,7 @@ export function createFourCornersView() {
         shield.rotation.order = 'YXZ'
         shield.rotation.y = Math.atan2(aim.x, aim.z)
         shield.rotation.x = -climb
-        armor.update(state.elapsed, corner.alive)
+        armor.update(state.elapsed, corner.alive, corner.broken)
         tiles.forEach((stack, tile) => stack.forEach((mesh, row) => {
           mesh.visible = !corner.broken.has(tile) && corner.alive
           const warning = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0

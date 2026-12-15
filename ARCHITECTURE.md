@@ -40,7 +40,7 @@ Request orientation on Start. Support mouse lock, drag and an independent catch 
 | Iris aim, pitch, held ball, capture time and speed | Held world position, charge ratio, actual capped launch speed and optional strain |
 | Recent confirmed events | Short response envelopes for recoil, relief, withdrawal and regrowth |
 
-The visual prototype already computes breathing in the plate renderer. Move that phase into a shared pure function before synchronizing audio. Keep the phase continuous when vulnerability changes. Avoid separate timers in a shader and an audio oscillator that gradually fall out of step.
+The [shared breath phase](src/breath.ts) uses seat and elapsed simulation time. Seed, filaments and scales sample it with different delays. Future sound can use the same function. Keep the phase continuous when vulnerability changes. Avoid separate timers in a shader and an audio oscillator that gradually fall out of step.
 
 ### A proposed event stream
 

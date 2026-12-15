@@ -4,7 +4,7 @@
 
 ## The visual prototype
 
-The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264cd212610cabad7f974c6aa4e086d7733f17) is the reference for this pass. It has faceted plates with glowing edges, individual breathing phases, a rotating crystal and a refracting shield. The seed and canopy below are the next design. Use the [round rules](GAMEPLAY.md) to judge both versions.
+The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264cd212610cabad7f974c6aa4e086d7733f17) is the reference for this pass. It has faceted plates with glowing edges, individual breathing phases, a rotating crystal and a refracting shield. The Living Seed trial replaces that crystal with a folded seed under smoky overlapping scales. A dim silhouette shows through intact armor. A real opening removes all three scales in a sector and its supporting filaments. Blue sees faint roots and peripheral glass, keeping the central view clear. Use the [round rules](GAMEPLAY.md) to judge both versions.
 
 | Surface | Visual language | What a player learns |
 | --- | --- | --- |

@@ -26,12 +26,12 @@ Follow the question that needs a playtest. A concept image describes a direction
 - Looking beyond the court exposed an empty drop. The [plateau prototype](VISUALS.md#the-visual-prototype) grounds the arena and gives the rear view landmarks.
 - The first illuminated armor pass improved the surface. The open question is whether the player feels protective of the life inside it.
 
-### Next silent trial — the living fortress
+### Silent trial — the living fortress
 
-**Proposed.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
+**Living Seed pass implemented for playtesting.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
 
 1. Keep the nine sector IDs and existing collision boundaries. Share the breath phase as described in [Architecture](ARCHITECTURE.md#shared-state-and-events). Test the view from inside Blue as well as across the court.
-2. Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
+2. **Later responses.** Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
 3. Try membrane strain after full charge separately. Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
 ## 4. The Hunt

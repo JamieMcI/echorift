@@ -198,7 +198,7 @@ export function createFourCornersView() {
   return {
     scene,
     update(state: FourCorners, camera: THREE.Camera, effects: { instability: number }) {
-      environment.update(camera, state.corners.map(c => c.alive))
+      environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
       const threat = threatFor(state, 0)
       seats.forEach(({ tiles, core, shield }, index) => {
         const corner = state.corners[index]!

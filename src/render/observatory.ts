@@ -1,5 +1,7 @@
 import * as THREE from 'three'
+import { degToRad } from '../angles'
 import { SEATS } from '../sim/fourCorners'
+import { CLOUD_DRIFT_DEG_PER_SECOND } from '../tuning'
 
 // One repeatable, mipmapped noise source for mineral grain and cloud bands.
 function grainTexture() {
@@ -40,15 +42,17 @@ const grain = `
 
 export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   const grainMap = { value: grainTexture() }
+  const cloudAxis = { value: new THREE.Vector2(1, -1) }
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.ShaderMaterial({
-    uniforms: { grainMap },
+    uniforms: { grainMap, cloudAxis },
     side: THREE.BackSide, depthWrite: false, vertexShader,
     fragmentShader: grain + `
+      uniform vec2 cloudAxis;
       void main() {
         vec3 ray = normalize(world - cameraPosition);
         float h = max(0., ray.y);
         vec3 color = mix(vec3(.086,.009,.18), vec3(.001,.002,.014), smoothstep(0.,.48,h));
-        vec2 uv = vec2(ray.x-ray.z, ray.y);
+        vec2 uv = vec2(dot(ray.xz, cloudAxis), ray.y);
         float bend = .19 + .13*uv.x*uv.x + .14*cloud(uv*4.);
         float mist = cloud(uv*vec2(12.,68.));
         float band = exp(-abs(h-bend)*16.);
@@ -56,7 +60,8 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
         // A very large planet, mostly outside the neutral portrait view.
         float limb = dot(ray,normalize(vec3(-.96,1.64,-.12))) - .818;
         float disc = smoothstep(-.001,.001,limb);
-        color = mix(color,vec3(.003,.002,.013)+.012*mist,disc);
+        float surface = noiseAt(vec2(ray.x-ray.z, ray.y)*vec2(12.,68.));
+        color = mix(color,vec3(.003,.002,.013)+.012*surface,disc);
         color += vec3(.27,.09,.46)*(exp(-abs(limb)*260.) + .21*exp(-abs(limb)*38.));
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
@@ -107,8 +112,12 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   floor.rotation.x = -Math.PI/2
   scene.add(floor)
   return {
-    update(camera: THREE.Camera, alive: boolean[]) {
+    update(camera: THREE.Camera, alive: boolean[], elapsed: number) {
       sky.position.copy(camera.position)
+      // Rotate only the cloud sampling axis around world Y, once per frame.
+      const angle = degToRad(elapsed * CLOUD_DRIFT_DEG_PER_SECOND)
+      const c = Math.cos(angle), s = Math.sin(angle)
+      cloudAxis.value.set(c + s, s - c)
       SEATS.slice(1).forEach((seat, i) => {
         reflections[i].set(seat.center.x, 1.3, seat.center.z)
         colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(alive[i+1] ? 1.55 : 0)

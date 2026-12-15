@@ -8,6 +8,9 @@
 
 export const HORIZONTAL_FOV_DEG = 45
 
+/** Cloud bands cross the 45° window in three minutes of play. */
+export const CLOUD_DRIFT_DEG_PER_SECOND = 0.25
+
 export const EYE_HEIGHT = 1.6
 
 export const FIXED_STEP_SECONDS = 1 / 60

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { COURT } from '../tuning'
+import { launchSpeed } from './charge'
 import { headingOf } from './court'
-import { createRally, stepRally, type Fireball, type RallyInput, type RallyState } from './rally'
+import { createRally, resetFortress, stepRally, type Fireball, type HeldBall, type RallyInput, type RallyState } from './rally'
 
 function idle(over: Partial<RallyInput> = {}): RallyInput {
   return { aimHeadingDeg: 0, catchArmed: false, release: false, gripValid: false, ...over }
@@ -14,8 +15,19 @@ function quiet(state: RallyState): void {
 function ball(partial: Partial<Fireball> & Pick<Fireball, 'id' | 'x' | 'z' | 'vx' | 'vz'>): Fireball {
   return {
     color: 0xff9a3c,
+    y: COURT.ballAltitude,
+    vy: 0,
     trail: [],
     edgeSide: null,
+    ...partial,
+  }
+}
+
+function holding(partial: Pick<HeldBall, 'id'> & Partial<HeldBall>): HeldBall {
+  return {
+    color: 0xff9a3c,
+    incomingSpeed: COURT.throwSpeed,
+    caughtAt: 0,
     ...partial,
   }
 }
@@ -53,26 +65,25 @@ describe('catch and throw', () => {
   it('throws the held ball along the current heading', () => {
     const state = createRally()
     quiet(state)
-    state.held = { id: 'amber', color: 0xff9a3c }
+    state.held = holding({ id: 'amber' })
     stepRally(state, 0.05, idle({ release: true, gripValid: true, aimHeadingDeg: 0 }))
     expect(state.held).toBeNull()
     const thrown = state.balls.find((item) => item.id === 'amber')
     expect(thrown).toBeTruthy()
     expect(thrown && headingOf(thrown.x, thrown.z)).toBeCloseTo(0, 0)
     expect(thrown && thrown.vz).toBeLessThan(0)
-    expect(thrown && Math.hypot(thrown.vx, thrown.vz)).toBeCloseTo(COURT.throwSpeed)
+    expect(thrown && Math.hypot(thrown.vx, thrown.vy, thrown.vz)).toBeCloseTo(launchSpeed(COURT.throwSpeed, 0))
   })
 
   it('lets a second ball through an occupied shield', () => {
     const state = createRally()
     quiet(state)
-    state.held = { id: 'amber', color: 0xff9a3c }
+    state.held = holding({ id: 'amber' })
     state.balls.push(ball({ id: 'blue', x: 0, z: -10, vx: 0, vz: 6, color: 0x8eb7ff }))
     stepRally(state, 1.2, idle({ catchArmed: true }))
-    const blue = state.balls.find((item) => item.id === 'blue')
     expect(state.held?.id).toBe('amber')
-    expect(blue?.vz).toBeGreaterThan(0)
-    expect(blue && blue.z).toBeGreaterThan(-COURT.shieldRadius)
+    expect(state.balls.some((item) => item.id === 'blue')).toBe(false)
+    expect(state.brokenNear.length).toBeGreaterThan(0)
   })
 
   it('catches the earlier arrival when two balls reach the shield together', () => {
@@ -84,33 +95,166 @@ describe('catch and throw', () => {
     )
     stepRally(state, 0.6, idle({ catchArmed: true }))
     expect(state.held?.id).toBe('early')
-    const late = state.balls.find((item) => item.id === 'late')
-    expect(late?.vz).toBeGreaterThan(0)
+    expect(state.held?.id).not.toBe('late')
   })
 
   it('does not throw after a cancelled grip', () => {
     const state = createRally()
     quiet(state)
-    state.held = { id: 'amber', color: 0xff9a3c }
+    state.held = holding({ id: 'amber' })
     stepRally(state, 0.05, idle({ release: true, gripValid: false }))
     expect(state.held?.id).toBe('amber')
     expect(state.balls).toHaveLength(0)
   })
 
-  it('hits the target directly and off the side wall', () => {
+  it('breaks the center far plate on a straight throw and banks off the side wall', () => {
     const direct = createRally()
     quiet(direct)
-    direct.held = { id: 'amber', color: 0xff9a3c }
+    direct.held = holding({ id: 'amber', caughtAt: -0.5 })
     stepRally(direct, 0.05, idle({ release: true, gripValid: true, aimHeadingDeg: 0 }))
     for (let i = 0; i < 240; i += 1) stepRally(direct, 1 / 60, idle())
-    expect(direct.targetHits).toBeGreaterThan(0)
+    expect(direct.brokenFar).toContain('far:0:0')
 
     const bank = createRally()
     quiet(bank)
-    bank.held = { id: 'amber', color: 0xff9a3c }
+    bank.held = holding({ id: 'amber', caughtAt: -0.5 })
     stepRally(bank, 0.05, idle({ release: true, gripValid: true, aimHeadingDeg: 30 }))
     for (let i = 0; i < 300; i += 1) stepRally(bank, 1 / 60, idle())
-    expect(bank.targetHits).toBeGreaterThan(0)
+    const bounced = bank.flashes.some((flash) => flash.surface === 'right') || bank.balls.some((item) => item.vx < 0)
+    expect(bounced || bank.brokenFar.length > 0).toBe(true)
+  })
+})
+
+describe('fortress', () => {
+  it('restores incoming speed at half a second and freezes charge when time does not advance', () => {
+    const state = createRally()
+    quiet(state)
+    state.balls.push(ball({ id: 'amber', x: 0, z: -10, vx: 0, vz: 8 }))
+    stepRally(state, 1, idle({ catchArmed: true }))
+    expect(state.held?.incomingSpeed).toBeCloseTo(8)
+    const caughtAt = state.held?.caughtAt ?? 0
+    state.elapsed = caughtAt + 0.5
+    stepRally(state, 0.05, idle({ release: true, gripValid: true }))
+    const thrown = state.balls.find((item) => item.id === 'amber')
+    expect(thrown && Math.hypot(thrown.vx, thrown.vy, thrown.vz)).toBeCloseTo(8)
+  })
+
+  it('lets a second ball through a broken near tile and catches it when the shield covers the hole', () => {
+    const open = createRally()
+    quiet(open)
+    const heading = (24 * Math.PI) / 180
+    const distance = 8
+    open.balls.push(ball({
+      id: 'amber',
+      x: Math.sin(heading) * distance,
+      z: -Math.cos(heading) * distance,
+      vx: -Math.sin(heading) * 7,
+      vz: Math.cos(heading) * 7,
+    }))
+    stepRally(open, 1.2, idle())
+    const broken = open.brokenNear[0]
+    expect(broken).toBeTruthy()
+    open.balls.push(ball({
+      id: 'blue',
+      x: Math.sin(heading) * distance,
+      z: -Math.cos(heading) * distance,
+      vx: -Math.sin(heading) * 7,
+      vz: Math.cos(heading) * 7,
+      color: 0x8eb7ff,
+    }))
+    stepRally(open, 1.4, idle())
+    expect(open.breach).toBe(true)
+
+    const covered = createRally()
+    quiet(covered)
+    if (broken) covered.brokenNear.push(broken)
+    covered.balls.push(ball({
+      id: 'blue',
+      x: Math.sin(heading) * distance,
+      z: -Math.cos(heading) * distance,
+      vx: -Math.sin(heading) * 7,
+      vz: Math.cos(heading) * 7,
+    }))
+    stepRally(covered, 1.2, idle({ catchArmed: true, aimHeadingDeg: 24 }))
+    expect(covered.held?.id).toBe('blue')
+    expect(covered.breach).toBe(false)
+  })
+
+  it('breaks one far plate and lets the next throw through that gap', () => {
+    const state = createRally()
+    quiet(state)
+    state.held = holding({ id: 'amber', caughtAt: -0.5 })
+    stepRally(state, 0.05, idle({ release: true, gripValid: true, aimHeadingDeg: 0 }))
+    for (let i = 0; i < 180; i += 1) stepRally(state, 1 / 60, idle())
+    expect(state.brokenFar).toEqual(['far:0:0'])
+    state.held = holding({ id: 'blue', color: 0x8eb7ff, caughtAt: -0.5 })
+    stepRally(state, 0.05, idle({ release: true, gripValid: true, aimHeadingDeg: 0 }))
+    for (let i = 0; i < 240; i += 1) stepRally(state, 1 / 60, idle())
+    expect(state.brokenFar).toEqual(['far:0:0'])
+    expect(state.farPasses).toBeGreaterThan(0)
+  })
+
+  it('keeps the other ball dangerous while a charge is held', () => {
+    const state = createRally()
+    quiet(state)
+    state.held = holding({ id: 'amber' })
+    state.balls.push(ball({ id: 'blue', color: 0x8eb7ff, ...(() => {
+      const heading = (58 * Math.PI) / 180
+      const radius = 8
+      const x = Math.sin(heading) * radius
+      const z = -Math.cos(heading) * radius
+      const length = Math.hypot(x, z) || 1
+      return { x, z, vx: (-x / length) * 3, vz: (-z / length) * 3 }
+    })() }))
+    stepRally(state, 0.05, idle({ catchArmed: true }))
+    expect(state.cues.some((cue) => cue.ballId === 'blue')).toBe(true)
+    expect(state.held?.id).toBe('amber')
+  })
+
+  it('bounces off the floor and ceiling and reverses every axis of a corner', () => {
+    const floor = createRally()
+    quiet(floor)
+    floor.balls.push(ball({ id: 'amber', x: 0, y: 1, z: -8, vx: 0, vy: -4, vz: 0.2 }))
+    stepRally(floor, 0.4, idle({ elevated: true }))
+    const floored = floor.balls.find((item) => item.id === 'amber')
+    expect(floored?.vy).toBeGreaterThan(0)
+
+    const ceiling = createRally()
+    quiet(ceiling)
+    ceiling.balls.push(ball({ id: 'amber', x: 0, y: 3, z: -8, vx: 0, vy: 4, vz: 0 }))
+    stepRally(ceiling, 0.4, idle({ elevated: true }))
+    expect(ceiling.balls.find((item) => item.id === 'amber')?.vy).toBeLessThan(0)
+
+    const corner = createRally()
+    quiet(corner)
+    corner.balls.push(ball({ id: 'amber', x: 7.2, y: 0.5, z: -8, vx: 6, vy: -4, vz: 0 }))
+    stepRally(corner, 0.3, idle({ elevated: true }))
+    const body = corner.balls.find((item) => item.id === 'amber')
+    expect(body?.vx).toBeLessThan(0)
+    expect(body?.vy).toBeGreaterThan(0)
+  })
+
+  it('lights a corner for a high ball off to the right', () => {
+    const state = createRally()
+    quiet(state)
+    state.balls.push(ball({ id: 'blue', color: 0x8eb7ff, x: 4.5, y: 3.1, z: -3.2, vx: -2, vy: -1, vz: 2 }))
+    stepRally(state, 0.02, idle({ elevated: true, aimHeadingDeg: 0, aimPitchDeg: 0 }))
+    const cue = state.cues.find((item) => item.ballId === 'blue')
+    expect(cue?.side === 'top-right' || cue?.side === 'right' || cue?.side === 'top').toBe(true)
+  })
+
+  it('clears both domes on reset', () => {
+    const state = createRally()
+    state.brokenNear.push('near:0:0')
+    state.brokenFar.push('far:0:0')
+    state.breach = true
+    state.farCoreGlow = 1
+    resetFortress(state)
+    expect(state.brokenNear).toEqual([])
+    expect(state.brokenFar).toEqual([])
+    expect(state.breach).toBe(false)
+    expect(state.farCoreGlow).toBe(0)
+    expect(state.farPasses).toBe(0)
   })
 })
 
@@ -156,7 +300,7 @@ describe('edge cues', () => {
   it('keeps warning about the other ball while one is held', () => {
     const state = createRally()
     quiet(state)
-    state.held = { id: 'amber', color: 0xff9a3c }
+    state.held = holding({ id: 'amber' })
     state.balls.push(ball({ id: 'blue', color: 0x8eb7ff, ...(() => {
       const heading = (58 * Math.PI) / 180
       const radius = 8

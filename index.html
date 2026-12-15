@@ -14,8 +14,19 @@
     <div id="stage">
       <div id="edge-left" class="edge"></div>
       <div id="edge-right" class="edge"></div>
+      <div id="edge-top" class="edge"></div>
+      <div id="edge-bottom" class="edge"></div>
+      <div id="edge-top-left" class="edge corner"></div>
+      <div id="edge-top-right" class="edge corner"></div>
+      <div id="edge-bottom-left" class="edge corner"></div>
+      <div id="edge-bottom-right" class="edge corner"></div>
+      <p id="breach" hidden>Breach</p>
       <p id="heading" hidden>000°</p>
-      <button id="recenter" type="button" hidden>Recenter</button>
+      <div id="controls" hidden>
+        <button id="height" type="button" aria-pressed="false">Height</button>
+        <button id="reset" type="button">Reset</button>
+        <button id="recenter" type="button">Recenter</button>
+      </div>
       <button id="hold" type="button" hidden>Hold</button>
       <div id="intro">
         <div class="copy">

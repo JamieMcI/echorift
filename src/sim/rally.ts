@@ -1,48 +1,84 @@
-import { shortestDelta } from '../angles'
-import { COURT, FIREBALL, HORIZONTAL_FOV_DEG } from '../tuning'
+import { degToRad, radToDeg, shortestDelta } from '../angles'
+import { COURT, FIREBALL, FORTRESS, HORIZONTAL_FOV_DEG, PORTRAIT_WIDTH_OVER_HEIGHT } from '../tuning'
+import { launchSpeed } from './charge'
 import {
   advance,
   farSurface,
   headingOf,
   nextContact,
-  outwardVelocity,
   passShield,
-  placeOnShield,
-  reflectCorner,
+  reflectFaces,
   reflectShield,
   reflectWall,
   shieldAligned,
-  type BallBody,
+  type Contact,
   type SurfaceId,
 } from './court'
+import {
+  ballPlanePitch,
+  defenseDirection,
+  farCenter,
+  fragmentBurst,
+  nextCore,
+  nextFarPlate,
+  nextNearTile,
+  type Fragment,
+  type ShellHit,
+} from './dome'
 
-export type TrailPoint = { x: number; z: number; age: number }
+export type TrailPoint = { x: number; y: number; z: number; age: number }
 
-export type Fireball = BallBody & {
+export type CueSide =
+  | 'left'
+  | 'right'
+  | 'top'
+  | 'bottom'
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+
+export type Fireball = {
   id: string
   color: number
+  x: number
+  y: number
+  z: number
+  vx: number
+  vy: number
+  vz: number
   trail: TrailPoint[]
-  edgeSide: 'left' | 'right' | null
+  edgeSide: CueSide | null
 }
 
 export type Flash = {
   x: number
+  y: number
   z: number
   surface: SurfaceId
   age: number
 }
 
 export type EdgeCue = {
-  side: 'left' | 'right'
+  side: CueSide
   time: number
   color: number
   ballId: string
-  /** Degrees beyond the horizontal field of view. */
+  /** Degrees beyond the relevant field of view. */
   marginDeg: number
+}
+
+export type HeldBall = {
+  id: string
+  color: number
+  incomingSpeed: number
+  caughtAt: number
 }
 
 export type RallyInput = {
   aimHeadingDeg: number
+  aimPitchDeg?: number
+  elevated?: boolean
   catchArmed: boolean
   release: boolean
   gripValid: boolean
@@ -50,13 +86,19 @@ export type RallyInput = {
 
 export type RallyState = {
   balls: Fireball[]
-  held: { id: string; color: number } | null
+  held: HeldBall | null
   elapsed: number
   spawnIndex: number
   flashes: Flash[]
   targetGlow: number
   targetHits: number
   cues: EdgeCue[]
+  brokenNear: string[]
+  brokenFar: string[]
+  fragments: Fragment[]
+  breach: boolean
+  farCoreGlow: number
+  farPasses: number
 }
 
 type Spawn = {
@@ -64,25 +106,55 @@ type Spawn = {
   id: string
   color: number
   x: number
+  y: number
   z: number
   vx: number
+  vy: number
   vz: number
 }
 
-/** Drill 1, then the paired arrivals. The second pair has the shorter gap. */
+function lane(headingDeg: number, distance: number, speed: number, y = COURT.ballAltitude) {
+  const heading = degToRad(headingDeg)
+  const x = Math.sin(heading) * distance
+  const z = -Math.cos(heading) * distance
+  const length = Math.hypot(x, z) || 1
+  return { x, y, z, vx: (-x / length) * speed, vy: 0, vz: (-z / length) * speed }
+}
+
+/**
+ * Open-lane feeds. Nothing spawns inside either shell.
+ * Charge balls repeat one straight arrival. The tile pair shares a heading the
+ * opening shield does not cover. High and low arrivals differ only while elevated.
+ */
 const SPAWNS: readonly Spawn[] = [
-  { time: 1.1, id: 'reader', color: FIREBALL.amber, x: -1.4, z: -12, vx: 2.15, vz: 0.55 },
-  { time: 8.5, id: 'amber-1', color: FIREBALL.amber, x: 0.15, z: -18, vx: 0.08, vz: 2.7 },
-  { time: 12.4, id: 'blue-1', color: FIREBALL.blue, x: 5.4, z: -15, vx: -1.05, vz: 2.55 },
-  { time: 17.2, id: 'amber-2', color: FIREBALL.amber, x: -0.2, z: -17, vx: 0.12, vz: 2.9 },
-  { time: 18.7, id: 'blue-2', color: FIREBALL.blue, x: 5.1, z: -14, vx: -1.15, vz: 2.85 },
+  { time: 1.1, id: 'reader', color: FIREBALL.amber, ...lane(8, 10, 2.4) },
+  { time: 6, id: 'charge-1', color: FIREBALL.amber, ...lane(0, 11, FORTRESS.practiceSpeed) },
+  { time: 11, id: 'charge-2', color: FIREBALL.amber, ...lane(0, 11, FORTRESS.practiceSpeed) },
+  { time: 16, id: 'charge-3', color: FIREBALL.blue, ...lane(0, 11, FORTRESS.practiceSpeed) },
+  { time: 21, id: 'tile-1', color: FIREBALL.amber, ...lane(24, 8, 7) },
+  { time: 23.2, id: 'tile-2', color: FIREBALL.blue, ...lane(24, 8, 7) },
+  { time: 27, id: 'high-right', color: FIREBALL.blue, x: 5.2, y: 2.8, z: -10, vx: -1.5, vy: -0.35, vz: 3.2 },
+  { time: 30, id: 'low', color: FIREBALL.amber, x: 0.2, y: 0.5, z: -9, vx: 0, vy: 0.15, vz: 4 },
 ]
 
 const TRAIL_LIFE = 0.62
 const FLASH_LIFE = 0.38
+const FRAGMENT_LIFE = 0.7
 const BEHIND_DEG = 150
 const EDGE_BLEND_DEG = 4
 const THREAT_HORIZON = 8
+
+const FLAT_SIDES = ['left', 'right'] as const
+export const CUE_SIDES = [
+  'left',
+  'right',
+  'top',
+  'bottom',
+  'top-left',
+  'top-right',
+  'bottom-left',
+  'bottom-right',
+] as const satisfies readonly CueSide[]
 
 export function createRally(): RallyState {
   return {
@@ -94,11 +166,26 @@ export function createRally(): RallyState {
     targetGlow: 0,
     targetHits: 0,
     cues: [],
+    brokenNear: [],
+    brokenFar: [],
+    fragments: [],
+    breach: false,
+    farCoreGlow: 0,
+    farPasses: 0,
   }
 }
 
+export function resetFortress(state: RallyState): void {
+  state.brokenNear = []
+  state.brokenFar = []
+  state.fragments = []
+  state.breach = false
+  state.farCoreGlow = 0
+  state.farPasses = 0
+}
+
 function remember(ball: Fireball): void {
-  ball.trail.push({ x: ball.x, z: ball.z, age: 0 })
+  ball.trail.push({ x: ball.x, y: ball.y, z: ball.z, age: 0 })
   if (ball.trail.length > 28) ball.trail.shift()
 }
 
@@ -107,8 +194,10 @@ function spawn(spawnAt: Spawn): Fireball {
     id: spawnAt.id,
     color: spawnAt.color,
     x: spawnAt.x,
+    y: spawnAt.y,
     z: spawnAt.z,
     vx: spawnAt.vx,
+    vy: spawnAt.vy,
     vz: spawnAt.vz,
     trail: [],
     edgeSide: null,
@@ -117,20 +206,91 @@ function spawn(spawnAt: Spawn): Fireball {
   return ball
 }
 
+function aimPitch(input: RallyInput): number {
+  return input.elevated ? (input.aimPitchDeg ?? 0) : 0
+}
+
+function coversShield(x: number, y: number, z: number, input: RallyInput): boolean {
+  if (!input.elevated) return shieldAligned(x, z, input.aimHeadingDeg)
+  const aim = defenseDirection(input.aimHeadingDeg, aimPitch(input), true)
+  const length = Math.hypot(x, y, z) || 1
+  const dot = Math.min(1, Math.max(-1, (aim.x * x + aim.y * y + aim.z * z) / length))
+  return radToDeg(Math.acos(dot)) <= COURT.shieldWidthDeg / 2
+}
+
+type Arrival =
+  | Contact
+  | ({ kind: 'near-tile' } & ShellHit)
+  | ({ kind: 'far-plate' } & ShellHit)
+  | ({ kind: 'near-core' } & ShellHit)
+  | ({ kind: 'far-core' } & ShellHit)
+
+function earliest(candidates: Arrival[]): Arrival | null {
+  let best: Arrival | null = null
+  for (const hit of candidates) {
+    if (!best || hit.t < best.t) best = hit
+  }
+  return best
+}
+
+function probe(ball: Fireball, timeLeft: number, input: RallyInput, state: RallyState): Arrival | null {
+  const candidates: Arrival[] = []
+  const wall = nextContact(ball, timeLeft, input.elevated === true)
+  if (wall) candidates.push(wall)
+  const tile = nextNearTile(ball, timeLeft, state.brokenNear)
+  if (tile) candidates.push({ kind: 'near-tile', ...tile })
+  const plate = nextFarPlate(ball, timeLeft, state.brokenFar)
+  if (plate) candidates.push({ kind: 'far-plate', ...plate })
+  const core = nextCore(ball, timeLeft, { x: 0, z: 0 })
+  if (core) candidates.push({ kind: 'near-core', ...core })
+  const farCore = nextCore(ball, timeLeft, { x: farCenter().x, z: farCenter().z })
+  if (farCore) candidates.push({ kind: 'far-core', ...farCore })
+  return earliest(candidates)
+}
+
+function dropBall(state: RallyState, id: string): void {
+  state.balls = state.balls.filter((candidate) => candidate.id !== id)
+}
+
+function flashAt(state: RallyState, ball: Fireball, surface: SurfaceId): void {
+  state.flashes.push({ x: ball.x, y: ball.y, z: ball.z, surface, age: 0 })
+}
+
+function catchBall(state: RallyState, ball: Fireball): void {
+  const incoming = Math.hypot(ball.vx, ball.vy, ball.vz)
+  state.held = {
+    id: ball.id,
+    color: ball.color,
+    incomingSpeed: incoming > 0.05 ? incoming : FORTRESS.practiceSpeed,
+    caughtAt: state.elapsed,
+  }
+  dropBall(state, ball.id)
+}
+
+function breakShell(state: RallyState, ball: Fireball, id: string, shell: 'near' | 'far'): void {
+  const list = shell === 'near' ? state.brokenNear : state.brokenFar
+  if (!list.includes(id)) list.push(id)
+  state.fragments.push(...fragmentBurst(ball.x, ball.y, ball.z, shell))
+  dropBall(state, ball.id)
+  flashAt(state, ball, shell === 'near' ? 'near-tile' : 'far-plate')
+}
+
 function moveBalls(state: RallyState, dt: number, input: RallyInput): void {
+  if (!input.elevated) {
+    for (const ball of state.balls) {
+      ball.y = COURT.ballAltitude
+      ball.vy = 0
+    }
+  }
   const active = state.balls.map((ball) => ({ ball, consumed: 0 }))
-  for (let guard = 0; guard < 32; guard += 1) {
-    let best: {
-      index: number
-      when: number
-      contact: NonNullable<ReturnType<typeof nextContact>>
-    } | null = null
+  for (let guard = 0; guard < 40; guard += 1) {
+    let best: { index: number; when: number; contact: Arrival } | null = null
     for (let index = 0; index < active.length; index += 1) {
       const item = active[index]!
       if (!state.balls.includes(item.ball)) continue
       const left = dt - item.consumed
       if (left <= 1e-6) continue
-      const contact = nextContact(item.ball, left)
+      const contact = probe(item.ball, left, input, state)
       if (!contact) continue
       const when = item.consumed + contact.t
       if (!best || when < best.when) best = { index, when, contact }
@@ -140,42 +300,9 @@ function moveBalls(state: RallyState, dt: number, input: RallyInput): void {
     const ball = item.ball
     advance(ball, best.contact.t)
     item.consumed += best.contact.t
-    const contact = best.contact
-    if (contact.kind === 'shield') {
-      ball.x = contact.x
-      ball.z = contact.z
-      const aligned = shieldAligned(ball.x, ball.z, input.aimHeadingDeg)
-      if (aligned && input.catchArmed && state.held === null) {
-        state.held = { id: ball.id, color: ball.color }
-        state.balls = state.balls.filter((candidate) => candidate.id !== ball.id)
-        state.flashes.push({ x: ball.x, z: ball.z, surface: 'shield', age: 0 })
-        item.consumed = dt
-        continue
-      }
-      if (aligned && state.held === null) {
-        reflectShield(ball)
-        state.flashes.push({ x: ball.x, z: ball.z, surface: 'shield', age: 0 })
-        remember(ball)
-        continue
-      }
-      passShield(ball)
-      remember(ball)
-      continue
-    }
-    if (contact.kind === 'corner') {
-      reflectCorner(ball)
-      state.flashes.push({ x: ball.x, z: ball.z, surface: contact.surfaces[0], age: 0 })
-      remember(ball)
-      continue
-    }
-    const surface = contact.surface === 'far' ? farSurface(ball.x) : contact.surface
-    reflectWall(ball, contact.surface)
-    if (surface === 'target') {
-      state.targetGlow = 1
-      state.targetHits += 1
-    }
-    state.flashes.push({ x: ball.x, z: ball.z, surface, age: 0 })
-    remember(ball)
+    const removed = meet(state, ball, best.contact, input)
+    if (removed) item.consumed = dt
+    else remember(ball)
   }
   for (const item of active) {
     if (!state.balls.includes(item.ball)) continue
@@ -187,44 +314,137 @@ function moveBalls(state: RallyState, dt: number, input: RallyInput): void {
   }
 }
 
-function defenseArrival(ball: Fireball): { time: number; bearingDeg: number } | null {
-  const contact = nextContact(ball, THREAT_HORIZON)
-  if (!contact || contact.kind !== 'shield') return null
-  return { time: contact.t, bearingDeg: headingOf(contact.x, contact.z) }
+function meet(state: RallyState, ball: Fireball, contact: Arrival, input: RallyInput): boolean {
+  switch (contact.kind) {
+    case 'shield': {
+      ball.x = contact.x
+      ball.y = contact.y
+      ball.z = contact.z
+      const open = coversShield(ball.x, ball.y, ball.z, input) && state.held === null
+      if (!open) {
+        passShield(ball)
+        return false
+      }
+      flashAt(state, ball, 'shield')
+      if (input.catchArmed) {
+        catchBall(state, ball)
+        return true
+      }
+      reflectShield(ball, input.elevated === true)
+      return false
+    }
+    case 'near-tile':
+      breakShell(state, ball, contact.id, 'near')
+      return true
+    case 'far-plate':
+      breakShell(state, ball, contact.id, 'far')
+      return true
+    case 'near-core':
+      state.breach = true
+      flashAt(state, ball, 'core')
+      dropBall(state, ball.id)
+      return true
+    case 'far-core':
+      state.farCoreGlow = 1
+      state.farPasses += 1
+      passThrough(ball)
+      return false
+    case 'corner':
+      reflectFaces(ball, contact.surfaces)
+      flashAt(state, ball, contact.surfaces[0] ?? 'far')
+      return false
+    case 'wall': {
+      const surface = contact.surface === 'far' ? farSurface(ball.x) : contact.surface
+      reflectWall(ball, contact.surface)
+      if (surface === 'target') {
+        state.targetGlow = 1
+        state.targetHits += 1
+      }
+      flashAt(state, ball, surface)
+      return false
+    }
+  }
 }
 
-function updateCues(state: RallyState, aimHeadingDeg: number): void {
+function passThrough(ball: Fireball): void {
+  const speed = Math.hypot(ball.vx, ball.vy, ball.vz) || 1
+  ball.x += (ball.vx / speed) * 0.12
+  ball.y += (ball.vy / speed) * 0.12
+  ball.z += (ball.vz / speed) * 0.12
+}
+
+function halfVerticalFov(): number {
+  const halfHorizontal = degToRad(HORIZONTAL_FOV_DEG) / 2
+  return radToDeg(Math.atan(Math.tan(halfHorizontal) / PORTRAIT_WIDTH_OVER_HEIGHT))
+}
+
+function pitchOf(x: number, y: number, z: number): number {
+  const radius = Math.hypot(x, y, z) || 1
+  return radToDeg(Math.asin(Math.min(1, Math.max(-1, y / radius))))
+}
+
+/** Keep the previous left or right when the ball is nearly straight behind the view. */
+function stuckHorizontal(previous: CueSide | null, yaw: number): 'left' | 'right' | null {
+  if (!previous || Math.abs(yaw) <= BEHIND_DEG) return null
+  if (previous.endsWith('left')) return 'left'
+  if (previous.endsWith('right')) return 'right'
+  return null
+}
+
+function flatSide(yaw: number, previous: CueSide | null): 'left' | 'right' {
+  if (Math.abs(yaw) > BEHIND_DEG && (previous === 'left' || previous === 'right')) return previous
+  return yaw > 0 ? 'right' : 'left'
+}
+
+function elevatedSide(
+  yaw: number,
+  pitchDelta: number,
+  halfView: number,
+  halfVertical: number,
+  previous: CueSide | null,
+): CueSide | null {
+  const outsideYaw = Math.abs(yaw) > halfView
+  const outsidePitch = Math.abs(pitchDelta) > halfVertical
+  if (!outsideYaw && !outsidePitch) return null
+  const horizontal = outsideYaw ? (stuckHorizontal(previous, yaw) ?? (yaw > 0 ? 'right' : 'left')) : null
+  const vertical = outsidePitch ? (pitchDelta > 0 ? 'top' : 'bottom') : null
+  if (horizontal && vertical) return `${vertical}-${horizontal}`
+  return horizontal ?? vertical
+}
+
+function defenseArrival(ball: Fireball, input: RallyInput): { time: number; x: number; y: number; z: number } | null {
+  const contact = nextContact(ball, THREAT_HORIZON, input.elevated === true)
+  if (!contact || contact.kind !== 'shield') return null
+  return { time: contact.t, x: contact.x, y: contact.y, z: contact.z }
+}
+
+function updateCues(state: RallyState, input: RallyInput): void {
   const halfView = HORIZONTAL_FOV_DEG / 2
+  const halfVertical = halfVerticalFov()
   const found: EdgeCue[] = []
   for (const ball of state.balls) {
-    const arrival = defenseArrival(ball)
+    const arrival = defenseArrival(ball, input)
     if (!arrival) {
       ball.edgeSide = null
       continue
     }
-    const delta = shortestDelta(aimHeadingDeg, arrival.bearingDeg)
-    const margin = Math.abs(delta) - halfView
-    if (margin <= 0) {
-      ball.edgeSide = null
-      continue
-    }
-    const side =
-      Math.abs(delta) > BEHIND_DEG && ball.edgeSide
-        ? ball.edgeSide
-        : delta > 0
-          ? 'right'
-          : 'left'
+    const yaw = shortestDelta(input.aimHeadingDeg, headingOf(arrival.x, arrival.z))
+    const pitchDelta = pitchOf(arrival.x, arrival.y, arrival.z) - (ballPlanePitch() + aimPitch(input))
+    const side = input.elevated
+      ? elevatedSide(yaw, pitchDelta, halfView, halfVertical, ball.edgeSide)
+      : Math.abs(yaw) > halfView
+        ? flatSide(yaw, ball.edgeSide)
+        : null
     ball.edgeSide = side
-    found.push({
-      side,
-      time: arrival.time,
-      color: ball.color,
-      ballId: ball.id,
-      marginDeg: margin,
-    })
+    if (!side) continue
+    const margin = input.elevated
+      ? Math.max(Math.abs(yaw) - halfView, Math.abs(pitchDelta) - halfVertical, 0)
+      : Math.abs(yaw) - halfView
+    found.push({ side, time: arrival.time, color: ball.color, ballId: ball.id, marginDeg: margin })
   }
+  const sides = input.elevated ? CUE_SIDES : FLAT_SIDES
   const cues: EdgeCue[] = []
-  for (const side of ['left', 'right'] as const) {
+  for (const side of sides) {
     const soonest = found
       .filter((cue) => cue.side === side)
       .sort((a, b) => a.time - b.time)[0]
@@ -239,17 +459,26 @@ export function cueStrength(cue: EdgeCue): number {
   return urgency * edge
 }
 
-function throwHeld(state: RallyState, aimHeadingDeg: number): void {
+function throwHeld(state: RallyState, input: RallyInput): void {
   if (!state.held) return
-  const place = placeOnShield(aimHeadingDeg)
-  const velocity = outwardVelocity(aimHeadingDeg, COURT.throwSpeed)
+  const speed = launchSpeed(state.held.incomingSpeed, heldSeconds(state))
+  const elevated = input.elevated === true
+  const heading = degToRad(input.aimHeadingDeg)
+  const along = elevated
+    ? defenseDirection(input.aimHeadingDeg, aimPitch(input), true)
+    : { x: Math.sin(heading), y: 0, z: -Math.cos(heading) }
+  const distance = elevated
+    ? COURT.shieldRadius + 0.15
+    : Math.sqrt(Math.max(0.01, COURT.shieldRadius ** 2 - COURT.ballAltitude ** 2)) + 0.12
   const ball: Fireball = {
     id: state.held.id,
     color: state.held.color,
-    x: place.x,
-    z: place.z,
-    vx: velocity.vx,
-    vz: velocity.vz,
+    x: along.x * distance,
+    y: elevated ? along.y * distance : COURT.ballAltitude,
+    z: along.z * distance,
+    vx: along.x * speed,
+    vy: elevated ? along.y * speed : 0,
+    vz: along.z * speed,
     trail: [],
     edgeSide: null,
   }
@@ -259,7 +488,7 @@ function throwHeld(state: RallyState, aimHeadingDeg: number): void {
 }
 
 export function stepRally(state: RallyState, dt: number, input: RallyInput): void {
-  if (input.release && input.gripValid && state.held) throwHeld(state, input.aimHeadingDeg)
+  if (input.release && input.gripValid && state.held) throwHeld(state, input)
 
   while (state.spawnIndex < SPAWNS.length && SPAWNS[state.spawnIndex]!.time <= state.elapsed) {
     state.balls.push(spawn(SPAWNS[state.spawnIndex]!))
@@ -272,9 +501,22 @@ export function stepRally(state: RallyState, dt: number, input: RallyInput): voi
     for (const point of ball.trail) point.age += dt
     ball.trail = ball.trail.filter((point) => point.age <= TRAIL_LIFE)
   }
+  for (const fragment of state.fragments) {
+    fragment.age += dt
+    fragment.x += fragment.vx * dt
+    fragment.y += fragment.vy * dt
+    fragment.z += fragment.vz * dt
+  }
+  state.fragments = state.fragments.filter((fragment) => fragment.age <= FRAGMENT_LIFE)
   for (const flash of state.flashes) flash.age += dt
   state.flashes = state.flashes.filter((flash) => flash.age <= FLASH_LIFE)
   state.targetGlow = Math.max(0, state.targetGlow - dt * 0.85)
+  state.farCoreGlow = Math.max(0, state.farCoreGlow - dt * 0.9)
   state.elapsed += dt
-  updateCues(state, input.aimHeadingDeg)
+  updateCues(state, input)
+}
+
+export function heldSeconds(state: RallyState): number {
+  if (!state.held) return 0
+  return Math.max(0, state.elapsed - state.held.caughtAt)
 }

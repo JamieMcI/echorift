@@ -1,7 +1,7 @@
 import { ORIENTATION_SILENCE_MS } from '../tuning'
 import { createAim, dragAim, recenterAim, type AimState } from './aim'
 import { deviceQuaternion, poseFromDevice } from './orientation'
-import type { Quat } from '../quat'
+import { cameraQuaternion, type Quat } from '../quat'
 
 type Sample = { alpha: number; beta: number; gamma: number }
 
@@ -38,8 +38,8 @@ function requestOrientationPermission(): Promise<'granted' | 'denied'> | null {
 function pointerHint(): string {
   const fine = window.matchMedia('(pointer: fine)').matches
   return fine
-    ? 'Move the mouse to look. Hold Space to catch. Esc releases the cursor.'
-    : 'Drag to turn. Hold the pad to catch.'
+    ? 'Move the mouse to look. Hold Space to catch. V changes height. X resets the domes. Esc releases the cursor.'
+    : 'Drag to turn. Hold the pad to catch. Height and Reset stay off the glass.'
 }
 
 export function createLook(options: {
@@ -76,10 +76,12 @@ export function createLook(options: {
       screenAngleDegrees(),
       aim.yawOffsetDeg,
     )
+    const limit = aim.pitchLimitDeg
+    const pitch = Math.min(limit, Math.max(-limit, pose.pitchDeg))
     aim.rawHeadingDeg = pose.rawHeadingDeg
     aim.headingDeg = pose.headingDeg
-    aim.pitchDeg = pose.pitchDeg
-    orientationQuat = pose.orientation
+    aim.pitchDeg = pitch
+    orientationQuat = cameraQuaternion(pose.headingDeg, pitch)
   }
 
   function onOrientation(event: DeviceOrientationEvent): void {
@@ -116,7 +118,7 @@ export function createLook(options: {
   function onPointerDown(event: PointerEvent): void {
     if (!started || usingOrientation) return
     const target = event.target
-    if (target instanceof Element && target.closest('#recenter, #hold')) return
+    if (target instanceof Element && target.closest('#recenter, #hold, #height, #reset')) return
     if (event.pointerType === 'mouse' && !lockFailed && document.pointerLockElement !== options.stage) {
       const request = options.stage.requestPointerLock()
       void Promise.resolve(request).catch(() => {

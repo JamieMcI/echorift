@@ -18,37 +18,14 @@ export const DRAG_DEG_PER_PIXEL = 0.18
 
 export const PITCH_LIMIT_DEG = 25
 
+/** Elevated flight only. Flat looking stays at PITCH_LIMIT_DEG. */
+export const PITCH_LIMIT_ELEVATED_DEG = 30
+
 export const ORIENTATION_SILENCE_MS = 1500
 
 export const MAX_PIXEL_RATIO = 2
 
 export const PORTRAIT_WIDTH_OVER_HEIGHT = 9 / 16
-
-export type LandmarkKind = 'spire' | 'gate' | 'well'
-
-export type LandmarkTuning = {
-  id: string
-  kind: LandmarkKind
-  headingDeg: number
-  distance: number
-  altitude: number
-  color: number
-}
-
-export const LANDMARKS: readonly LandmarkTuning[] = [
-  { id: 'spire', kind: 'spire', headingDeg: 0, distance: 56, altitude: 0, color: 0xd7e7ff },
-  { id: 'gate', kind: 'gate', headingDeg: 128, distance: 48, altitude: 0, color: 0xff9a3c },
-  { id: 'well', kind: 'well', headingDeg: 242, distance: 42, altitude: 0, color: 0x9b7cff },
-]
-
-export const WANDERER = {
-  id: 'wanderer',
-  headingDeg: 70,
-  distance: 30,
-  altitude: 6.5,
-  degreesPerSecond: 4,
-  color: 0xf4e2a8,
-} as const
 
 /**
  * Rectangular practice court, in world meters.
@@ -62,10 +39,32 @@ export const COURT = {
   farZ: -26,
   ballRadius: 0.34,
   ballAltitude: 1.12,
-  shieldRadius: 4.6,
+  /**
+   * Ball-center radius of the shield sphere.
+   * The visible shell is FORTRESS.shield (4.35); the center stops one ball radius outside it.
+   */
+  shieldRadius: 4.69,
   shieldWidthDeg: 20,
   targetHalfWidth: 1.6,
+  /** Practice feed, and the incoming speed when a held ball has none stored. */
   throwSpeed: 8,
+} as const
+
+/**
+ * Hemispherical fortress. Lengths are meters. Angles are degrees.
+ * Glass crown meets the ceiling at y = 4. The far dome's back rests on the far wall.
+ */
+export const FORTRESS = {
+  glass: 4,
+  ceiling: 4,
+  shield: 4.35,
+  orbClearance: 0.7,
+  tileDeg: 20,
+  farCenterZ: -22,
+  farPlateMeters: 2,
+  practiceSpeed: 8,
+  maxSpeed: 16,
+  coreRadius: 0.55,
 } as const
 
 export const FIREBALL = {

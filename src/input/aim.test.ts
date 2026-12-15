@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
-import { headingsById, createWorld } from '../sim/world'
 import { createAim, dragAim, recenterAim, setRawHeading } from './aim'
 
 describe('dragAim', () => {
@@ -28,16 +27,13 @@ describe('dragAim', () => {
 })
 
 describe('recenterAim', () => {
-  it('zeros heading and leaves landmark bearings alone', () => {
-    const world = createWorld()
-    const before = headingsById(world)
+  it('zeros heading and leaves pitch when asked', () => {
     const aim = createAim()
     setRawHeading(aim, 200)
     aim.pitchDeg = 12
     recenterAim(aim, false)
     expect(aim.headingDeg).toBe(0)
     expect(aim.pitchDeg).toBe(12)
-    expect(headingsById(world)).toEqual(before)
   })
 
   it('keeps later sensor headings relative to the new offset', () => {

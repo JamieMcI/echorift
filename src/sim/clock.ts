@@ -14,7 +14,7 @@ export function resetClock(clock: Clock): void {
 
 /**
  * Fixed steps for one frame. Leftover time is kept for the next frame.
- * A stalled frame is capped so the wanderer cannot leap ahead.
+ * A stalled frame is capped so a hidden tab cannot leap the rally ahead.
  */
 export function advanceClock(clock: Clock, frameDt: number, stepSeconds = FIXED_STEP_SECONDS): number {
   const dt = Math.min(Math.max(frameDt, 0), MAX_FRAME_SECONDS)

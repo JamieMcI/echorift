@@ -2,19 +2,18 @@ import * as THREE from 'three'
 import type { Quat } from '../quat'
 import { cameraQuaternion } from '../quat'
 import type { RallyState } from '../sim/rally'
-import type { WorldState } from '../sim/world'
 import { EYE_HEIGHT, HORIZONTAL_FOV_DEG, MAX_PIXEL_RATIO } from '../tuning'
 import { createCourtView } from './courtView'
+import { createFortressView } from './fortressView'
 import { verticalFovDegrees } from './fov'
-import { createLandscape } from './landscape'
 
 export type View = {
   render: (
-    world: WorldState,
     rally: RallyState,
     headingDeg: number,
     pitchDeg: number,
     orientation: Quat | null,
+    elevated: boolean,
   ) => void
   resize: () => void
 }
@@ -33,8 +32,9 @@ export function createView(stage: HTMLElement): View {
   scene.background = new THREE.Color(0x05060a)
   const camera = new THREE.PerspectiveCamera(60, 1, 0.08, 800)
   camera.position.set(0, EYE_HEIGHT, 0)
-  const landscape = createLandscape(scene)
+  scene.add(new THREE.HemisphereLight(0x243044, 0x070604, 0.55))
   const court = createCourtView(scene)
+  const fortress = createFortressView(scene)
 
   const resize = (): void => {
     const width = Math.max(stage.clientWidth, 1)
@@ -51,12 +51,11 @@ export function createView(stage: HTMLElement): View {
 
   return {
     resize,
-    render(world, rally, headingDeg, pitchDeg, orientation) {
+    render(rally, headingDeg, pitchDeg, orientation, elevated) {
       const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
       camera.quaternion.set(aim.x, aim.y, aim.z, aim.w)
-      landscape.firmament.position.copy(camera.position)
-      landscape.update(world)
-      court.update(rally, headingDeg)
+      court.update(rally, headingDeg, pitchDeg, elevated)
+      fortress.update(rally, elevated)
       renderer.render(scene, camera)
     },
   }

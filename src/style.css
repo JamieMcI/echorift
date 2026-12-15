@@ -55,7 +55,8 @@ body {
 }
 
 #heading,
-#recenter,
+#controls,
+#breach,
 #intro,
 #look-hint {
   z-index: 3;
@@ -73,10 +74,15 @@ body {
   color: rgba(231, 225, 214, 0.42);
 }
 
-#recenter {
+#controls {
   position: absolute;
   top: max(0.7rem, env(safe-area-inset-top));
   right: max(0.75rem, env(safe-area-inset-right));
+  display: flex;
+  gap: 0.4rem;
+}
+
+#controls button {
   font: inherit;
   font-size: 0.72rem;
   letter-spacing: 0.16em;
@@ -86,6 +92,23 @@ body {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.5rem 0.75rem;
+}
+
+#height[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
+#breach {
+  position: absolute;
+  top: 42%;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: rgba(255, 214, 170, 0.9);
+  pointer-events: none;
 }
 
 #intro {
@@ -168,6 +191,65 @@ button {
   background: linear-gradient(to left, var(--glow, transparent), transparent 78%);
 }
 
+#edge-top,
+#edge-bottom {
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 14%;
+}
+
+#edge-top {
+  top: 0;
+  bottom: auto;
+  background: linear-gradient(to bottom, var(--glow, transparent), transparent 78%);
+}
+
+#edge-bottom {
+  bottom: 0;
+  top: auto;
+  background: linear-gradient(to top, var(--glow, transparent), transparent 78%);
+}
+
+.corner {
+  width: 18%;
+  height: 18%;
+}
+
+#edge-top-left,
+#edge-top-right {
+  bottom: auto;
+}
+
+#edge-bottom-left,
+#edge-bottom-right {
+  top: auto;
+}
+
+#edge-top-left {
+  top: 0;
+  left: 0;
+  background: radial-gradient(circle at top left, var(--glow, transparent), transparent 72%);
+}
+
+#edge-top-right {
+  top: 0;
+  right: 0;
+  background: radial-gradient(circle at top right, var(--glow, transparent), transparent 72%);
+}
+
+#edge-bottom-left {
+  bottom: 0;
+  left: 0;
+  background: radial-gradient(circle at bottom left, var(--glow, transparent), transparent 72%);
+}
+
+#edge-bottom-right {
+  bottom: 0;
+  right: 0;
+  background: radial-gradient(circle at bottom right, var(--glow, transparent), transparent 72%);
+}
+
 #hold {
   position: absolute;
   z-index: 3;
@@ -180,7 +262,8 @@ button {
 #intro[hidden],
 #look-hint[hidden],
 #heading[hidden],
-#recenter[hidden],
+#controls[hidden],
+#breach[hidden],
 #hold[hidden] {
   display: none !important;
 }

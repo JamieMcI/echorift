@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { COURT } from '../tuning'
+import { COURT, FORTRESS } from '../tuning'
 import {
   advance,
   courtLimits,
   nextContact,
   reflectCorner,
+  reflectFaces,
   reflectShield,
   reflectWall,
   type BallBody,
@@ -72,6 +73,46 @@ describe('court rebounds', () => {
     expect(ball.vx).toBeLessThan(0)
     expect(ball.x).toBeLessThanOrEqual(limits.right + 1e-4)
     expect(ball.x).toBeGreaterThan(0)
+  })
+
+  it('reverses floor, ceiling, and a combined corner once each', () => {
+    const falling: BallBody = { x: 0, y: 1, z: -8, vx: 0, vy: -3, vz: 0 }
+    const floor = nextContact(falling, 1, true)
+    expect(floor?.kind).toBe('wall')
+    if (floor?.kind !== 'wall') return
+    expect(floor.surface).toBe('floor')
+    advance(falling, floor.t)
+    reflectWall(falling, floor.surface)
+    expect(falling.vy).toBeGreaterThan(0)
+    expect(falling.y).toBeGreaterThanOrEqual(COURT.ballRadius - 1e-6)
+
+    const rising: BallBody = { x: 0, y: 2, z: -8, vx: 0, vy: 4, vz: 0 }
+    const ceiling = nextContact(rising, 1, true)
+    expect(ceiling?.kind).toBe('wall')
+    if (ceiling?.kind !== 'wall') return
+    expect(ceiling.surface).toBe('ceiling')
+    advance(rising, ceiling.t)
+    reflectWall(rising, ceiling.surface)
+    expect(rising.vy).toBeLessThan(0)
+    expect(rising.y).toBeLessThanOrEqual(FORTRESS.ceiling - COURT.ballRadius + 1e-6)
+
+    const limits = courtLimits()
+    const corner: BallBody = {
+      x: limits.right - 0.15,
+      y: COURT.ballRadius + 0.15,
+      z: -6,
+      vx: 4,
+      vy: -4,
+      vz: 0,
+    }
+    const hit = nextContact(corner, 1, true)
+    expect(hit?.kind).toBe('corner')
+    if (hit?.kind !== 'corner') return
+    advance(corner, hit.t)
+    reflectFaces(corner, hit.surfaces)
+    expect(corner.vx).toBeLessThan(0)
+    expect(corner.vy).toBeGreaterThan(0)
+    expect(corner.vz).toBeCloseTo(0)
   })
 
   it('meets the shield before a wall on a straight return', () => {

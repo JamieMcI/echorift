@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { bodyPosition, degToRad } from '../angles'
-import type { EdgeCue } from '../sim/rally'
-import type { RallyState } from '../sim/rally'
-import { COURT } from '../tuning'
+import { chargeRatio } from '../sim/charge'
+import { defenseDirection } from '../sim/dome'
+import { cueStrength, heldSeconds, type EdgeCue, type RallyState } from '../sim/rally'
+import { COURT, FORTRESS } from '../tuning'
 
 export type CourtView = {
-  update: (rally: RallyState, aimHeadingDeg: number) => void
+  update: (rally: RallyState, aimHeadingDeg: number, aimPitchDeg: number, elevated: boolean) => void
 }
 
 function railMaterial(): THREE.MeshStandardMaterial {
@@ -124,18 +124,23 @@ function buildCourt(scene: THREE.Scene, shield: THREE.Group): void {
     fog: false,
     toneMapped: false,
   })
-  const rimSteps = 18
-  const rimHalf = 0.045
+  const rimSteps = 28
+  const radial = (COURT.shieldWidthDeg / 2) * (Math.PI / 180)
+  const radius = FORTRESS.shield
   const rim: number[] = []
   for (let step = 0; step < rimSteps; step += 1) {
-    const start = -COURT.shieldWidthDeg / 2 + (COURT.shieldWidthDeg * step) / rimSteps
-    const end = -COURT.shieldWidthDeg / 2 + (COURT.shieldWidthDeg * (step + 1)) / rimSteps
-    const a = bodyPosition(start, COURT.shieldRadius, ballAltitude)
-    const b = bodyPosition(end, COURT.shieldRadius, ballAltitude)
-    rim.push(
-      a.x, a.y - rimHalf, a.z, b.x, b.y - rimHalf, b.z, b.x, b.y + rimHalf, b.z,
-      a.x, a.y - rimHalf, a.z, b.x, b.y + rimHalf, b.z, a.x, a.y + rimHalf, a.z,
-    )
+    const a0 = (step / rimSteps) * Math.PI * 2
+    const a1 = ((step + 1) / rimSteps) * Math.PI * 2
+    const point = (angle: number, grow: number) => ({
+      x: Math.cos(angle) * Math.sin(radial * grow) * radius,
+      y: Math.sin(angle) * Math.sin(radial * grow) * radius,
+      z: Math.cos(radial * grow) * radius,
+    })
+    const a = point(a0, 1)
+    const b = point(a1, 1)
+    const c = point(a0, 0.82)
+    const d = point(a1, 0.82)
+    rim.push(a.x, a.y, a.z, b.x, b.y, b.z, d.x, d.y, d.z, a.x, a.y, a.z, d.x, d.y, d.z, c.x, c.y, c.z)
   }
   const rimGeometry = new THREE.BufferGeometry()
   rimGeometry.setAttribute('position', new THREE.Float32BufferAttribute(rim, 3))
@@ -256,7 +261,7 @@ export function createCourtView(scene: THREE.Scene): CourtView {
   }
 
   function placeFlash(mesh: THREE.Mesh, flash: RallyState['flashes'][number]): void {
-    const y = COURT.ballAltitude
+    const y = flash.y
     if (flash.surface === 'left') {
       mesh.position.set(-COURT.halfWidth + 0.05, y, flash.z)
       mesh.rotation.set(0, Math.PI / 2, 0)
@@ -266,12 +271,18 @@ export function createCourtView(scene: THREE.Scene): CourtView {
     } else if (flash.surface === 'near') {
       mesh.position.set(flash.x, y, COURT.nearZ - 0.05)
       mesh.rotation.set(0, Math.PI, 0)
-    } else if (flash.surface === 'shield') {
-      mesh.position.set(flash.x, y, flash.z)
-      mesh.lookAt(0, y, 0)
-    } else {
+    } else if (flash.surface === 'far') {
       mesh.position.set(flash.x, y, COURT.farZ + 0.05)
       mesh.rotation.set(0, 0, 0)
+    } else if (flash.surface === 'floor') {
+      mesh.position.set(flash.x, COURT.ballRadius, flash.z)
+      mesh.rotation.set(-Math.PI / 2, 0, 0)
+    } else if (flash.surface === 'ceiling') {
+      mesh.position.set(flash.x, FORTRESS.ceiling - 0.04, flash.z)
+      mesh.rotation.set(Math.PI / 2, 0, 0)
+    } else {
+      mesh.position.set(flash.x, y, flash.z)
+      mesh.lookAt(0, y, 0)
     }
     const material = mesh.material
     if (material instanceof THREE.MeshBasicMaterial) {
@@ -292,8 +303,7 @@ export function createCourtView(scene: THREE.Scene): CourtView {
     const green = ((fireball.color >> 8) & 255) / 255
     const blue = (fireball.color & 255) / 255
     const half = 0.07
-    const y = COURT.ballAltitude
-    for (let index = 0; index < samples.length - 1; index += 1) {
+      for (let index = 0; index < samples.length - 1; index += 1) {
       const a = samples[index]!
       const b = samples[index + 1]!
       const dx = b.x - a.x
@@ -304,12 +314,12 @@ export function createCourtView(scene: THREE.Scene): CourtView {
       const fadeA = Math.max(0, 1 - a.age / 0.62)
       const fadeB = Math.max(0, 1 - b.age / 0.62)
       positions.push(
-        a.x - px, y, a.z - pz,
-        a.x + px, y, a.z + pz,
-        b.x + px, y, b.z + pz,
-        a.x - px, y, a.z - pz,
-        b.x + px, y, b.z + pz,
-        b.x - px, y, b.z - pz,
+        a.x - px, a.y, a.z - pz,
+        a.x + px, a.y, a.z + pz,
+        b.x + px, b.y, b.z + pz,
+        a.x - px, a.y, a.z - pz,
+        b.x + px, b.y, b.z + pz,
+        b.x - px, b.y, b.z - pz,
       )
       for (const fade of [fadeA, fadeA, fadeB, fadeA, fadeB, fadeB]) {
         colors.push(red * fade, green * fade, blue * fade)
@@ -324,8 +334,9 @@ export function createCourtView(scene: THREE.Scene): CourtView {
   }
 
   return {
-    update(rally, aimHeadingDeg) {
-      shield.rotation.y = -degToRad(aimHeadingDeg)
+    update(rally, aimHeadingDeg, aimPitchDeg, elevated) {
+      const aim = defenseDirection(aimHeadingDeg, aimPitchDeg, elevated)
+      shield.lookAt(aim.x, aim.y, aim.z)
       const targetMaterial = target.material
       if (targetMaterial instanceof THREE.MeshBasicMaterial) {
         targetMaterial.opacity = 0.22 + rally.targetGlow * 0.7
@@ -354,16 +365,19 @@ export function createCourtView(scene: THREE.Scene): CourtView {
           trails.set(fireball.id, trail)
           scene.add(trail)
         }
-        group.position.set(fireball.x, COURT.ballAltitude, fireball.z)
+        group.position.set(fireball.x, fireball.y, fireball.z)
         const trail = trails.get(fireball.id)
         if (trail) writeTrail(trail, fireball)
       }
 
       held.visible = rally.held !== null
       if (rally.held) {
-        const place = bodyPosition(aimHeadingDeg, 2.15, 0.62)
-        const pulse = 1 + Math.sin(performance.now() * 0.008) * 0.18
-        held.position.set(place.x, place.y, place.z)
+        const distance = FORTRESS.shield + FORTRESS.orbClearance
+        const heldFor = heldSeconds(rally)
+        const ratio = chargeRatio(heldFor)
+        const parity = Math.exp(-((ratio - 1) ** 2) * 28)
+        const pulse = (0.62 + ratio * 0.38) * (1 + Math.sin(rally.elapsed * 9) * (0.03 + parity * 0.2))
+        held.position.set(aim.x * distance, aim.y * distance, aim.z * distance)
         held.scale.setScalar(pulse)
         const halo = held.children[1]
         if (halo instanceof THREE.Sprite) {
@@ -392,13 +406,21 @@ export function paintEdge(element: HTMLElement, cue: EdgeCue | undefined): void 
     element.style.opacity = '0'
     return
   }
-  const urgency = Math.min(1, Math.max(0, (2.6 - cue.time) / 2.6))
-  const blend = Math.min(1, cue.marginDeg / 4)
-  const strength = urgency * blend
+  const strength = cueStrength(cue)
   const red = (cue.color >> 16) & 255
   const green = (cue.color >> 8) & 255
   const blue = cue.color & 255
   element.style.setProperty('--glow', `rgba(${red}, ${green}, ${blue}, 0.92)`)
   element.style.opacity = String(0.12 + strength * 0.78)
-  element.style.width = `${10 + strength * 24}%`
+  const thick = `${10 + strength * 24}%`
+  if (cue.side === 'left' || cue.side === 'right') {
+    element.style.width = thick
+    element.style.height = '100%'
+  } else if (cue.side === 'top' || cue.side === 'bottom') {
+    element.style.width = '100%'
+    element.style.height = thick
+  } else {
+    element.style.width = thick
+    element.style.height = thick
+  }
 }

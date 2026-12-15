@@ -4,9 +4,8 @@ import { createLook } from './input/look'
 import { paintEdge } from './render/courtView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
-import { createRally, stepRally } from './sim/rally'
-import { createWorld, stepWorld } from './sim/world'
-import { FIXED_STEP_SECONDS } from './tuning'
+import { CUE_SIDES, createRally, resetFortress, stepRally } from './sim/rally'
+import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
 import './style.css'
 
 function required<T extends Element>(selector: string, kind: new () => T): T {
@@ -21,17 +20,19 @@ const startButton = required('#start', HTMLButtonElement)
 const hint = required('#hint', HTMLElement)
 const lookHint = required('#look-hint', HTMLElement)
 const heading = required('#heading', HTMLElement)
+const controls = required('#controls', HTMLElement)
 const recenterButton = required('#recenter', HTMLButtonElement)
+const heightButton = required('#height', HTMLButtonElement)
+const resetButton = required('#reset', HTMLButtonElement)
 const hold = required('#hold', HTMLButtonElement)
-const edgeLeft = required('#edge-left', HTMLElement)
-const edgeRight = required('#edge-right', HTMLElement)
+const breach = required('#breach', HTMLElement)
+const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, HTMLElement)]))
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space to catch. R recenters.'
-  : 'Turn the phone to look. Hold the glass to catch.'
+  ? 'Click the view, then move the mouse. Hold Space to catch. V changes height. X resets the domes. R recenters.'
+  : 'Turn the phone to look. Hold the glass to catch. Height and Reset stay off the glass.'
 
-const world = createWorld()
 const rally = createRally()
 const clock = createClock()
 let started = false
@@ -40,6 +41,16 @@ let lastNow = 0
 let catchArmed = false
 let gripValid = false
 let releaseQueued = false
+let elevated = false
+
+function applyHeight(next: boolean): void {
+  elevated = next
+  const limit = next ? PITCH_LIMIT_ELEVATED_DEG : PITCH_LIMIT_DEG
+  look.aim.pitchLimitDeg = limit
+  look.aim.pitchDeg = Math.min(limit, Math.max(-limit, look.aim.pitchDeg))
+  heightButton.setAttribute('aria-pressed', String(next))
+  heightButton.textContent = next ? 'Height on' : 'Height'
+}
 
 let view: ReturnType<typeof createView>
 try {
@@ -91,9 +102,10 @@ function frame(now: number): void {
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
     for (let i = 0; i < steps; i += 1) {
-      stepWorld(world, FIXED_STEP_SECONDS)
       stepRally(rally, FIXED_STEP_SECONDS, {
         aimHeadingDeg: look.aim.headingDeg,
+        aimPitchDeg: look.aim.pitchDeg,
+        elevated,
         catchArmed,
         release: i === 0 && releaseQueued,
         gripValid,
@@ -104,11 +116,11 @@ function frame(now: number): void {
     resetClock(clock)
   }
   hold.hidden = look.usesOrientation() || !coarsePointer
-  const leftCue = rally.cues.find((cue) => cue.side === 'left')
-  const rightCue = rally.cues.find((cue) => cue.side === 'right')
-  paintEdge(edgeLeft, leftCue)
-  paintEdge(edgeRight, rightCue)
-  view.render(world, rally, look.aim.headingDeg, look.aim.pitchDeg, look.orientation())
+  for (const [side, element] of edges) {
+    paintEdge(element, rally.cues.find((cue) => cue.side === side))
+  }
+  breach.hidden = !rally.breach
+  view.render(rally, look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), elevated)
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }
@@ -118,23 +130,40 @@ startButton.addEventListener('click', () => {
   started = true
   intro.hidden = true
   heading.hidden = false
-  recenterButton.hidden = false
+  controls.hidden = false
   lastNow = 0
   resetClock(clock)
 })
 
-recenterButton.addEventListener('pointerdown', (event) => {
+function stopPlay(event: Event): void {
   event.stopPropagation()
   event.preventDefault()
-})
+}
+
+for (const button of [recenterButton, heightButton, resetButton]) {
+  button.addEventListener('pointerdown', stopPlay)
+}
+
 recenterButton.addEventListener('click', (event) => {
   event.stopPropagation()
   look.recenter()
 })
 
+heightButton.addEventListener('click', (event) => {
+  event.stopPropagation()
+  applyHeight(!elevated)
+})
+
+resetButton.addEventListener('click', (event) => {
+  event.stopPropagation()
+  resetFortress(rally)
+})
+
 window.addEventListener('keydown', (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'r' || event.key === 'R') look.recenter()
+  if (event.key === 'v' || event.key === 'V') applyHeight(!elevated)
+  if (event.key === 'x' || event.key === 'X') resetFortress(rally)
 })
 
 document.addEventListener('visibilitychange', () => {

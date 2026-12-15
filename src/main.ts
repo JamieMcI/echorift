@@ -1,10 +1,10 @@
 import { wrapDegrees } from './angles'
 import { createCatchInput } from './input/catch'
 import { createLook } from './input/look'
-import { paintEdge } from './render/courtView'
+import { paintEdge } from './render/edgeView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
-import { CUE_SIDES, adjustBalls, createRally, resetFortress, stepRally } from './sim/rally'
+import { CUE_SIDES } from './sim/cue'
 import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/fourCorners'
 import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
 import './style.css'
@@ -29,18 +29,16 @@ const fewerButton = required('#fewer', HTMLButtonElement)
 const moreButton = required('#more', HTMLButtonElement)
 const ballCount = required('#ball-count', HTMLElement)
 const hold = required('#hold', HTMLButtonElement)
-const breach = required('#breach', HTMLElement)
-const mode = required('#mode', HTMLButtonElement)
 const matchStatus = required('#match-status', HTMLElement)
 const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, HTMLElement)]))
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space to catch. + and − change the fireballs, up to six. V changes height. X resets the domes. R recenters.'
-  : 'Turn the phone to look. Hold the glass to catch. + and − change the fireballs. Height and Reset stay off the glass.'
+  ? 'Click the view, then move the mouse. Hold Space to catch. + adds a second orb. V toggles height. X starts another round. R recenters.'
+  : 'Turn the phone to look. Hold the glass to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
 
-const rally = createRally()
-let match: ReturnType<typeof createFourCorners> | null = null
+let match = createFourCorners()
+let elevated = true
 const clock = createClock()
 let started = false
 let hidden = document.hidden
@@ -48,34 +46,26 @@ let lastNow = 0
 let catchArmed = false
 let gripValid = false
 let releaseQueued = false
-let elevated = false
 
 function applyBalls(delta: number): void {
-  if (match) {
-    const target = Math.max(1, Math.min(2, match.ballLimit + delta))
-    if (target === match.ballLimit) return
-    if (target < match.ballLimit) restart()
-    match.ballLimit = target
-    ballCount.textContent = String(target)
-    return
-  }
-  adjustBalls(rally, delta)
-  ballCount.textContent = String(rally.ballLimit)
+  const target = Math.max(1, Math.min(2, match.ballLimit + delta))
+  if (target === match.ballLimit) return
+  if (target < match.ballLimit) restart()
+  match.ballLimit = target
+  ballCount.textContent = String(target)
 }
 
 function restart(): void {
   catchInput.cancel()
-  if (!match) {
-    resetFortress(rally)
-    return
-  }
   const limit = match.ballLimit
   match = createFourCorners()
   match.ballLimit = limit
+  match.elevated = elevated
 }
 
 function applyHeight(next: boolean): void {
   elevated = next
+  match.elevated = next
   const limit = next ? PITCH_LIMIT_ELEVATED_DEG : PITCH_LIMIT_DEG
   look.aim.pitchLimitDeg = limit
   look.aim.pitchDeg = Math.min(limit, Math.max(-limit, look.aim.pitchDeg))
@@ -133,17 +123,9 @@ function frame(now: number): void {
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
     for (let i = 0; i < steps; i += 1) {
-      if (match) stepFourCorners(match, FIXED_STEP_SECONDS, {
-        aim: look.aim.headingDeg, armed: catchArmed,
-        release: i === 0 && releaseQueued, grip: gripValid,
-      })
-      else stepRally(rally, FIXED_STEP_SECONDS, {
-        aimHeadingDeg: look.aim.headingDeg,
-        aimPitchDeg: look.aim.pitchDeg,
-        elevated,
-        catchArmed,
-        release: i === 0 && releaseQueued,
-        gripValid,
+      stepFourCorners(match, FIXED_STEP_SECONDS, {
+        aim: look.aim.headingDeg, pitch: look.aim.pitchDeg, elevated,
+        armed: catchArmed, release: i === 0 && releaseQueued, grip: gripValid,
       })
     }
     if (steps > 0) releaseQueued = false
@@ -151,18 +133,16 @@ function frame(now: number): void {
     resetClock(clock)
   }
   hold.hidden = look.usesOrientation() || !coarsePointer
-  const cue = match ? cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg) : undefined
+  const cue = cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg, look.aim.pitchDeg)
   for (const [side, element] of edges) {
-    paintEdge(element, match ? (cue?.side === side ? cue : undefined)
-      : rally.cues.find((warning) => warning.side === side))
+    paintEdge(element, cue?.side === side ? cue : undefined)
   }
-  breach.hidden = Boolean(match) || !rally.breach
-  const result = match?.winner != null
+  const result = match.winner != null
     ? match.winner === 0 ? 'You hold the court' : `${SEATS[match.winner]!.name} holds the court`
-    : match && !match.corners[0]!.alive ? 'Dome breached · spectating' : ''
+    : !match.corners[0]!.alive ? 'Dome breached · spectating' : ''
   if (matchStatus.textContent !== result) matchStatus.textContent = result
   matchStatus.hidden = !result
-  view.render(rally, look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), elevated, match)
+  view.render(look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), match)
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }
@@ -182,28 +162,18 @@ function stopPlay(event: Event): void {
   event.preventDefault()
 }
 
-for (const button of [mode, recenterButton, heightButton, resetButton, fewerButton, moreButton]) {
+for (const button of [heightButton, recenterButton, resetButton, fewerButton, moreButton]) {
   button.addEventListener('pointerdown', stopPlay)
 }
 
-mode.addEventListener('click', (event) => {
+heightButton.addEventListener('click', (event) => {
   event.stopPropagation()
-  catchInput.cancel()
-  match = match ? null : createFourCorners()
-  mode.textContent = match ? 'Fortress' : 'Four Corners'
-  heightButton.hidden = Boolean(match)
-  ballCount.textContent = String(match?.ballLimit ?? rally.ballLimit)
-  look.recenter()
+  applyHeight(!elevated)
 })
 
 recenterButton.addEventListener('click', (event) => {
   event.stopPropagation()
   look.recenter()
-})
-
-heightButton.addEventListener('click', (event) => {
-  event.stopPropagation()
-  applyHeight(!elevated)
 })
 
 resetButton.addEventListener('click', (event) => {
@@ -224,7 +194,7 @@ moreButton.addEventListener('click', (event) => {
 window.addEventListener('keydown', (event) => {
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   if (event.key === 'r' || event.key === 'R') look.recenter()
-  if ((event.key === 'v' || event.key === 'V') && !match) applyHeight(!elevated)
+  if (event.key === 'v' || event.key === 'V') applyHeight(!elevated)
   if (event.key === 'x' || event.key === 'X') restart()
   if (event.key === '+' || event.key === '=') applyBalls(1)
   if (event.key === '-' || event.key === '_') applyBalls(-1)
@@ -238,4 +208,5 @@ document.addEventListener('visibilitychange', () => {
   lastNow = 0
 })
 
+applyHeight(true)
 requestAnimationFrame(frame)

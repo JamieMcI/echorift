@@ -56,7 +56,6 @@ body {
 
 #heading,
 #controls,
-#breach,
 #intro,
 #look-hint {
   z-index: 3;
@@ -112,23 +111,6 @@ body {
   display: grid;
   place-items: center;
   min-width: 2rem;
-  pointer-events: none;
-}
-
-#height[aria-pressed='true'] {
-  border-color: var(--ink);
-}
-
-#breach {
-  position: absolute;
-  top: 42%;
-  left: 0;
-  right: 0;
-  margin: 0;
-  text-align: center;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: rgba(255, 214, 170, 0.9);
   pointer-events: none;
 }
 
@@ -271,6 +253,10 @@ button {
   background: radial-gradient(circle at bottom right, var(--glow, transparent), transparent 72%);
 }
 
+#height[aria-pressed='true'] {
+  border-color: var(--ink);
+}
+
 #hold {
   position: absolute;
   z-index: 3;
@@ -284,7 +270,6 @@ button {
 #look-hint[hidden],
 #heading[hidden],
 #controls[hidden],
-#breach[hidden],
 #hold[hidden] {
   display: none !important;
 }

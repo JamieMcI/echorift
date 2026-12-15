@@ -54,10 +54,36 @@ describe('Four Corners', () => {
       stepFourCorners(state, 1 / 60, input)
       expect(state.balls.length + state.corners.filter((c) => c.held).length).toBeLessThanOrEqual(2)
       for (const { p } of state.balls) {
-        expect(Math.max(Math.abs(p.x), Math.abs(p.z))).toBeLessThan(12)
-        expect(Math.abs(p.x) + Math.abs(p.z)).toBeLessThan(16)
+        expect(Math.max(Math.abs(p.x), Math.abs(p.z))).toBeLessThan(18)
+        expect(Math.abs(p.x) + Math.abs(p.z)).toBeLessThan(24)
       }
     }
     expect(state.corners.some((corner, i) => i > 0 && corner.broken.size > 0)).toBe(true)
+  })
+
+  it('climbs and rebounds off the ceiling while height is on', () => {
+    const state = createFourCorners()
+    state.elevated = true
+    state.balls.push({
+      id: 3,
+      p: { x: 0, z: 0 },
+      v: { x: 0, z: 0 },
+      y: 6.8,
+      vy: 6,
+      owner: null,
+      trail: [],
+    })
+    stepFourCorners(state, 0.2, { ...input, elevated: true, pitch: 20 })
+    const ball = state.balls[0]!
+    expect(ball.vy).toBeLessThan(0)
+    expect(ball.y).toBeLessThan(8)
+    state.balls = []
+    feed(state)
+    stepFourCorners(state, 0.1, { ...input, elevated: true, pitch: 0, armed: true })
+    expect(state.corners[0]!.held).not.toBeNull()
+    stepFourCorners(state, 1 / 60, { ...input, elevated: true, pitch: 24, release: true, grip: true })
+    const thrown = state.balls[0]!
+    expect(thrown.vy).toBeGreaterThan(1)
+    expect(Math.hypot(thrown.v.x, thrown.vy ?? 0, thrown.v.z)).toBeCloseTo(4.133333)
   })
 })

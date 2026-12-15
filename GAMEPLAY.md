@@ -6,9 +6,9 @@ A square court with clipped corners seats one fortress per corner. The human con
 
 An unguarded hit breaks a tile and reflects the orb. For this trial, a second unguarded hit at the opening breaches that corner and removes it from contention. A surviving shield can still save an opening. The last intact core wins. Start with one orb and use + to try two. Reducing to one restarts the round.
 
-All shots are at the same height. The shield follows the phone's heading along the dome, and the orb grows outside the shield during charge. A tile lights up locally before an imminent arrival. A colored edge cue points toward an offscreen incoming ball.
+Height starts on. Looking up or down moves the shield and the throw off ball height, the ceiling is in view, and an orb rebounds off the floor or the ceiling. Turn Height off and shots lock back to ball height. Looking can still tip. The orb grows outside the shield during charge. A tile lights up locally before an imminent arrival. A colored edge cue points toward an offscreen incoming ball, including the top, bottom, and corners while Height is on.
 
-Planar practice uses yaw alone. In 3D, add phone tilt for elevation. Hold the phone upright. Turn to move the shield along a defensive arc. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
+Hold the phone upright. Turn to move the shield along the dome. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
 
 | At contact | Outcome |
 | --- | --- |
@@ -18,14 +18,6 @@ Planar practice uses yaw alone. In 3D, add phone tilt for elevation. Hold the ph
 | Outside the shield | The ball continues toward the wall or exposed core. |
 
 While holding, turn to aim. Lift your thumb to throw along the current aim direction. Reopen the shield immediately. Releasing before contact simply disarms the catch. Keep the thumb clear of the aiming line by accepting a press anywhere on the play surface.
-
-## The Fortress
-
-Stand at the core inside a translucent hemispherical dome. Looking outward, the layers are your viewpoint, destructible tiles, movable shield, held orb, open court, opposing shield, opposing dome and opposing core. Use a practice target until opponents arrive.
-
-Turn left or right and tilt up or down. The shield slides across the outside of the dome, directly under your aim. Start with a reachable front patch of 120° wide by 70° high. Keep practice arrivals inside that patch. Preserve faint tile seams so you can tell which tile you are covering without losing sight of the court.
-
-A missed save breaks one intact tile. The fireball stays in play and bounces back into the court. A few fragments drift inward and the opening persists. A later ball through that opening exposes the core to a hit. In practice, signal a breach and allow reset. The shield can still cover a hole. Keep at most six fireballs, counting one that is held. Plus adds one and minus removes one.
 
 ## Charging a throw
 

@@ -19,7 +19,7 @@ How long can you afford to aim?
 
 First make a silent rally satisfying. Then put on headphones and hear the second ball ricochet before the edge of the screen lights up. Eventually, try closing your eyes and playing by ear alone. Sight, sound and both together should draw on the same world and rules.
 
-[The Window](ROADMAP.md#1-the-window) passed its first playtest. The Catch is working. Next comes [The Fortress](ROADMAP.md#2b-the-fortress).
+[The Window](ROADMAP.md#1-the-window) passed its first playtest. The current experiment is [Four Corners](ROADMAP.md#3-four-corners).
 
 You stand inside a translucent hemispherical dome. Turn or tilt the phone to slide a shield over its outer surface. A caught orb floats on the arena side of the shield, growing brighter as you hold it. Through the tiles, you can see a high bank shot opening up. Can you take another half second to charge before the next ball breaks through?
 

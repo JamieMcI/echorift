@@ -8,6 +8,8 @@ import {
 import { COURT, FORTRESS } from '../tuning'
 
 const ALT = COURT.ballAltitude
+// A threatened tile should be readable with time to place a 20° shield.
+const TILE_WARNING_LEAD = 1.65
 
 function tileGeometry(seat: number, tile: number, row: number): THREE.BufferGeometry {
   const vertices = []
@@ -46,7 +48,14 @@ export function createFourCornersView() {
   }))
   floor.rotation.x = -Math.PI / 2
   scene.add(floor)
+  const ceiling = new THREE.Mesh(new THREE.ShapeGeometry(outline), new THREE.MeshBasicMaterial({
+    color: 0x7f9cb8, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false,
+  }))
+  ceiling.rotation.x = -Math.PI / 2
+  ceiling.position.y = COURT_HEIGHT
+  scene.add(ceiling)
   const railMaterial = new THREE.MeshStandardMaterial({ color: 0x9cb2cd, roughness: 0.5, metalness: 0.42 })
+  const bankMaterial = new THREE.MeshBasicMaterial({ color: 0xd7e6f6, toneMapped: false })
   const wallMaterial = new THREE.MeshPhysicalMaterial({
     color: 0x6385b1, roughness: 0.4, metalness: 0.15, transparent: true,
     opacity: 0.23, depthWrite: false, side: THREE.DoubleSide,
@@ -67,6 +76,9 @@ export function createFourCornersView() {
       rail.position.y = y
       group.add(rail)
     }
+    const bank = new THREE.Mesh(new THREE.BoxGeometry(span, 0.028, 0.045), bankMaterial)
+    bank.position.y = ALT
+    group.add(bank)
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, COURT_HEIGHT, 0.11), railMaterial)
     post.position.set(-span / 2, COURT_HEIGHT / 2, 0)
     group.add(post)
@@ -157,33 +169,47 @@ export function createFourCornersView() {
       seats.forEach(({ tiles, core, shield }, index) => {
         const corner = state.corners[index]!
         const aim = direction(corner.aim)
+        const pitch = state.elevated ? corner.pitch : 0
+        const climb = degToRad(pitch)
         const charge = corner.held ? chargeRatio(state.elapsed - corner.held.since) : 0
-        const anticipation = index === 0 && threat ? Math.max(0, 1 - threat.hit.t / 0.85) : 0
+        const remaining = index === 0 && threat ? Math.max(0, 1 - threat.hit.t / TILE_WARNING_LEAD) : 0
+        const anticipation = Math.sqrt(remaining)
         shield.visible = corner.alive
-        shield.position.set(aim.x * GUARD_RADIUS, ALT, aim.z * GUARD_RADIUS)
+        shield.position.set(
+          aim.x * GUARD_RADIUS * Math.cos(climb),
+          ALT + GUARD_RADIUS * Math.sin(climb),
+          aim.z * GUARD_RADIUS * Math.cos(climb),
+        )
+        shield.rotation.order = 'YXZ'
         shield.rotation.y = Math.atan2(aim.x, aim.z)
+        shield.rotation.x = -climb
         core.material.emissiveIntensity = corner.alive ? 1.35 : 0
         core.material.color.setHex(corner.alive ? SEATS[index]!.color : 0x232733)
         tiles.forEach((stack, tile) => stack.forEach((mesh, row) => {
           mesh.visible = !corner.broken.has(tile) && corner.alive
-          const warning = threat?.hit.tile === tile && row === 0 ? anticipation : 0
+          const warning = index === 0 && threat?.hit.tile === tile ? anticipation : 0
           const normal = direction(tileHeading(index, tile))
           const spread = Math.max(0, aim.x * normal.x + aim.z * normal.z) ** 12
           const warmth = charge * 0.32 * spread / (row + 1)
           mesh.material.emissive.setHex(warmth > warning ? 0xffa064 : SEATS[index]!.color)
-          mesh.material.emissiveIntensity = warning * 0.9 + warmth
-          if (index === 0) mesh.material.opacity = 0.045 + warning * 0.47 + warmth * 0.23
+          mesh.material.emissiveIntensity = warning * 1.55 + warmth
+          if (index === 0) mesh.material.opacity = 0.045 + warning * 0.7 + warmth * 0.23
         }))
       })
-      const items = state.balls.map((ball) => ({ ball, p: ball.p, scale: 1, glow: 0.66 }))
-      state.corners.forEach(({ held, aim }, i) => {
+      ceiling.visible = state.elevated
+      const items = state.balls.map((ball) => ({
+        ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
+      }))
+      state.corners.forEach(({ held, aim, pitch }, i) => {
         if (!held) return
         const center = SEATS[i]!.center
         const forward = direction(aim)
         const distance = GUARD_RADIUS + FORTRESS.orbClearance
+        const climb = state.elevated ? degToRad(pitch) : 0
         const charge = chargeRatio(state.elapsed - held.since)
-        const p = { x: center.x + forward.x * distance, z: center.z + forward.z * distance }
-        items.push({ ball: { ...held.ball, trail: [] }, p, scale: 0.57 + 0.46 * charge, glow: 0.41 + charge * 0.36 })
+        const p = { x: center.x + forward.x * distance * Math.cos(climb), z: center.z + forward.z * distance * Math.cos(climb) }
+        const y = ALT + distance * Math.sin(climb)
+        items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: 0.57 + 0.46 * charge, glow: 0.41 + charge * 0.36 })
       })
       orbs.forEach(({ mesh, glow, pool, trail }, i) => {
         const item = items[i]
@@ -191,7 +217,7 @@ export function createFourCornersView() {
         if (!item) return
         const color = BALL_COLORS[item.ball.id % 2]!
         mesh.material.color.setHex(color).lerp(new THREE.Color(0xfff4d7), 0.50)
-        mesh.position.set(item.p.x, ALT, item.p.z)
+        mesh.position.set(item.p.x, item.y, item.p.z)
         mesh.scale.setScalar(item.scale)
         glow.material.color.setHex(color)
         glow.material.opacity = item.glow
@@ -200,7 +226,7 @@ export function createFourCornersView() {
         pool.material.color.setHex(color)
         pool.position.set(item.p.x, 0.018, item.p.z)
         const attribute = trail.geometry.getAttribute('position')
-        item.ball.trail.forEach((p, idx) => attribute.setXYZ(idx, p.x, ALT, p.z))
+        item.ball.trail.forEach((p, idx) => attribute.setXYZ(idx, p.x, p.y, p.z))
         attribute.needsUpdate = true
         trail.geometry.setDrawRange(0, item.ball.trail.length)
         trail.material.color.setHex(color)
@@ -208,7 +234,7 @@ export function createFourCornersView() {
       const age = state.impact ? state.elapsed - state.impact.since : Infinity
       impact.visible = age < 0.24
       if (state.impact && impact.visible) {
-        impact.position.set(state.impact.p.x, ALT, state.impact.p.z)
+        impact.position.set(state.impact.p.x, state.impact.y, state.impact.p.z)
         impact.material.color.setHex(state.impact.color)
         impact.material.opacity = 1 - age / 0.24
         impact.scale.setScalar(1.4 + age * 3)

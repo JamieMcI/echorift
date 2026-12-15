@@ -38,8 +38,8 @@ function requestOrientationPermission(): Promise<'granted' | 'denied'> | null {
 function pointerHint(): string {
   const fine = window.matchMedia('(pointer: fine)').matches
   return fine
-    ? 'Move the mouse to look. Hold Space to catch. + and − change the fireballs, up to six. V changes height. X resets the domes. Esc releases the cursor.'
-    : 'Drag to turn. Hold the pad to catch. + and − change the fireballs. Height and Reset stay off the glass.'
+    ? 'Move the mouse to look. Hold Space to catch. + adds a second orb. V toggles height. X starts another round. Esc releases the cursor.'
+    : 'Drag to turn. Hold the pad to catch. + adds a second orb. Height and Reset stay off the glass.'
 }
 
 export function createLook(options: {

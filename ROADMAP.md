@@ -18,14 +18,7 @@ Move on when players can predict a rebound and sometimes choose to block even wh
 
 ## 2B. The Fortress
 
-**Playable.** Can you protect a particular tile by pointing at it, then turn a catch into a deliberate bank shot?
-
-1. **Tune the catch in 2D.** Compare a block, a quick release and a fully charged throw against the same feed. Use the [charge curve](GAMEPLAY.md#charging-a-throw). Can you tell when you have regained incoming speed without a meter?
-2. **Defend the dome.** Build the [layered defense](GAMEPLAY.md#the-fortress). Feed the same tile twice. Let it break, then cover the gap. Repeat while holding a different orb. Show the breach and offer a reset.
-3. **Open up the height.** Mark the ceiling. Alternate low, eye-level and high arrivals. Predict a floor or ceiling bank, then try one deliberately. Turn away to test top, bottom and corner glow.
-4. **Compare modes.** Replay the same sequence with and without elevation, matching timing, horizontal bearings and charge settings. Try a second ball during a hold. Record missed saves, wrist fatigue and which version you would play again.
-
-Keep the dome in both modes. Choose the flight model for The Arena after playtesting. Leave opponents, scoring and audio for later.
+**Removed from the playable build.** The rectangular practice court, its height toggle, and the paired-dome drill are gone. Charge, the dome, and the edge cue continue inside [Four Corners](#3-four-corners).
 
 ## 3. Four Corners
 

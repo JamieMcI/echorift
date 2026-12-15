@@ -1,18 +1,34 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { COURT, FORTRESS, HORIZONTAL_FOV_DEG } from '../tuning'
+import { COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG } from '../tuning'
 import { launchSpeed } from './charge'
-import type { EdgeCue } from './rally'
+import { type CueSide, type EdgeCue } from './cue'
 
 export type Point = { x: number; z: number }
-type Ball = { id: number; p: Point; v: Point; owner: number | null; trail: Point[] }
+type TrailPoint = { x: number; y: number; z: number }
+type Ball = {
+  id: number
+  p: Point
+  v: Point
+  y?: number
+  vy?: number
+  owner: number | null
+  trail: TrailPoint[]
+}
 type Held = { ball: Ball; since: number; speed: number }
-type Corner = { aim: number; broken: Set<number>; held: Held | null; alive: boolean }
-export type MatchInput = { aim: number; armed: boolean; release: boolean; grip: boolean }
+type Corner = { aim: number; pitch: number; broken: Set<number>; held: Held | null; alive: boolean }
+export type MatchInput = {
+  aim: number
+  pitch?: number
+  elevated?: boolean
+  armed: boolean
+  release: boolean
+  grip: boolean
+}
 
-const HALF = 12
-const CUT = 8
+const HALF = 18
+const CUT = 12
 const INSET = HALF - CUT
-export const COURT_HEIGHT = 5
+export const COURT_HEIGHT = 8
 export const TILE_ANGLE = 20
 export const TILE_COUNT = 9
 export const SHIELD_ANGLE = COURT.shieldWidthDeg
@@ -69,22 +85,115 @@ export const BALL_COLORS = [0xffb04e, 0x98c6ff] as const
 
 export function createFourCorners() {
   return {
-    corners: SEATS.map((seat): Corner => ({ aim: seat.heading, broken: new Set(), held: null, alive: true })),
+    corners: SEATS.map((seat): Corner => ({ aim: seat.heading, pitch: 0, broken: new Set(), held: null, alive: true })),
     balls: [] as Ball[],
     ballLimit: 1,
     elapsed: 0,
     nextServe: SERVE_INTERVAL,
     served: 0,
     winner: null as number | null,
-    impact: null as { p: Point; since: number; color: number } | null,
+    elevated: false,
+    impact: null as { p: Point; y: number; since: number; color: number } | null,
   }
 }
 
 export type FourCorners = ReturnType<typeof createFourCorners>
 
-type Contact = { t: number; normal: Point; seat?: number; tile?: number }
+type Contact = { t: number; normal: Point; ny?: number; seat?: number; tile?: number }
+
+const ballY = (ball: Ball): number => ball.y ?? COURT.ballAltitude
+const ballVy = (ball: Ball): number => ball.vy ?? 0
+const CENTER_SPHERE = (horizontal: number): number => Math.hypot(horizontal + COURT.ballRadius, COURT.ballAltitude)
+
+function consider(contact: Contact | null, next: Contact | null): Contact | null {
+  if (!next || next.t < 0) return contact
+  if (!contact || next.t < contact.t) return next
+  return contact
+}
+
+function sphereHit(
+  ball: Ball,
+  center: Point,
+  radius: number,
+  seat: number,
+  shield: boolean,
+): Contact | null {
+  const info = SEATS[seat]!
+  const relx = ball.p.x - center.x
+  const rely = ballY(ball)
+  const relz = ball.p.z - center.z
+  const vx = ball.v.x
+  const vy = ballVy(ball)
+  const vz = ball.v.z
+  const speedSq = vx * vx + vy * vy + vz * vz
+  const approach = relx * vx + rely * vy + relz * vz
+  const discriminant = approach ** 2 - speedSq * (relx * relx + rely * rely + relz * relz - radius ** 2)
+  if (approach >= 0 || discriminant < 0 || !speedSq) return null
+  const t = (-approach - Math.sqrt(discriminant)) / speedSq
+  if (t < 0) return null
+  const nx = relx + vx * t
+  const ny = rely + vy * t
+  const nz = relz + vz * t
+  const scale = Math.hypot(nx, ny, nz) || 1
+  const bearing = heading({ x: nx, z: nz })
+  const delta = shortestDelta(info.heading, bearing)
+  if (Math.abs(delta) > 90) return null
+  const tile = Math.min(TILE_COUNT - 1, Math.floor((delta + 90) / TILE_ANGLE))
+  if (shield) {
+    const pitch = degToRad(statePitch(seat))
+    const aim = degToRad(stateAim(seat))
+    const ax = Math.sin(aim) * Math.cos(pitch) * GUARD_RADIUS
+    const ay = COURT.ballAltitude + Math.sin(pitch) * GUARD_RADIUS
+    const az = -Math.cos(aim) * Math.cos(pitch) * GUARD_RADIUS
+    const aimScale = Math.hypot(ax, ay, az) || 1
+    const aligned = (ax * nx + ay * ny + az * nz) / (aimScale * scale)
+    if (radToDeg(Math.acos(Math.min(1, Math.max(-1, aligned)))) > SHIELD_ANGLE / 2) return null
+    return { t, normal: { x: nx / scale, z: nz / scale }, ny: ny / scale, seat }
+  }
+  return { t, normal: { x: nx / scale, z: nz / scale }, ny: ny / scale, seat, tile }
+}
+
+let active: FourCorners | null = null
+const stateAim = (seat: number): number => active!.corners[seat]!.aim
+const statePitch = (seat: number): number => active!.corners[seat]!.pitch
+
+function elevatedContact(state: FourCorners, ball: Ball, guard: boolean): Contact | null {
+  active = state
+  let contact: Contact | null = null
+  for (const { a, outward } of WALLS) {
+    const outwardSpeed = dot(ball.v, outward)
+    if (outwardSpeed <= 0) continue
+    const t = Math.max(0, (-COURT.ballRadius - dot(add(ball.p, a, -1), outward)) / outwardSpeed)
+    contact = consider(contact, { t, normal: outward })
+  }
+  const y = ballY(ball)
+  const vy = ballVy(ball)
+  if (vy > 1e-8) {
+    contact = consider(contact, {
+      t: (COURT_HEIGHT - COURT.ballRadius - y) / vy,
+      normal: { x: 0, z: 0 },
+      ny: -1,
+    })
+  } else if (vy < -1e-8) {
+    contact = consider(contact, {
+      t: (COURT.ballRadius - y) / vy,
+      normal: { x: 0, z: 0 },
+      ny: 1,
+    })
+  }
+  for (const [seat, corner] of state.corners.entries()) {
+    if (!corner.alive) continue
+    const info = SEATS[seat]!
+    if (guard && !corner.held) {
+      contact = consider(contact, sphereHit(ball, info.center, CENTER_SPHERE(GUARD_RADIUS), seat, true))
+    }
+    contact = consider(contact, sphereHit(ball, info.center, CENTER_SPHERE(TILE_RADIUS), seat, false))
+  }
+  return contact
+}
 
 export function nextCornerContact(state: FourCorners, ball: Ball, guard = true): Contact | null {
+  if (state.elevated) return elevatedContact(state, ball, guard)
   let contact: Contact | null = null
   for (const { a, outward } of WALLS) {
     const outwardSpeed = dot(ball.v, outward)
@@ -117,22 +226,84 @@ export function nextCornerContact(state: FourCorners, ball: Ball, guard = true):
   return contact
 }
 
+function reflect(ball: Ball, hit: Contact): void {
+  const vy = ballVy(ball)
+  const ny = hit.ny ?? 0
+  const approach = ball.v.x * hit.normal.x + vy * ny + ball.v.z * hit.normal.z
+  ball.v = {
+    x: ball.v.x - 2 * approach * hit.normal.x,
+    z: ball.v.z - 2 * approach * hit.normal.z,
+  }
+  ball.vy = vy - 2 * approach * ny
+}
+
+function advance(ball: Ball, seconds: number, elevated: boolean): void {
+  ball.p = add(ball.p, ball.v, seconds)
+  if (elevated) ball.y = ballY(ball) + ballVy(ball) * seconds
+}
+
+function afterBank(state: FourCorners, ball: Ball): Contact | null {
+  const first = nextCornerContact(state, ball, false)
+  if (!first || first.seat !== undefined) return first
+  const ghost: Ball = {
+    ...ball,
+    p: { ...ball.p },
+    v: { ...ball.v },
+    y: ballY(ball),
+    vy: ballVy(ball),
+    trail: [],
+  }
+  advance(ghost, first.t, true)
+  reflect(ghost, first)
+  const speed = Math.hypot(ghost.v.x, ghost.vy ?? 0, ghost.v.z)
+  if (!speed) return null
+  const step = 0.02
+  advance(ghost, step / speed, true)
+  const next = nextCornerContact(state, ghost, false)
+  if (!next) return null
+  return { ...next, t: first.t + next.t + step / speed }
+}
+
 export function threatFor(state: FourCorners, seat: number) {
   let threat: { ball: Ball; hit: Contact } | undefined
   for (const ball of state.balls) {
-    const hit = nextCornerContact(state, ball, false)
+    const hit = afterBank(state, ball)
     if (hit?.seat === seat && (!threat || hit.t < threat.hit.t)) threat = { ball, hit }
   }
   return threat
 }
 
-export function cornerCue(state: FourCorners, aim: number): EdgeCue | undefined {
+function verticalHalfDeg(): number {
+  const halfHorizontal = degToRad(HORIZONTAL_FOV_DEG / 2)
+  return radToDeg(Math.atan(Math.tan(halfHorizontal) / (9 / 16)))
+}
+
+export function cornerCue(state: FourCorners, aim: number, pitchDeg = 0): EdgeCue | undefined {
   const threat = threatFor(state, 0)
   if (!threat || threat.hit.t > 2.6) return
-  const delta = shortestDelta(aim, heading(add(threat.ball.p, SEATS[0]!.center, -1)))
-  const marginDeg = Math.abs(delta) - HORIZONTAL_FOV_DEG / 2
+  const seat = SEATS[0]!
+  const offset = add(threat.ball.p, seat.center, -1)
+  const delta = shortestDelta(aim, heading(offset))
+  const halfHorizontal = HORIZONTAL_FOV_DEG / 2
+  let side: CueSide = delta < 0 ? 'left' : 'right'
+  let marginDeg = Math.abs(delta) - halfHorizontal
+  if (state.elevated) {
+    const rise = ballY(threat.ball) - EYE_HEIGHT
+    const ballPitch = radToDeg(Math.atan2(rise, Math.hypot(offset.x, offset.z)))
+    const pitchDelta = ballPitch - pitchDeg
+    const halfVertical = verticalHalfDeg()
+    const yawOut = Math.abs(delta) - halfHorizontal
+    const pitchOut = Math.abs(pitchDelta) - halfVertical
+    if (yawOut <= 0 && pitchOut <= 0) return
+    const vertical = pitchDelta > 0 ? 'top' : 'bottom'
+    const horizontal = delta < 0 ? 'left' : 'right'
+    if (yawOut > 0 && pitchOut > 0) side = `${vertical}-${horizontal}` as CueSide
+    else if (pitchOut > yawOut) side = vertical
+    else side = horizontal
+    marginDeg = Math.max(yawOut, pitchOut)
+  }
   if (marginDeg <= 0) return
-  return { side: delta < 0 ? 'left' : 'right', time: threat.hit.t, marginDeg,
+  return { side, time: threat.hit.t, marginDeg,
     ballId: String(threat.ball.id), color: BALL_COLORS[threat.ball.id % 2]! }
 }
 
@@ -142,8 +313,12 @@ export function releaseCorner(state: FourCorners, seat: number): void {
   if (!held) return
   const forward = direction(corner.aim)
   const speed = launchSpeed(held.speed, state.elapsed - held.since)
-  held.ball.p = add(SEATS[seat]!.center, forward, GUARD_RADIUS + FORTRESS.orbClearance)
-  held.ball.v = add({ x: 0, z: 0 }, forward, speed)
+  const pitch = state.elevated ? degToRad(corner.pitch) : 0
+  const distance = GUARD_RADIUS + FORTRESS.orbClearance
+  held.ball.p = add(SEATS[seat]!.center, forward, distance * Math.cos(pitch))
+  held.ball.y = COURT.ballAltitude + distance * Math.sin(pitch)
+  held.ball.v = add({ x: 0, z: 0 }, forward, speed * Math.cos(pitch))
+  held.ball.vy = speed * Math.sin(pitch)
   held.ball.owner = seat
   held.ball.trail = []
   state.balls.push(held.ball)
@@ -155,15 +330,25 @@ function serve(state: FourCorners): void {
   const target = seats[state.served % seats.length]!
   const origin = { x: state.served % 2 === 0 ? -1 : 1, z: 0 }
   const velocity = direction(heading(add(target.center, origin, -1)))
-  state.balls.push({ id: state.served++, p: origin, v: add({ x: 0, z: 0 }, velocity, FORTRESS.practiceSpeed),
-    owner: null, trail: [] })
+  state.balls.push({
+    id: state.served++, p: origin, v: add({ x: 0, z: 0 }, velocity, FORTRESS.practiceSpeed),
+    y: COURT.ballAltitude, vy: 0, owner: null, trail: [],
+  })
 }
 
 export function stepFourCorners(state: FourCorners, dt: number, input: MatchInput): void {
   if (state.winner !== null) return
   state.elapsed += dt
+  state.elevated = input.elevated ?? state.elevated
   const local = state.corners[0]!
   local.aim = protectedAim(0, SEATS[0]!.heading + input.aim)
+  local.pitch = state.elevated ? (input.pitch ?? 0) : 0
+  if (!state.elevated) {
+    for (const ball of state.balls) {
+      ball.y = COURT.ballAltitude
+      ball.vy = 0
+    }
+  }
   if (input.release && input.grip && local.alive) releaseCorner(state, 0)
   const armed = [input.armed]
   for (let seat = 1; seat < SEATS.length; seat++) {
@@ -175,7 +360,8 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
       const rivals = state.corners.map((c, i) => ({ c, i }))
         .filter(({ c, i }) => c.alive && i !== seat)
         .sort((a, b) => b.c.broken.size - a.c.broken.size)
-      const target = SEATS[rivals[(corner.held.ball.id + seat) % rivals.length]!.i]!
+      // The catch roll uses ball id + seat. Sharing that index never throws a caught orb at Blue.
+      const target = SEATS[rivals[(corner.held.ball.id + seat + 1) % rivals.length]!.i]!
       desired = heading(add(target.center, SEATS[seat]!.center, -1))
       if (state.elapsed - corner.held.since > 1 || (threat && threat.hit.t < 0.45)) releaseCorner(state, seat)
     } else if (threat && threat.hit.t < 0.8 + seat * 0.08) {
@@ -193,23 +379,23 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   const moving = state.balls
   state.balls = []
   for (const ball of moving) {
-    ball.trail = [...ball.trail.slice(-11), ball.p]
+    ball.trail = [...ball.trail.slice(-11), { x: ball.p.x, y: ballY(ball), z: ball.p.z }]
     let remaining = dt
     let consumed = false
     for (let bounce = 0; bounce < 8 && remaining > 1e-6; bounce++) {
       const hit = nextCornerContact(state, ball)
       if (!hit || hit.t > remaining) {
-        ball.p = add(ball.p, ball.v, remaining)
+        advance(ball, remaining, state.elevated)
         break
       }
-      ball.p = add(ball.p, ball.v, hit.t)
+      advance(ball, hit.t, state.elevated)
       remaining -= hit.t
       const corner = hit.seat === undefined ? undefined : state.corners[hit.seat]!
-      state.impact = { p: ball.p, since: state.elapsed, color: BALL_COLORS[ball.id % 2]! }
+      state.impact = { p: ball.p, y: ballY(ball), since: state.elapsed, color: BALL_COLORS[ball.id % 2]! }
       if (corner && hit.tile === undefined) {
         ball.owner = hit.seat!
         if (armed[hit.seat!]) {
-          corner.held = { ball, since: state.elapsed, speed: length(ball.v) }
+          corner.held = { ball, since: state.elapsed, speed: Math.hypot(ball.v.x, ballVy(ball), ball.v.z) }
           consumed = true
           break
         }
@@ -225,8 +411,8 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
         }
         corner.broken.add(hit.tile)
       }
-      ball.v = add(ball.v, hit.normal, -2 * dot(ball.v, hit.normal))
-      ball.p = add(ball.p, ball.v, 1e-6)
+      reflect(ball, hit)
+      advance(ball, 1e-4, state.elevated)
     }
     if (!consumed) state.balls.push(ball)
     if (state.winner !== null) return

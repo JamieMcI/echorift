@@ -1,39 +1,59 @@
-# Proposed architecture
+# One world, several views
 
-## Four Corners
+A catch has one position, one time and one outcome. Rendering, sound and optional haptics can express it independently. The game must still resolve the same rally with any of them absent.
 
-Four Corners is the playable court. It has its own planar simulation and scene. The camera is at Blue's corner and rotates phone or mouse aim into that corner's frame.
+## Current browser prototype
 
-The court polygon supplies the visual perimeter and swept wall contacts. Each corner has a seat-relative aim, tiles, held orb and elimination state. The planar collision model resolves shield and dome contacts before the wall if they happen earlier. Bot decisions use bounded turn speed, a short reaction window and an aim offset. The local prototype assigns Blue to the human and the other seats to bots.
+Vite, TypeScript and Three.js run in a portrait browser. The Mac is the fast iteration path. The phone is the test of one-handed play. The phone acts as a window using orientation sensors, with no camera feed.
 
-Material and light cues carry depth. The near dome has low-opacity glass, rivals have shaded plates, and a soft floor pool tracks each orb. The tile warning comes from a predicted dome contact. Charge warmth and contact light use the simulation clock.
+| Responsibility | Entry point | Owns |
+| --- | --- | --- |
+| Browser | [main.ts](src/main.ts) | Start, permissions, round controls, cancellation, visibility and frame loop |
+| Input | [look.ts](src/input/look.ts), [catch.ts](src/input/catch.ts) | Calibrated pose or drag, arming, grip and release |
+| Time | [clock.ts](src/sim/clock.ts), [tuning.ts](src/tuning.ts) | Fixed 1/60 s steps, bounded frame catch-up and shared measurements |
+| Rules | [fourCorners.ts](src/sim/fourCorners.ts), [charge.ts](src/sim/charge.ts) | Seats, bots, balls, catches, collision order, broken sectors, winner and predictions |
+| Presentation | [scene.ts](src/render/scene.ts), [fourCornersView.ts](src/render/fourCornersView.ts) | Camera, court, domes, Iris and orb visuals. DOM edge cues are applied by the browser layer |
 
-Start with Vite, TypeScript and Three.js in a portrait browser. Keep Experiments 2 and 3 silent. Add Web Audio in Experiment 4, The Hunt. Use an HTTPS preview for phones and local development on Mac. No camera feed is needed.
+### Coordinates and contacts
 
-## One world, several views
+World units are meters and seconds. Y points up. World heading zero faces negative Z. Positive degrees turn right. The horizontal direction is (sin h, −cos h) in XZ after converting to radians. Wrap headings to [0°, 360°). Use the shortest signed difference across north.
 
-- **Input** converts orientation or pointer drag into aim. Use a quaternion corrected for screen orientation. Capture a neutral pose on entry. Recenter by changing the input offset, leaving the world intact.
-- **Simulation** owns positions, velocities, shield state and contact events. Use stable object IDs. Keep logic independent of the DOM, Three.js and audio. For rallies, use fixed time steps and check for crossings between steps so fast balls cannot skip the shield.
-- **Rendering** reads world state each frame. Use Y up and forward along negative Z. Define positive heading toward the right. Convert horizontal field of view to vertical for the camera using the current aspect ratio. Wrap heading differences across the 0° boundary.
-- **Audio** gives each ball a persistent spatial source using HRTF panning. Update from the same positions as graphics, including offscreen objects. Ramp gain on transitions and provide mute. Phone direction approximates head direction. Turning only the wrist will shift the apparent sound field. Test this explicitly.
-- **Networking later** sends timestamped aim and button transitions to a room server over WebSockets. Let the server resolve contacts and broadcast snapshots. Show local aim immediately. Test delayed catches before adding more players.
+The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter changes the input reference. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
 
-## Court and cues
+The shared perimeter defines both walls and contact planes. Sweep the ball to the earliest valid contact, resolve it and consume the remaining step. Height selects spatial or planar flight. A free Iris can intercept before the dome. A held Iris cannot. The [charge curve](GAMEPLAY.md#charging-a-throw) uses stored incoming speed and simulation time. Visual growth leaves collision size unchanged.
 
-Define the court once in world coordinates. Generate wall meshes, rails, floor seams and collision planes from those dimensions. Keep the camera independent of the court. Recenter changes the view without changing the rebound.
+The predictor checks the first defensive contact directly or after one bank. It selects one earliest threat for a seat. A prediction can change after a save. Never emit a real contact sound from a prediction.
 
-For each simulation step, sweep the ball center to the earliest wall contact, allowing for radius. Advance to contact, reflect the velocity component perpendicular to that face, then use the remaining time. At a simultaneous rectangular corner hit, reverse both horizontal components once. Emit one impact event with position, surface and ball ID. Use it for the flash now and spatial sound later.
+### Browser lifecycle
 
-For each free ball, project its current path to the next wall or defensive arc, whichever comes first. If it reaches the defense first, use time to that crossing for urgency. Recompute on each tick. Select the edge by signed wrapped bearing relative to camera yaw. Check horizontal visibility using the actual field of view. Smooth the transition at the frame edge and keep the previous side near directly behind to avoid flicker. Reduce to the earliest threat per side. Draw the glow in screen space independently of wall lighting.
+Request orientation on Start. Support mouse lock, drag and an independent catch control. Cancel the press on pointer cancellation or hiding. Pause hidden play, clear accumulated frame time and preserve elapsed simulation time. An interrupted catch needs a new grip before release. Reset creates a new round. Recenter leaves the rally alone.
 
-## Four Corners implementation
+## Shared state and events
 
-Height starts on. With it on, pitch aims the shield and the throw, and the floor and ceiling reflect. With it off, flight locks to ball height while looking can still tip. Each seat resolves the shield, then the dome, then the clipped walls. An occupied shield lets the orb through. One unguarded hit breaks a tile and reflects the orb. A second hit through that opening removes the seat. Store incoming speed and simulation time at the catch. Sample the [charge curve](GAMEPLAY.md#charging-a-throw) on release. Freeze elapsed charge while paused. Keep visual growth separate from collision radius. A threatened tile and the edge cue both use the predicted contact, including one bank. While Height is on, the cue can sit on a corner or the top or bottom edge.
+**Proposed extension for the living fortress and The Hunt.** Keep authoritative game state small. Derive a read-only description of each seed and Iris for presentation. Both the [visual](VISUALS.md) and [sound](SOUND.md) layers can consume it without importing one another.
 
-## Browser lifecycle
+| Read from the match | Derive once for presentation |
+| --- | --- |
+| Seat, elapsed time, active state | Breath phase with a stable seat offset, rest or dormancy |
+| Broken sector IDs | Openings, remaining coverage and an optional change in pulse. No new health meter |
+| Predicted contact and time remaining | Threat direction, affected sector and urgency |
+| Iris aim, pitch, held ball, capture time and speed | Held world position, charge ratio, actual capped launch speed and optional strain |
+| Recent confirmed events | Short response envelopes for recoil, relief, withdrawal and regrowth |
 
-Offer a Start button. Request orientation permission where required directly from that gesture. Once audio exists, unlock it in the same gesture before awaiting permission. Provide drag controls when sensors are absent, denied or silent. Separate drag and catch inputs in fallback mode, for example drag plus Space on Mac or a dedicated hold pad on touch.
+The visual prototype already computes breathing in the plate renderer. Move that phase into a shared pure function before synchronizing audio. Keep the phase continuous when vulnerability changes. Avoid separate timers in a shader and an audio oscillator that gradually fall out of step.
 
-On pointer cancellation or tab hiding, clear pressed state and pause solo play. Resume a held ball with an explicit re-grip so interruption cannot fire a shot. Reset elapsed time on return. Treat haptics as optional.
+### A proposed event stream
 
-Keep native head tracking, audio-only play and Quest rendering as possible future clients. Build only the browser path first.
+The existing latest-impact value can be overwritten by a second contact. The visual prototype also keeps short-lived bank records. Neither is a complete history. Before adding audio, publish ordered events from the fixed-step simulation and let each consumer track its own read position.
+
+- Give every event a round ID, sequence number, simulation time and kind. Include the ball ID, seat, sector, surface, world contact point, normal and speed only when meaningful.
+- Start with round start, serve, bank, block, catch, release, scale loss, dormancy and round end. Use round start for regrowth. A catch should not also sound like a block.
+- Preserve both contacts when two balls arrive in one step. Resolve ties in simulation order. Publish only once even if the renderer draws multiple frames between ticks.
+- Keep continuous motion in snapshots. Use stable IDs across free, held and released states. Retire events after consumers have advanced. Bound retention for muted or absent consumers.
+- Reset invalidates old round IDs, scheduled sounds and effects. Pause freezes charge and breath. Resume from the current snapshot without replaying missed contacts. If an end-of-round fade continues, use a bounded presentation clock while the winning state stays frozen.
+
+Test with two simultaneous banks, a block and a break in one frame, a held ball through tab hiding, and a reset during a pending release. Compare outcomes at different render rates with audio on, muted and absent.
+
+## Later clients
+
+For The Duel, send timestamped aim and button transitions to a room server. Resolve contacts in one authoritative simulation. Show local aim immediately and reconcile delayed catches. A human or bot should occupy the same seat interface. Head-tracked audio, native apps and Quest views are later clients of the same model. Keep the browser sufficient for the next experiment.

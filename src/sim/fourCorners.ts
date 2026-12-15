@@ -69,7 +69,7 @@ const WALLS = PERIMETER.map((a, i) => {
   const b = PERIMETER[(i + 1) % PERIMETER.length]!
   const tangent = add(b, a, -1)
   const span = length(tangent)
-  return { a, outward: { x: tangent.z / span, z: -tangent.x / span } }
+  return { a, index: i, outward: { x: tangent.z / span, z: -tangent.x / span } }
 })
 
 export function protectedAim(seat: number, worldHeading: number): number {
@@ -83,6 +83,9 @@ export const tileHeading = (seat: number, tile: number): number =>
 
 export const BALL_COLORS = [0xffb04e, 0x98c6ff] as const
 
+export const BANK_LIFETIME = 0.48
+type Bank = { surface: number | 'ceiling'; p: Point; y: number; since: number; color: number }
+
 export function createFourCorners() {
   return {
     corners: SEATS.map((seat): Corner => ({ aim: seat.heading, pitch: 0, broken: new Set(), held: null, alive: true })),
@@ -93,13 +96,14 @@ export function createFourCorners() {
     served: 0,
     winner: null as number | null,
     elevated: false,
+    banks: [] as Bank[],
     impact: null as { p: Point; y: number; since: number; color: number } | null,
   }
 }
 
 export type FourCorners = ReturnType<typeof createFourCorners>
 
-type Contact = { t: number; normal: Point; ny?: number; seat?: number; tile?: number }
+type Contact = { t: number; normal: Point; ny?: number; seat?: number; tile?: number; bank?: Bank['surface'] }
 
 const ballY = (ball: Ball): number => ball.y ?? COURT.ballAltitude
 const ballVy = (ball: Ball): number => ball.vy ?? 0
@@ -160,11 +164,11 @@ const statePitch = (seat: number): number => active!.corners[seat]!.pitch
 function elevatedContact(state: FourCorners, ball: Ball, guard: boolean): Contact | null {
   active = state
   let contact: Contact | null = null
-  for (const { a, outward } of WALLS) {
+  for (const { a, outward, index } of WALLS) {
     const outwardSpeed = dot(ball.v, outward)
     if (outwardSpeed <= 0) continue
     const t = Math.max(0, (-COURT.ballRadius - dot(add(ball.p, a, -1), outward)) / outwardSpeed)
-    contact = consider(contact, { t, normal: outward })
+    contact = consider(contact, { t, normal: outward, bank: index })
   }
   const y = ballY(ball)
   const vy = ballVy(ball)
@@ -173,6 +177,7 @@ function elevatedContact(state: FourCorners, ball: Ball, guard: boolean): Contac
       t: (COURT_HEIGHT - COURT.ballRadius - y) / vy,
       normal: { x: 0, z: 0 },
       ny: -1,
+      bank: 'ceiling',
     })
   } else if (vy < -1e-8) {
     contact = consider(contact, {
@@ -195,11 +200,11 @@ function elevatedContact(state: FourCorners, ball: Ball, guard: boolean): Contac
 export function nextCornerContact(state: FourCorners, ball: Ball, guard = true): Contact | null {
   if (state.elevated) return elevatedContact(state, ball, guard)
   let contact: Contact | null = null
-  for (const { a, outward } of WALLS) {
+  for (const { a, outward, index } of WALLS) {
     const outwardSpeed = dot(ball.v, outward)
     if (outwardSpeed <= 0) continue
     const t = Math.max(0, (-COURT.ballRadius - dot(add(ball.p, a, -1), outward)) / outwardSpeed)
-    if (!contact || t < contact.t) contact = { t, normal: outward }
+    if (!contact || t < contact.t) contact = { t, normal: outward, bank: index }
   }
   for (const [seat, corner] of state.corners.entries()) {
     if (!corner.alive) continue
@@ -339,6 +344,9 @@ function serve(state: FourCorners): void {
 export function stepFourCorners(state: FourCorners, dt: number, input: MatchInput): void {
   if (state.winner !== null) return
   state.elapsed += dt
+  while (state.banks.length && state.elapsed - state.banks[0].since >= BANK_LIFETIME) {
+    state.banks.shift()
+  }
   state.elevated = input.elevated ?? state.elevated
   const local = state.corners[0]!
   local.aim = protectedAim(0, SEATS[0]!.heading + input.aim)
@@ -392,6 +400,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
       remaining -= hit.t
       const corner = hit.seat === undefined ? undefined : state.corners[hit.seat]!
       state.impact = { p: ball.p, y: ballY(ball), since: state.elapsed, color: BALL_COLORS[ball.id % 2]! }
+      if (hit.bank !== undefined) state.banks.push({ ...state.impact, surface: hit.bank })
       if (corner && hit.tile === undefined) {
         ball.owner = hit.seat!
         if (armed[hit.seat!]) {

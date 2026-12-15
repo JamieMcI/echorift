@@ -11,6 +11,28 @@ function feed(state: ReturnType<typeof createFourCorners>, distance = 5) {
 }
 
 describe('Four Corners', () => {
+  it('tracks simultaneous wall and ceiling banks independently until they fade', () => {
+    const state = createFourCorners()
+    state.ballLimit = 2
+    state.balls.push(
+      { id: 0, p: { x: 0, z: -17.6 }, y: 2, v: { x: 0, z: -8 }, trail: [], owner: null },
+      { id: 1, p: { x: 0, z: 0 }, y: 7.6, vy: 8, v: { x: 1, z: 0 }, trail: [], owner: null },
+    )
+    const high = { ...input, elevated: true }
+    stepFourCorners(state, 1/60, high)
+    expect(state.banks.map(hit => hit.surface)).toEqual([0, 'ceiling'])
+    for (let i = 0; i < 31; i++) stepFourCorners(state, 1/60, high)
+    expect(state.banks).toHaveLength(0)
+  })
+
+  it('keeps floor contacts separate from the honeycomb', () => {
+    const state = createFourCorners()
+    state.balls.push({ id: 0, p: { x: 0, z: 0 }, y: .4, vy: -8, v: { x: 1, z: 0 }, trail: [], owner: null })
+    stepFourCorners(state, 1/60, { ...input, elevated: true })
+    expect(state.impact).toBeTruthy()
+    expect(state.banks).toHaveLength(0)
+  })
+
   it('reflects at the clipped boundary behind an eliminated seat', () => {
     const state = createFourCorners()
     state.corners[0]!.alive = false

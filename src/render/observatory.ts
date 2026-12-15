@@ -65,16 +65,6 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   }))
   sky.renderOrder = -10
   scene.add(sky)
-  const stars = []
-  for (let i = 0; i < 1300; i++) {
-    const y = (i + 1) / 1301
-    const radial = Math.sqrt(1-y*y)
-    const point = new THREE.Vector3(Math.cos(i*2.4)*radial, y, Math.sin(i*2.4)*radial)
-    if (point.dot(new THREE.Vector3(-.96,1.64,-.12).normalize()) < .815) stars.push(point.multiplyScalar(220))
-  }
-  const skyPoints = new THREE.Points(new THREE.BufferGeometry().setFromPoints(stars),
-    new THREE.PointsMaterial({ color: 0xe4d9ff, size: 1.45, sizeAttenuation: false, transparent: true, opacity: .62 }))
-  scene.add(skyPoints)
   const reflections = Array.from({ length: 5 }, () => new THREE.Vector3())
   const colors = Array.from({ length: 5 }, () => new THREE.Color(0))
   const points = outline.getPoints()
@@ -119,7 +109,6 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   return {
     update(camera: THREE.Camera, alive: boolean[]) {
       sky.position.copy(camera.position)
-      skyPoints.position.copy(camera.position)
       SEATS.slice(1).forEach((seat, i) => {
         reflections[i].set(seat.center.x, 1.3, seat.center.z)
         colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(alive[i+1] ? 1.55 : 0)

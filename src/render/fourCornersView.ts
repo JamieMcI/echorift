@@ -8,6 +8,7 @@ import {
 import { COURT, FORTRESS } from '../tuning'
 import { observatory } from './observatory'
 import { createLens } from './lens'
+import { createBankRipples } from './bankRipple'
 
 const ALT = COURT.ballAltitude
 // A threatened tile should be readable with time to place a 20° shield.
@@ -60,7 +61,7 @@ export function createFourCornersView() {
     color: 0x6385b1, roughness: 0.4, metalness: 0.15, transparent: true,
     opacity: 0.09, depthWrite: false, side: THREE.DoubleSide,
   })
-  PERIMETER.forEach((a, i) => {
+  const walls = PERIMETER.map((a, i) => {
     const b = PERIMETER[(i + 1) % PERIMETER.length]!
     const span = Math.hypot(b.x - a.x, b.z - a.z)
     const group = new THREE.Group()
@@ -82,7 +83,9 @@ export function createFourCornersView() {
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, COURT_HEIGHT, 0.11), railMaterial)
     post.position.set(-span / 2, COURT_HEIGHT / 2, 0)
     group.add(post)
+    return wall
   })
+  const updateBanks = createBankRipples(walls, ceiling)
 
   const guardSize = GUARD_RADIUS * Math.tan(degToRad(SHIELD_ANGLE / 2))
   const localLens = createLens(guardSize)
@@ -233,6 +236,7 @@ export function createFourCornersView() {
         }))
       })
       ceiling.visible = state.elevated
+      updateBanks(state)
       const items = state.balls.map((ball) => ({
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
       }))

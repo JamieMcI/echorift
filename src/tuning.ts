@@ -26,6 +26,8 @@ export const PITCH_LIMIT_ELEVATED_DEG = 30
 
 export const ORIENTATION_SILENCE_MS = 1500
 
+export const TRAIL_SAMPLES = 12
+
 export const MAX_PIXEL_RATIO = 2
 
 /** Shared dome measurements. Lengths are meters. Angles are degrees. */

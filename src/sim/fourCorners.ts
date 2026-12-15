@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG } from '../tuning'
+import { COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
 
@@ -387,7 +387,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   const moving = state.balls
   state.balls = []
   for (const ball of moving) {
-    ball.trail = [...ball.trail.slice(-11), { x: ball.p.x, y: ballY(ball), z: ball.p.z }]
+    ball.trail = [...ball.trail.slice(1 - TRAIL_SAMPLES), { x: ball.p.x, y: ballY(ball), z: ball.p.z }]
     let remaining = dt
     let consumed = false
     for (let bounce = 0; bounce < 8 && remaining > 1e-6; bounce++) {

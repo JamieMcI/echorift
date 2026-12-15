@@ -8,6 +8,7 @@ import {
 import { COURT, FORTRESS } from '../tuning'
 import { observatory } from './observatory'
 import { createLens } from './lens'
+import { createFireTrail } from './fireTrail'
 import { createBankRipples } from './bankRipple'
 
 const ALT = COURT.ballAltitude
@@ -179,15 +180,8 @@ export function createFourCornersView() {
       map: halo, transparent: true, blending: THREE.AdditiveBlending, opacity: 0.48, depthWrite: false,
     }))
     pool.rotation.x = -Math.PI / 2
-    const trail = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({
-      transparent: true, opacity: 0.88, size: .15, vertexColors: true, depthWrite: false,
-    }))
-    const gradient = new Float32Array(36)
-    for (let j = 0; j < 12; j++) gradient.fill(((j+1)/12)**2, j*3, j*3+3)
-    trail.geometry.setAttribute('color', new THREE.BufferAttribute(gradient, 3))
-    trail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(36), 3))
-    trail.frustumCulled = false
-    scene.add(mesh, glow, pool, trail)
+    const trail = createFireTrail()
+    scene.add(mesh, glow, pool, trail.mesh)
     return { mesh, glow, pool, trail }
   })
   const impact = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -253,7 +247,7 @@ export function createFourCornersView() {
       })
       orbs.forEach(({ mesh, glow, pool, trail }, i) => {
         const item = items[i]
-        mesh.visible = glow.visible = pool.visible = trail.visible = Boolean(item)
+        mesh.visible = glow.visible = pool.visible = trail.mesh.visible = Boolean(item)
         if (!item) {
           environment.orb(i, mesh.position, 0)
           return
@@ -271,11 +265,7 @@ export function createFourCornersView() {
         glow.scale.setScalar(item.scale * 2.5)
         pool.material.color.setHex(color)
         pool.position.set(item.p.x, 0.018, item.p.z)
-        const attribute = trail.geometry.getAttribute('position')
-        item.ball.trail.forEach((p, idx) => attribute.setXYZ(idx, p.x, p.y, p.z))
-        attribute.needsUpdate = true
-        trail.geometry.setDrawRange(0, item.ball.trail.length)
-        trail.material.color.setHex(color)
+        trail.update(item.ball.trail, mesh.position, camera, color, state.elapsed)
       })
       const age = state.impact ? state.elapsed - state.impact.since : Infinity
       impact.visible = age < 0.24

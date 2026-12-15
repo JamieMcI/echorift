@@ -1,6 +1,6 @@
 # Working on EchoRift
 
-Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). Preserve The Window and The Catch. Work on Experiment 2B, The Fortress, unless the requested task specifies another scope.
+Read [Vision](VISION.md), [Gameplay](GAMEPLAY.md), [Architecture](ARCHITECTURE.md) and [Roadmap](ROADMAP.md). Preserve Fortress practice and its Height toggle. The current experiment is Four Corners. Playtest planar flight before trying height in this layout.
 
 - Keep the held orb outside the movable shield, beyond the translucent hemispherical dome. Preserve the planar comparison mode. Use the charge table in GAMEPLAY.md.
 - Test shield occupancy during charge, tile gaps, vertical and corner cues, floor and ceiling rebounds, and charge timing across pause and resume.

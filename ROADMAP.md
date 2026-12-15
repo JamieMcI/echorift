@@ -1,6 +1,6 @@
 # EchoRift experiments
 
-Record the device, what surprised you and one change to try after each playtest. The next experiment is 2B. Later steps remain proposals.
+Record the device, what surprised you and one change to try after each playtest. Four Corners is the current experiment.
 
 ## 1. The Window
 
@@ -18,7 +18,7 @@ Move on when players can predict a rebound and sometimes choose to block even wh
 
 ## 2B. The Fortress
 
-**Next. Silent solo practice.** Can you protect a particular tile by pointing at it, then turn a catch into a deliberate bank shot?
+**Playable.** Can you protect a particular tile by pointing at it, then turn a catch into a deliberate bank shot?
 
 1. **Tune the catch in 2D.** Compare a block, a quick release and a fully charged throw against the same feed. Use the [charge curve](GAMEPLAY.md#charging-a-throw). Can you tell when you have regained incoming speed without a meter?
 2. **Defend the dome.** Build the [layered defense](GAMEPLAY.md#the-fortress). Feed the same tile twice. Let it break, then cover the gap. Repeat while holding a different orb. Show the breach and offer a reset.
@@ -27,9 +27,11 @@ Move on when players can predict a rebound and sometimes choose to block even wh
 
 Keep the dome in both modes. Choose the flight model for The Arena after playtesting. Leave opponents, scoring and audio for later.
 
-## 3. The Arena
+## 3. Four Corners
 
-Keep sound off. Add breakable panels, a core, a simple opponent and immediate rematches. Try a direct hit and a bank shot through a gap. Check that players can distinguish a panel that breaks from a wall that reflects. Do they ask for another round?
+Start with one human and three bots in the clipped square. With one orb, identify the diagonal opponent and the two nearer rivals. Try a direct return and a left or right bank. Add a second orb and see whether you deliberately block or release early to save a tile. Watch what happens to the match after a corner goes dark. Keep this trial silent and planar.
+
+Look for the cool glass near you, the shaded rival plates and the ball's light falling on the floor. The pre-impact tile pulse should stand out against a quiet foreground. Verify a breach stays readable once the pulse fades.
 
 ## 4. The Hunt
 
@@ -41,4 +43,4 @@ Connect two phones in a private room on separate networks. Compare a close catch
 
 ## Next Cursor prompt
 
-Read AGENTS.md and the design docs. Build only Experiment 2B, The Fortress, on the working Catch prototype. Start with charge feel. Add the translucent hemispherical dome, shield and held orb outside the shield. Then add switchable 3D flight and full perimeter glow. Preserve one-handed phone and Mac controls. Keep it silent. Verify the build and tests and provide the four short phone drills above.
+Read the Four Corners sections of README.md and GAMEPLAY.md. Run the existing experiment with one orb, then two. Tune the visibility of near glass, bank surfaces and tile warnings in portrait. Check how often all three rivals get a useful shot. Record what you actually tried on a phone before proposing height or more players.

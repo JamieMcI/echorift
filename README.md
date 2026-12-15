@@ -1,5 +1,11 @@
 # EchoRift
 
+## Four Corners
+
+Run `npm ci` and `npm run dev`. Press **Start**, then **Four Corners**. Play Blue against three bots in a silent planar court. Turn your phone or use the existing desktop look controls. Hold the glass or Space to catch, then release to throw. Use **+** for a second orb and **Reset** for another round. **Fortress** returns to practice.
+
+On a portrait phone, look to both neighboring domes and across the diagonal. Try a direct throw and a side bank. Check that a threatened tile lights before impact, then look for the missing plate after it breaks. Hold one orb and confirm a second can still light an edge. Repeat with two balls and record whether you ever choose to block to keep your shield free.
+
 The court is silent. You catch and throw fireballs. There is no scoring and no sound.
 
 npm is the package manager. You need Node 22.

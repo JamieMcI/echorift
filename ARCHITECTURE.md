@@ -1,5 +1,13 @@
 # Proposed architecture
 
+## Four Corners
+
+The mode uses a separate planar simulation and scene, with the same input adapters, clock, charge curve and edge cue renderer as Fortress practice. The camera is at Blue's corner and rotates phone or mouse aim into that corner's frame.
+
+The court polygon supplies the visual perimeter and swept wall contacts. Each corner has a seat-relative aim, tiles, held orb and elimination state. The planar collision model resolves shield and dome contacts before the wall if they happen earlier. Bot decisions use bounded turn speed, a short reaction window and an aim offset. The local prototype assigns Blue to the human and the other seats to bots.
+
+Material and light cues carry depth. The near dome has low-opacity glass, rivals have shaded plates, and a soft floor pool tracks each orb. The tile warning comes from a predicted dome contact. Charge warmth and contact light use the simulation clock.
+
 Start with Vite, TypeScript and Three.js in a portrait browser. Keep Experiments 2 and 3 silent. Add Web Audio in Experiment 4, The Hunt. Use an HTTPS preview for phones and local development on Mac. No camera feed is needed.
 
 ## One world, several views

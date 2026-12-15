@@ -1,5 +1,7 @@
 # EchoRift
 
+Four Corners tests the duel from four equal fortresses. Turn from a nearby rival to the opposite corner, catch a bank shot, then decide how long you can afford to hold it. The scene uses cool glass nearby, solid plates across the court and light from the orb to make the distance readable.
+
 Your phone is a narrow window into a much larger world. The landscape stretches to the horizon. The game takes place inside a court you can see through.
 
 An amber fireball skims toward the right wall. From the angle of its trail against the rail, you can tell it will cross in front of you. You turn to meet it, thumb down. The fireball contracts into your shield. You spot a bank shot around your opponent's last panel. A blue glow starts building along the left edge of the glass.

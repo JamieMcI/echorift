@@ -1,5 +1,13 @@
 # The catch or block decision
 
+## Four Corners
+
+A square court with clipped corners seats one fortress per corner. The human controls Blue and bots control the other three. All four seats have the same shields, segmented domes and charge curve. The clipping walls close the space behind the fortresses. Look toward the two near rivals or down the diagonal to the far rival.
+
+An unguarded hit breaks a tile and reflects the orb. For this trial, a second unguarded hit at the opening breaches that corner and removes it from contention. A surviving shield can still save an opening. The last intact core wins. Start with one orb and use + to try two. Reducing to one restarts the round.
+
+All shots are at the same height. The shield follows the phone's heading along the dome, and the orb grows outside the shield during charge. A tile lights up locally before an imminent arrival. A colored edge cue points toward an offscreen incoming ball.
+
 Planar practice uses yaw alone. In 3D, add phone tilt for elevation. Hold the phone upright. Turn to move the shield along a defensive arc. The center of the view shows your aim. A narrow luminous rim marks the actual shield width.
 
 | At contact | Outcome |

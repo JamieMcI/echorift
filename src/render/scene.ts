@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import type { Quat } from '../quat'
-import { cameraQuaternion } from '../quat'
+import { cameraQuaternion, quatMultiply } from '../quat'
+import { SEATS, type FourCorners } from '../sim/fourCorners'
+import { createFourCornersView } from './fourCornersView'
 import type { RallyState } from '../sim/rally'
 import { EYE_HEIGHT, HORIZONTAL_FOV_DEG, MAX_PIXEL_RATIO } from '../tuning'
 import { createCourtView } from './courtView'
@@ -14,6 +16,7 @@ export type View = {
     pitchDeg: number,
     orientation: Quat | null,
     elevated: boolean,
+    match: FourCorners | null,
   ) => void
   resize: () => void
 }
@@ -35,6 +38,7 @@ export function createView(stage: HTMLElement): View {
   scene.add(new THREE.HemisphereLight(0x243044, 0x070604, 0.55))
   const court = createCourtView(scene)
   const fortress = createFortressView(scene)
+  const matchView = createFourCornersView()
 
   const resize = (): void => {
     const width = Math.max(stage.clientWidth, 1)
@@ -51,8 +55,18 @@ export function createView(stage: HTMLElement): View {
 
   return {
     resize,
-    render(rally, headingDeg, pitchDeg, orientation, elevated) {
+    render(rally, headingDeg, pitchDeg, orientation, elevated, match) {
       const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
+      if (match) {
+        const seat = SEATS[0]!
+        const rotated = quatMultiply(cameraQuaternion(seat.heading, 0), aim)
+        camera.position.set(seat.center.x, EYE_HEIGHT, seat.center.z)
+        camera.quaternion.set(rotated.x, rotated.y, rotated.z, rotated.w)
+        matchView.update(match)
+        renderer.render(matchView.scene, camera)
+        return
+      }
+      camera.position.set(0, EYE_HEIGHT, 0)
       camera.quaternion.set(aim.x, aim.y, aim.z, aim.w)
       court.update(rally, headingDeg, pitchDeg, elevated)
       fortress.update(rally, headingDeg, pitchDeg, elevated)

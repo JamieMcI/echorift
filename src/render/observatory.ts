@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { basaltMap, contactMap } from './basalt'
 import { plateauGeometry, plateauShader } from './plateau'
 import { degToRad } from '../angles'
 import { SEATS } from '../sim/fourCorners'
@@ -23,10 +24,17 @@ function grainTexture() {
 }
 
 const vertexShader = `
+  #ifdef PLATEAU
+    attribute float shard;
+    varying float glass;
+  #endif
   varying vec3 world;
   void main() {
     vec4 p = modelMatrix * vec4(position, 1.);
     world = p.xyz;
+    #ifdef PLATEAU
+      glass = shard;
+    #endif
     gl_Position = projectionMatrix * viewMatrix * p;
   }
 `
@@ -38,6 +46,11 @@ const grain = `
   float cloud(vec2 p) {
     return .52 * noiseAt(p) + .27 * noiseAt(p * 2.17)
       + .14 * noiseAt(p * 5.32) + .07 * noiseAt(p * 12.1);
+  }
+  float goldVein(vec2 p, float mineral) {
+    float seam = sin(p.x*.61-p.y*.24+1.6*cloud(p*.86)+.27*mineral);
+    float lineWidth = max(.003,fwidth(seam));
+    return (1.-smoothstep(0.,lineWidth,abs(seam))) * smoothstep(.48,.75,cloud(p*.43));
   }
 `
 
@@ -73,14 +86,19 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   }))
   sky.renderOrder = -10
   scene.add(sky)
-  scene.add(new THREE.Mesh(plateauGeometry(), new THREE.ShaderMaterial({
-    uniforms: { grainMap }, vertexShader, fragmentShader: grain + plateauShader, side: THREE.DoubleSide,
-  })))
   const reflections = Array.from({ length: 5 }, () => new THREE.Vector3())
   const colors = Array.from({ length: 5 }, () => new THREE.Color(0))
   const points = outline.getPoints()
   const extent = Math.max(...points.map(p => p.x))
   const limit = Math.max(...points.map(p => p.x + p.y))
+  const contacts = contactMap()
+  scene.add(new THREE.Mesh(plateauGeometry(contacts.stamp), new THREE.ShaderMaterial({
+    uniforms: {
+      grainMap, slabs: { value: basaltMap() }, contacts: { value: contacts.texture },
+      span: { value: contacts.span }, extent: { value: extent }, limit: { value: limit },
+    },
+    defines: { PLATEAU: 1 }, vertexShader, fragmentShader: grain + plateauShader, side: THREE.DoubleSide,
+  })))
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2*extent, 2*extent, 48, 48), new THREE.ShaderMaterial({
     uniforms: { grainMap, sources: { value: reflections }, tints: { value: colors }, limit: { value: limit } },
     vertexShader,
@@ -94,9 +112,7 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
         float polish = noiseAt(p*vec2(55.,89.));
         vec3 color = vec3(.012,.009,.009)*(.32+mineral*mineral+polish*.28);
         // Broken gold inlay along irregular mineral boundaries.
-        float seam = sin(p.x*.61-p.y*.24+1.6*cloud(p*.86)+.27*mineral);
-        float lineWidth = max(.003,fwidth(seam));
-        float gold = (1.-smoothstep(0.,lineWidth,abs(seam))) * smoothstep(.48,.75,cloud(p*.43));
+        float gold = goldVein(p, mineral);
         color += vec3(.66,.25,.024)*gold*.68;
         vec2 view = normalize(p-cameraPosition.xz);
         for (int i=0; i<5; i++) {

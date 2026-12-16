@@ -8,7 +8,7 @@ Play Blue against three bots. Amber is across the diagonal, Jade on the left and
 
 Each seat covers a half dome of nine 20° sectors. The three visible rows in each sector share one damage state. An unguarded strike breaks that sector and the ball rebounds. A later unguarded strike through the opening puts the seed to sleep. You can still defend a gap with the Iris. An exposed crystal is a visual cue. The game checks the open sector, so a shot need not hit the tiny crystal mesh.
 
-If Blue goes dormant, you can spectate. The last active seed holds the court. Reset restores every shell and clears held shots, keeping the selected ball count and Height setting. Regrowth is immediate today. An unfolding canopy is a [visual proposal](VISUALS.md#the-round). There is no mid-round healing or cumulative score.
+If Blue goes dormant, you can spectate. The last active seed holds the court. Reset restores every shell and clears held shots, keeping the selected ball count and Height setting. The [canopy unfolds](VISUALS.md#the-round) over 1.6 seconds. The first serve leaves at 1.8 seconds. A sector becomes vulnerable immediately on break, even as its scales pull back. There is no mid-round healing or cumulative score.
 
 ## The Iris
 

@@ -135,7 +135,7 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   scene.add(floor)
   return {
     grainMap,
-    update(camera: THREE.Camera, alive: boolean[], elapsed: number) {
+    update(camera: THREE.Camera, energy: number[], elapsed: number) {
       sky.position.copy(camera.position)
       // Rotate only the cloud sampling axis around world Y, once per frame.
       const angle = degToRad(elapsed * CLOUD_DRIFT_DEG_PER_SECOND)
@@ -143,7 +143,7 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
       cloudAxis.value.set(c + s, s - c)
       SEATS.slice(1).forEach((seat, i) => {
         reflections[i].set(seat.center.x, 1.3, seat.center.z)
-        colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(alive[i+1] ? 1.55 : 0)
+        colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(1.55*energy[i+1])
       })
     },
     orb(index: number, position: THREE.Vector3, color: number) {

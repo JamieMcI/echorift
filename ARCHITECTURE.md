@@ -30,7 +30,9 @@ Request orientation on Start. Support mouse lock, drag and an independent catch 
 
 ## Shared state and events
 
-**Proposed extension for the living fortress and The Hunt.** Keep authoritative game state small. Derive a read-only description of each seed and Iris for presentation. Both the [visual](VISUALS.md) and [sound](SOUND.md) layers can consume it without importing one another.
+**Living fortress.** [Life responses](src/render/life.ts) read the most recent block and break times by sector, the breach time and the round clock. These bounded maps reset with the round. The broken set and active flag remain authoritative during withdrawal. After the last breach the view gets up to 1.15 seconds of additional time on visible frames for the final fold. The rally stays frozen.
+
+**Proposed extension for The Hunt.** Keep authoritative game state small. Derive a read-only description of each seed and Iris for presentation. Both the [visual](VISUALS.md) and [sound](SOUND.md) layers can consume it without importing one another.
 
 | Read from the match | Derive once for presentation |
 | --- | --- |

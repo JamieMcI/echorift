@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { degToRad } from '../angles'
 import { SEATS, TILE_ANGLE, direction, tileHeading } from '../sim/fourCorners'
-import { breathPhase } from '../breath'
+import type { Life } from './life'
 import { createSeed } from './seed'
 import { FORTRESS } from '../tuning'
 
@@ -44,12 +44,15 @@ function tileGeometry(seat: number, tile: number, row: number): THREE.BufferGeom
 const plateVertex = `
   varying vec3 local, eye;
   varying vec2 panel;
-  uniform float phase;
+  uniform float phase, opening, recoil;
   void main() {
     local = position;
+    // Fold toward the root of the plate without crossing an azimuth boundary.
+    local.y *= opening;
+    local.xz *= .68+.32*opening;
     #ifndef INSIDE
       float flex = sin(phase-length(position.xz)*.29-position.y*.48);
-      local *= 1.+.006*flex*sin(uv.x*3.14159)*(1.-uv.y);
+      local *= 1.+(.014*flex-.092*recoil)*sin(uv.x*3.14159)*(1.-uv.y);
     #endif
     panel = uv;
     vec4 view = modelViewMatrix * vec4(local,1.);
@@ -61,7 +64,7 @@ const plateVertex = `
 const plateFragment = `
   varying vec3 local, eye;
   varying vec2 panel;
-  uniform float breath, phase, warning, warmth;
+  uniform float breath, phase, warning, warmth, opening, ripple, recoil, loss;
   uniform vec3 tint;
   uniform sampler2D grainMap;
   uniform mat4 modelMatrix;
@@ -71,7 +74,7 @@ const plateFragment = `
     float edge = min(min(d.x,d.y),.707*(d.x+d.y-.055));
     float aa = max(.003,fwidth(edge));
     float rim = 1.-smoothstep(.006,.036+aa,edge);
-    float wave = pow(.5+.5*sin(phase-4.7-local.y*.4),7.);
+    float wave = pow(.5+.5*sin(phase-1.95-local.y*.24),7.);
     vec3 hot = mix(tint,vec3(1.),.095);
     #ifdef INSIDE
       float side = 1.-abs(normalize(eye).z);
@@ -109,6 +112,13 @@ const plateFragment = `
       float opacity = mix(.57,.965,smoothstep(.0,.7,sky+bevel+fresnel));
       gl_FragColor = vec4(stone,opacity);
     #endif
+    float response = ripple+.42*recoil+.62*loss;
+    gl_FragColor.rgb += hot*response*(.24+.66*rim);
+    #ifdef INSIDE
+      float halo = sin(3.14159*panel.x)*sin(3.14159*panel.y);
+      gl_FragColor.a += response*(.055*halo+.052*rim)+.065*rim*(1.-opening);
+    #endif
+    gl_FragColor.a *= opening*(1.-.65*loss);
     #include <colorspace_fragment>
   }
 `
@@ -121,7 +131,9 @@ export function createArmor(seat: number, grainMap: { value: THREE.Texture }, ha
   function plate(tile: number, row: number) {
     const material = new THREE.ShaderMaterial({
       defines: inside ? { INSIDE: 1 } : {},
-      uniforms: { grainMap, tint: { value: tint }, breath, phase, warning: { value: 0 }, warmth: { value: 0 } },
+      uniforms: {
+        opening: { value: 1 }, ripple: { value: 0 }, recoil: { value: 0 }, loss: { value: 0 },
+        grainMap, tint: { value: tint }, breath, phase, warning: { value: 0 }, warmth: { value: 0 } },
       transparent: true, depthWrite: !inside, side: THREE.DoubleSide, forceSinglePass: true,
       vertexShader: plateVertex, fragmentShader: plateFragment,
     })
@@ -131,10 +143,10 @@ export function createArmor(seat: number, grainMap: { value: THREE.Texture }, ha
   }
 
   const seed = createSeed(seat,tint,phase,halo)
-  function update(elapsed: number, alive: boolean, broken: ReadonlySet<number>) {
-    phase.value = breathPhase(seat,elapsed)
-    breath.value = 1+.18*Math.sin(phase.value)
-    seed.update(alive,broken)
+  function update(life: Life) {
+    phase.value = life.phase
+    breath.value = 1+.21*Math.sin(life.phase-1.95)
+    seed.update(life)
   }
   return { core: seed.core, plate, update }
 }

@@ -6,7 +6,7 @@ import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
 import { CUE_SIDES } from './sim/cue'
 import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/fourCorners'
-import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
+import { DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
 import './style.css'
 
 function lockViewportScale(): void {
@@ -56,6 +56,7 @@ hint.textContent = window.matchMedia('(pointer: fine)').matches
   : 'Turn the phone to look. Hold the glass 0.3s before impact to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
 
 let match = createFourCorners()
+let finalFade = 0
 let elevated = true
 const clock = createClock()
 let started = false
@@ -77,6 +78,7 @@ function restart(): void {
   catchInput.cancel()
   const limit = match.ballLimit
   match = createFourCorners()
+  finalFade = 0
   match.ballLimit = limit
   match.elevated = elevated
 }
@@ -144,6 +146,11 @@ function frame(now: number): void {
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
     for (let i = 0; i < steps; i += 1) {
+      // Finish the final fold without advancing the winning rally.
+      if (match.winner !== null) {
+        finalFade = Math.min(DORMANCY_SECONDS, finalFade + (steps-i)*FIXED_STEP_SECONDS)
+        break
+      }
       stepFourCorners(match, FIXED_STEP_SECONDS, {
         aim: look.aim.headingDeg, pitch: look.aim.pitchDeg, elevated,
         armed: catchArmed, release: i === 0 && releaseQueued, grip: gripValid,
@@ -163,7 +170,7 @@ function frame(now: number): void {
     : !match.corners[0]!.alive ? 'Dome breached · spectating' : ''
   if (matchStatus.textContent !== result) matchStatus.textContent = result
   matchStatus.hidden = !result
-  view.render(look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), match)
+  view.render(look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), match, finalFade)
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }

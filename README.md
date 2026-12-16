@@ -2,7 +2,7 @@
 
 Four living fortresses play an ancient game on an obsidian plateau. You are Blue. Turn your phone to move the **Iris**, a clear membrane that can return a fireball or hold it while you aim. While you hold one, the next can slip through.
 
-**Playable now — Four Corners.** One human, three bots, one or two fireballs. Height starts on. The game is silent. A breached seed sits out the rest of the round. Reset restores all four shells. Animated regrowth, headphones, eclipse play and online opponents are future experiments.
+**Playable now — Four Corners.** One human, three bots, one or two fireballs. Height starts on. The game is silent. A breached seed sits out the rest of the round. Reset regrows all four shells before the opening serve. Headphones, eclipse play and online opponents are future experiments.
 
 ## Start on a Mac
 

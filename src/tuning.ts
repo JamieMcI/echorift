@@ -13,6 +13,10 @@ export const CLOUD_DRIFT_DEG_PER_SECOND = 0.25
 
 export const EYE_HEIGHT = 1.6
 
+// The opening serve waits for all three rows of scales to unfold.
+export const REGROW_SECONDS = 1.6
+export const DORMANCY_SECONDS = 1.15
+
 export const CATCH_PREP_SECONDS = 0.3
 
 export const FIXED_STEP_SECONDS = 1 / 60

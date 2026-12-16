@@ -13,6 +13,7 @@ export type View = {
     pitchDeg: number,
     orientation: Quat | null,
     match: FourCorners,
+    finalFade?: number,
   ) => void
   resize: () => void
 }
@@ -54,7 +55,7 @@ export function createView(stage: HTMLElement, effects = {
 
   return {
     resize,
-    render(headingDeg, pitchDeg, orientation, match) {
+    render(headingDeg, pitchDeg, orientation, match, finalFade = 0) {
       const aim = orientation ?? cameraQuaternion(headingDeg, pitchDeg)
       const seat = SEATS[0]!
       const rotated = quatMultiply(cameraQuaternion(seat.heading, 0), aim)
@@ -78,7 +79,7 @@ export function createView(stage: HTMLElement, effects = {
       charged = full
       lastGrip = grip
       lastImpact = match.impact
-      matchView.update(match, camera, effects, visualAim(match, headingDeg, pitchDeg))
+      matchView.update(match, camera, effects, visualAim(match, headingDeg, pitchDeg), finalFade)
       renderer.render(matchView.scene, camera)
     },
   }

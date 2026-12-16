@@ -31,7 +31,8 @@ Follow the question that needs a playtest. A concept image describes a direction
 **Living Seed pass implemented for playtesting.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
 
 1. Keep the nine sector IDs and existing collision boundaries. Share the breath phase as described in [Architecture](ARCHITECTURE.md#shared-state-and-events). Test the view from inside Blue as well as across the court.
-2. **Later responses.** Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
+2. **Phase 3 implemented for playtesting.** Watch Amber unfold on reset and follow a breath from the seed into its scales. Block the first serve and watch for a return of blue light down the branches. With two balls in play, can you follow the second through the pulse?
+3. Let a sector break. Check that its neighbors recoil and that you can still pick out the opening. Watch the final losing seed settle even after the winner appears. Reset during a fold and check for any lingering flash.
 
 ### Silent trial — the Iris
 

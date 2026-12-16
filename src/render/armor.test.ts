@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import * as THREE from 'three'
 import { shortestDelta } from '../angles'
 import { breathPhase } from '../breath'
-import { heading, TILE_ANGLE, TILE_COUNT, tileHeading } from '../sim/fourCorners'
+import { createFourCorners, heading, TILE_ANGLE, TILE_COUNT, tileHeading } from '../sim/fourCorners'
+import { lifeAt } from './life'
 import { createArmor } from './armor'
 
 function armor(seat: number) {
@@ -31,11 +32,14 @@ describe('Living Seed', () => {
     const shell = armor(2)
     const visible = () => shell.core.children.filter(child => child.visible).length
     const intact = visible()
-    shell.update(1,true,new Set([0,4]))
+    const corner = createFourCorners().corners[2]
+    corner.broken = new Set([0,4])
+    shell.update(lifeAt(2,corner,3))
     expect(visible()).toBe(intact-2)
-    shell.update(2,false,new Set([0,4]))
+    corner.alive = false
+    shell.update(lifeAt(2,corner,4))
     expect(visible()).toBe(1)
-    shell.update(0,true,new Set())
+    shell.update(lifeAt(2,createFourCorners().corners[2],2))
     expect(visible()).toBe(intact)
   })
 
@@ -44,7 +48,7 @@ describe('Living Seed', () => {
     const uniforms = shell.plate(4,0).material.uniforms
     const seed = shell.core.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>
     for (const elapsed of [0,1.5,1.5,4,0]) {
-      shell.update(elapsed,true,new Set())
+      shell.update(lifeAt(1,createFourCorners().corners[1],elapsed))
       expect(uniforms.phase.value).toBe(breathPhase(1,elapsed))
       expect(seed.material.uniforms.phase.value).toBe(uniforms.phase.value)
     }

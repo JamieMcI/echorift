@@ -7,6 +7,7 @@ import {
 } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
 import { observatory } from './observatory'
+import { lifeAt } from './life'
 import { createArmor } from './armor'
 import { heldScale } from './irisMotion'
 import { createLens } from './lens'
@@ -149,8 +150,10 @@ export function createFourCornersView() {
   return {
     scene,
     update(state: FourCorners, camera: THREE.Camera, effects: { instability: number },
-      blue: FourCorners['corners'][number]) {
-      environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
+      blue: FourCorners['corners'][number], finalFade = 0) {
+      const now = state.elapsed + finalFade
+      const lives = state.corners.map((corner,i) => lifeAt(i,corner,now,reduceMotion.matches))
+      environment.update(camera, lives.map(life => life.reflection), state.elapsed)
       const threat = threatFor(state, 0)
       seats.forEach(({ tiles, armor, shield, iris }, index) => {
         const corner = index === 0 ? blue : state.corners[index]!
@@ -161,7 +164,8 @@ export function createFourCornersView() {
         iris.update(corner, state.elapsed, reduceMotion.matches, index === 0 ? effects.instability : 0)
         const remaining = index === 0 && threat ? Math.max(0, 1 - threat.hit.t / TILE_WARNING_LEAD) : 0
         const anticipation = Math.sqrt(remaining)
-        shield.visible = corner.alive
+        shield.visible = corner.alive && (index === 0 || lives[index].fold > 0)
+        if (index !== 0) shield.scale.setScalar(lives[index].fold)
         shield.position.set(
           aim.x * GUARD_RADIUS * Math.cos(climb),
           ALT + GUARD_RADIUS * Math.sin(climb),
@@ -170,16 +174,25 @@ export function createFourCornersView() {
         shield.rotation.order = 'YXZ'
         shield.rotation.y = Math.atan2(aim.x, aim.z)
         shield.rotation.x = -climb
-        armor.update(state.elapsed, corner.alive, corner.broken)
-        tiles.forEach((stack, tile) => stack.forEach((mesh, row) => {
-          mesh.visible = !corner.broken.has(tile) && corner.alive
-          const warning = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0
+        const life = lives[index]
+        armor.update(life)
+        tiles.forEach((stack, tile) => {
+          const sector = life.sector(tile)
           const normal = direction(tileHeading(index, tile))
           const spread = Math.max(0, aim.x * normal.x + aim.z * normal.z) ** 12
-          const warmth = charge * 0.32 * spread / (row + 1)
-          mesh.material.uniforms.warning.value = warning
-          mesh.material.uniforms.warmth.value = warmth
-        }))
+          stack.forEach((mesh, row) => {
+            const opening = sector.open(row)
+            mesh.visible = opening > .01
+            if (!mesh.visible) return
+            const uniforms = mesh.material.uniforms
+            uniforms.opening.value = opening
+            uniforms.ripple.value = sector.ripple
+            uniforms.recoil.value = sector.recoil
+            uniforms.loss.value = sector.lost ? 1 : 0
+            uniforms.warning.value = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0
+            uniforms.warmth.value = charge * .32 * spread / (row+1)
+          })
+        })
       })
       ceiling.visible = state.elevated
       updateBanks(state)
@@ -220,7 +233,7 @@ export function createFourCornersView() {
         pool.position.set(item.p.x, 0.018, item.p.z)
         trail.update(item.ball.trail, mesh.position, camera, color, state.elapsed)
       })
-      const age = state.impact ? state.elapsed - state.impact.since : Infinity
+      const age = state.impact ? now - state.impact.since : Infinity
       impact.visible = age < 0.24
       if (state.impact && impact.visible) {
         impact.position.set(state.impact.p.x, state.impact.y, state.impact.p.z)

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Life } from './life'
 import { COURT } from '../tuning'
 import { direction, tileHeading, TILE_COUNT } from '../sim/fourCorners'
 
@@ -24,10 +25,16 @@ function seedGeometry(seat: number) {
 const petalShader = {
   vertexShader: `
     varying vec3 seed, facing;
+    uniform float unfolding;
     void main() {
       seed = position;
+      float tip = smoothstep(-.55,1.,seed.y);
+      float roll = (1.-unfolding)*tip;
+      float a = roll*2.3;
+      seed.xz = mat2(cos(a),sin(a),-sin(a),cos(a))*seed.xz*(1.-.67*roll);
+      seed.y -= .56*roll;
       facing = normalMatrix * normal;
-      gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(seed,1.);
     }
   `,
   fragmentShader: `
@@ -71,9 +78,9 @@ function strand(points: THREE.Vector3[], width: number) {
 
 export function createSeed(seat: number, tint: THREE.Color, phase: { value: number }, halo: THREE.Texture) {
   const core = new THREE.Group()
-  const energy = { value: 1 }
+  const energy = { value: 1 }, unfolding = { value: 1 }
   const seed = new THREE.Mesh(seedGeometry(seat), new THREE.ShaderMaterial({
-    ...petalShader, uniforms: { tint: { value: tint }, phase, energy, petals: { value: 4+seat } },
+    ...petalShader, uniforms: { tint: { value: tint }, phase, energy, unfolding, petals: { value: 4+seat } },
   }))
   seed.position.y = COURT.ballAltitude
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -85,8 +92,12 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
   // Blue's eye is inside its own seed. Keep the view clear.
   if (seat !== 0) core.add(seed, glow)
 
+  const inward = { value: -1 }
   const sap = new THREE.ShaderMaterial({
-    uniforms: { phase, tint: { value: tint }, intensity: { value: seat === 0 ? .075 : 1 } },
+    defines: seat === 0 ? { INSIDE: 1 } : {},
+    transparent: seat === 0, depthWrite: seat !== 0,
+    blending: seat === 0 ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: { phase, inward, tint: { value: tint }, intensity: { value: 1 } },
     vertexShader: `
       varying float distanceFromSeed;
       void main() {
@@ -95,13 +106,21 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
       }
     `,
     fragmentShader: `
-      uniform float phase, intensity;
+      uniform float phase, intensity, inward;
       uniform vec3 tint;
       varying float distanceFromSeed;
       void main() {
-        float wave = pow(.5+.5*sin(phase-distanceFromSeed*1.18),7.);
+        float wave = pow(.5+.5*sin(phase-distanceFromSeed*.46),7.);
         float fade = 1.-smoothstep(3.6,5.85,distanceFromSeed);
-        gl_FragColor = vec4((tint*(.28+.71*wave)+.19*wave)*fade*intensity,1.);
+        float d = distanceFromSeed - 5.*(1.-inward);
+        float returning = step(0.,inward)*exp(-3.6*d*d);
+        vec3 light = tint*(.28+.71*wave)+.19*wave + (tint+.32)*returning*3.;
+        #ifdef INSIDE
+          float nearFade = smoothstep(.85,2.,distanceFromSeed);
+          gl_FragColor = vec4(tint,fade*intensity*nearFade*(.018*wave+.19*returning));
+        #else
+          gl_FragColor = vec4(light*fade*intensity,1.);
+        #endif
         #include <colorspace_fragment>
       }
     `,
@@ -121,15 +140,17 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
     roots.push(strand([at(.04,.08),at(1,.012,-6*bend),at(2.1,.009,6*bend),fork,
       at(3.91,.007,1-5*bend),at(4.18,.006,2-6*bend),at(reach,.005,4*bend)],thickness))
     roots.push(strand([fork,at(3.8,.006,8*bend),at(reach-.2,.004,8)],thickness*.45))
-    if (seat === 0) continue
     const joint = at(2.36,.86,3)
     const tip = at(2.95,1.78,-1)
+    // The home camera is only metres from these vessels.
+    const limb = (points: THREE.Vector3[], width: number) =>
+      strand(points,width*(seat === 0 ? .38 : 1))
     const branches = [
-      strand([at(.03,.12),at(.68,.32,-8),at(1.55,.73+.24*bend,1),joint,tip,at(2.25,3.27,4)],.061),
-      strand([joint,at(3,.93,1),at(3.5,1.24,-4),at(3.8,1.28,-8)],.041),
-      strand([joint,at(3.16,1.26,6),at(3.49,1.91,8)],.034),
-      strand([at(2.95,1.78,-1),at(2.02,2.04,2),at(1.54,2.22,3),at(1.34,3.7,6)],.026),
-      strand([tip,at(2.95,2.16,-5),at(3.08,2.5,-8)],.032),
+      limb([at(.03,.12),at(.68,.32,-8),at(1.55,.73+.24*bend,1),joint,tip,at(2.25,3.27,4)],.061),
+      limb([joint,at(3,.93,1),at(3.5,1.24,-4),at(3.8,1.28,-8)],.041),
+      limb([joint,at(3.16,1.26,6),at(3.49,1.91,8)],.034),
+      limb([at(2.95,1.78,-1),at(2.02,2.04,2),at(1.54,2.22,3),at(1.34,3.7,6)],.026),
+      limb([tip,at(2.95,2.16,-5),at(3.08,2.5,-8)],.032),
     ]
     const mesh = new THREE.Mesh(mergeGeometries(branches),sap)
     core.add(mesh)
@@ -137,15 +158,28 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
   }
   const rootMesh = new THREE.Mesh(mergeGeometries(roots),sap)
   core.add(rootMesh)
-  function update(alive: boolean, broken: ReadonlySet<number>) {
-    energy.value = alive ? 1 : 0
-    const swell = alive ? .055*Math.sin(phase.value) : 0
-    const lift = alive ? .038*Math.sin(phase.value-.4) : 0
-    seed.scale.set(1+swell,1+lift,1+swell)
-    seed.position.y = COURT.ballAltitude + lift
-    glow.visible = rootMesh.visible = alive
-    glow.material.opacity = .53+.12*Math.sin(phase.value)
-    forks.forEach((mesh,i) => { mesh.visible = alive && !broken.has(i) })
+  function update(life: Life) {
+    const { breath, fold, sleep, returnLight, roots, branches } = life
+    unfolding.value = fold
+    energy.value = life.energy*(1+.38*returnLight+.22*Math.sin(sleep*Math.PI))
+    const swell = .082*breath + .1*returnLight
+    const lift = .065*breath
+    const width = .54+.46*fold+swell
+    seed.scale.set(width,.34+.66*fold+lift,width)
+    seed.position.y = .34+fold*(COURT.ballAltitude-.34)+lift
+    glow.position.copy(seed.position)
+    glow.visible = life.energy > 0
+    glow.material.opacity = life.energy*(.53+.15*breath+.3*returnLight)
+    glow.scale.setScalar(4.3*(.32+.68*fold+.22*returnLight))
+    inward.value = sleep > 0 && sleep < 1 ? sleep : life.inward
+    sap.uniforms.intensity.value = roots*(1+1.4*(1-branches))
+    rootMesh.visible = roots > 0
+    rootMesh.scale.set(roots,1,roots)
+    forks.forEach((mesh,i) => {
+      const reach = branches*life.intactAt(i)
+      mesh.visible = reach > 0 && (seat !== 0 || inward.value >= 0)
+      mesh.scale.set(reach,reach*(1+.036*Math.sin(phase.value-.85)),reach)
+    })
   }
   return { core, update }
 }

@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
 
@@ -19,6 +19,9 @@ type Corner = {
   aim: number
   pitch: number
   broken: Set<number>
+  brokenAt: Map<number, number>
+  blockedAt: Map<number, number>
+  dormantAt?: number
   held: Held | null
   alive: boolean
   preparation?: { since: number; ended?: number }
@@ -99,11 +102,14 @@ type Bank = { surface: number | 'ceiling'; p: Point; y: number; since: number; c
 
 export function createFourCorners() {
   return {
-    corners: SEATS.map((seat): Corner => ({ aim: seat.heading, pitch: 0, broken: new Set(), held: null, alive: true })),
+    corners: SEATS.map((seat): Corner => ({
+      aim: seat.heading, pitch: 0, broken: new Set(), held: null, alive: true,
+      brokenAt: new Map(), blockedAt: new Map(),
+    })),
     balls: [] as Ball[],
     ballLimit: 1,
     elapsed: 0,
-    nextServe: SERVE_INTERVAL,
+    nextServe: REGROW_SECONDS + .2,
     served: 0,
     winner: null as number | null,
     elevated: false,
@@ -437,18 +443,23 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
           consumed = true
           break
         }
+        const angle = shortestDelta(SEATS[hit.seat!].heading, heading(hit.normal))
+        const sector = Math.max(0, Math.min(TILE_COUNT-1, Math.floor((angle+90)/TILE_ANGLE)))
+        corner.blockedAt.set(sector, state.elapsed)
         corner.lastReturn = { kind: 'block', at: state.elapsed, ballId: ball.id }
       }
       if (corner && hit.tile !== undefined) {
         if (corner.broken.has(hit.tile)) {
           if (corner.held) releaseCorner(state, hit.seat!)
           corner.alive = false
+          corner.dormantAt = state.elapsed
           consumed = true
           const remainingSeats = state.corners.flatMap((c, i) => c.alive ? [i] : [])
           if (remainingSeats.length === 1) state.winner = remainingSeats[0]!
           break
         }
         corner.broken.add(hit.tile)
+        corner.brokenAt.set(hit.tile, state.elapsed)
       }
       reflect(ball, hit)
       advance(ball, 1e-4, state.elevated)

@@ -50,19 +50,19 @@ Keep the camera steady. Reduced motion freezes the currents and suppresses tremo
 
 ## The round
 
-These responses are proposals. The same moments drive the [sound design](SOUND.md#the-score-of-a-rally).
+Phase 3 is ready for silent playtesting. The same moments inform the proposed [sound design](SOUND.md#the-score-of-a-rally). Reduced motion shows the settled states immediately and suppresses the traveling pulses.
 
-| Moment | Response to try |
+| Moment | Visible response |
 | --- | --- |
-| Regrowth | Roots brighten first. Branches extend and scales unfold. Wait for defenses to be readable before serving |
+| Regrowth | Roots brighten first. Branches extend and scales unfold. All rows open by 1.6 seconds, ahead of the first serve |
 | Rest | One slow breath moves seed, branches and scales in sequence. Offset the four phases |
-| Approach | Light gathers under the threatened scale. The Iris draws nearby filaments toward it |
+| Approach | Light gathers under the threatened scale |
 | Block | A short ripple spreads across neighboring scales and returns down the branches |
-| Catch and hold | The seed inhales. Light gathers at the Iris. The exposed shell stays readable through full charge |
+| Catch and hold | The Iris cups the fireball. The exposed shell stays readable through full charge |
 | Release | A short recoil, then relaxation. Keep aim and collision timing exact |
-| Scale loss | A brief local scatter of fragments. Filaments retract and a lasting opening reveals the seed |
-| Exposed | A slightly quicker pulse inside the opening. Keep it distinct from the imminent-hit warning |
-| Dormancy | Light draws inward. The seed folds and remains at rest until the next round |
+| Scale loss | The three scales and their branch pull back over 0.27 seconds. Adjacent scales recoil. The opening stays clear |
+| Exposed | The breathing seed is visible through the opening. The gap remains defensible |
+| Dormancy | Light draws inward, the floor reflection fades and the seed folds into a dark bud over 1.15 seconds |
 
 ## Boundaries to test
 

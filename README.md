@@ -24,6 +24,8 @@ Watch the rival Iris. Lit filaments mean a catch is being prepared. Inward rippl
 3. Hold the phone upright, tap **Start** and allow motion access. Aim by turning. If motion is unavailable, drag to turn and use **Hold** to catch.
 4. Turn through 359° to 000°. Look behind you, then return to the same corner. Tap **Recenter** to make your current pose face Amber.
 
+**Defend the crown.** With Height on, catch the opening serve. Tilt up to the stop, release into the ceiling, then ease back about 7° (roughly 40 mouse pixels) to block the return. The ball keeps moving forward after the bounce.
+
 **Find Blue.** Face Amber, then tilt the phone down toward your chest or move the mouse down. Look for a blue seed breathing just above the stone. The rally continues while you look.
 
 ## Controls

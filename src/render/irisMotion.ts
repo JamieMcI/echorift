@@ -8,8 +8,8 @@ type Corner = FourCorners['corners'][number]
 // held orb the same pose for this draw without advancing the simulation.
 export function visualAim(match: FourCorners, heading: number, pitch: number): Corner {
   const blue = match.corners[0]
-  const aim = protectedAim(0, SEATS[0].heading + heading)
   const elevation = irisPitch(pitch,match.elevated,!!blue.held)
+  const aim = protectedAim(0, SEATS[0].heading + heading, blue.held ? elevation : 0)
   if (blue.aim === aim && blue.pitch === elevation) return blue
   return { ...blue, aim, pitch: elevation }
 }

@@ -40,8 +40,8 @@ export const HOME_STONE_RADIUS = 1.55
 
 export const PITCH_LIMIT_DEG = 25
 
-/** Height mode. Flat flight stays at PITCH_LIMIT_DEG. */
-export const PITCH_LIMIT_ELEVATED_DEG = 30
+/** Height mode, degrees. Input is relative to the recentered phone or drag. */
+export const CROWN = { direct: 15, input: 45, reach: 82, down: 30 } as const
 
 export const ORIENTATION_SILENCE_MS = 1500
 

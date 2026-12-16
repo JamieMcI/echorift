@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { courtPitch } from '../input/aim'
 import { COURT } from '../tuning'
 import { GUARD_RADIUS, SEATS, cornerCue, createFourCorners, direction, nextCornerContact, stepFourCorners } from './fourCorners'
 
@@ -148,5 +149,46 @@ describe('Four Corners', () => {
     const thrown = state.balls[0]!
     expect(thrown.vy).toBeGreaterThan(1)
     expect(Math.hypot(thrown.v.x, thrown.vy ?? 0, thrown.v.z)).toBeCloseTo(4.133333)
+  })
+})
+
+describe('Crown defense', () => {
+  function bank(tilt: number, armed = false) {
+    const state = createFourCorners()
+    feed(state,.55)
+    Object.assign(state.balls[0],{ y:6, vy:8, v:{ x:0, z:0 } })
+    const pitch = courtPitch(tilt,true)
+    for (let i=0; i<42; i++) {
+      stepFourCorners(state,1/60,{ ...input, elevated:true, pitch, armed, grip:armed })
+    }
+    return state
+  }
+
+  it('blocks a ceiling bank that breaks the crown at level aim', () => {
+    expect(bank(0).corners[0].broken.size).toBe(1)
+    const state = bank(45)
+    expect(state.corners[0].broken.size).toBe(0)
+    expect(state.corners[0].lastReturn?.kind).toBe('block')
+    expect(state.balls[0].vy).toBeGreaterThan(0)
+  })
+
+  it('catches overhead and releases inside the court even at the side stop', () => {
+    const state = bank(45,true)
+    expect(state.corners[0].held).toBeTruthy()
+    stepFourCorners(state,1/60,{...input, aim:90, elevated:true, pitch:82, grip:true, release:true})
+    const { p, vy } = state.balls[0]
+    const center = SEATS[0].center
+    expect((p.x-center.x)*forward.x+(p.z-center.z)*forward.z).toBeGreaterThan(COURT.ballRadius)
+    expect(vy).toBeGreaterThan(0)
+  })
+
+  it('clears the high warning when a ball at a different bearing comes into view', () => {
+    const state = createFourCorners()
+    state.elevated = true
+    feed(state,.55)
+    Object.assign(state.balls[0],{ y:6, vy:-8, v:{ x:0, z:0 } })
+    const side = SEATS[0].heading+60
+    expect(cornerCue(state,side,0)?.side).toBe('top-left')
+    expect(cornerCue(state,side,82)).toBeUndefined()
   })
 })

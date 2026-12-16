@@ -1,7 +1,7 @@
 import { ORIENTATION_SILENCE_MS } from '../tuning'
 import { createAim, dragAim, lookPitch, recenterAim, type AimState } from './aim'
 import { deviceQuaternion, poseFromDevice } from './orientation'
-import { cameraQuaternion, type Quat } from '../quat'
+import type { Quat } from '../quat'
 
 type Sample = { alpha: number; beta: number; gamma: number }
 
@@ -14,7 +14,6 @@ export type LookController = {
   start: () => void
   clearPointer: () => void
   recenter: () => void
-  orientation: () => Quat | null
   usesOrientation: () => boolean
 }
 
@@ -58,7 +57,6 @@ export function createLook(options: {
   let lockFailed = false
   let neutral: Quat | null = null
   let lastSample: Sample | null = null
-  let orientationQuat: Quat | null = null
   let silenceTimer = 0
   let listening = false
 
@@ -80,7 +78,6 @@ export function createLook(options: {
     aim.rawHeadingDeg = pose.rawHeadingDeg
     aim.headingDeg = pose.headingDeg
     aim.pitchDeg = pitch
-    orientationQuat = cameraQuaternion(pose.headingDeg, pitch)
   }
 
   function onOrientation(event: DeviceOrientationEvent): void {
@@ -142,7 +139,6 @@ export function createLook(options: {
     if (document.pointerLockElement === options.stage) {
       if (event.movementX === 0 && event.movementY === 0) return
       dragAim(aim, event.movementX, event.movementY)
-      orientationQuat = null
       pointerUsed = true
       hideHint()
       return
@@ -154,7 +150,6 @@ export function createLook(options: {
     lastY = event.clientY
     if (dx === 0 && dy === 0) return
     dragAim(aim, dx, dy)
-    orientationQuat = null
     pointerUsed = true
     hideHint()
   }
@@ -214,10 +209,6 @@ export function createLook(options: {
         return
       }
       recenterAim(aim, true)
-      orientationQuat = null
-    },
-    orientation() {
-      return usingOrientation ? orientationQuat : null
     },
     usesOrientation() {
       return usingOrientation

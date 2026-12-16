@@ -44,6 +44,10 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 Does the loss of precision make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
+### Silent trial — Crown defense
+
+Catch the opener with Height on. Throw at the upper stop, ease back a few degrees and block your own ceiling bank. Repeat with a second ball. Can you follow the first overhead and find the horizon again in time for the second? Check on a phone for wrist comfort and overshoot. Switch Height off and verify that throws stay level.
+
 ### Silent trial — Inhale
 
 Track a ball crossing between walls. Compare a short press, three seconds of tracking and a lift just before contact. Can you break a repeating bank or redirect a shot toward a rival without catching it? With two balls, check that grabbing the first leaves the second free. Try both Height settings.

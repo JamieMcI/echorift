@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { BOT_INHALE, PITCH_LIMIT_ELEVATED_DEG, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { BOT_INHALE, CROWN, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { bendFlight } from './inhale'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
@@ -58,7 +58,7 @@ const heldFloorDeg = radToDeg(Math.asin((COURT.ballRadius+.015-COURT.ballAltitud
 
 export function irisPitch(pitch: number, elevated: boolean, holding: boolean) {
   if (!elevated) return 0
-  return Math.min(PITCH_LIMIT_ELEVATED_DEG,Math.max(holding ? heldFloorDeg : -PITCH_LIMIT_ELEVATED_DEG,pitch))
+  return Math.min(CROWN.reach,Math.max(holding ? heldFloorDeg : -CROWN.down,pitch))
 }
 
 export const PERIMETER: Point[] = [
@@ -96,10 +96,13 @@ const WALLS = PERIMETER.map((a, i) => {
   return { a, index: i, outward: { x: tangent.z / span, z: -tangent.x / span } }
 })
 
-export function protectedAim(seat: number, worldHeading: number): number {
+export function protectedAim(seat: number, worldHeading: number, heldPitch = 0): number {
   const forward = SEATS[seat]!.heading
   const delta = shortestDelta(forward, worldHeading)
-  const limit = 90 - SHIELD_ANGLE / 2
+  // Near the crown the horizontal orbit shrinks. Keep a cupped orb
+  // inside the wall behind the seed, including at the two yaw stops.
+  const span = (GUARD_RADIUS+FORTRESS.orbClearance)*Math.cos(degToRad(heldPitch))
+  const limit = Math.min(90-SHIELD_ANGLE/2,radToDeg(Math.acos(Math.min(1,(COURT.ballRadius+.015)/span))))
   return forward + Math.max(-limit, Math.min(limit, delta))
 }
 
@@ -322,11 +325,16 @@ export function cornerCue(state: FourCorners, aim: number, pitchDeg = 0): EdgeCu
   let marginDeg = Math.abs(delta) - halfHorizontal
   if (state.elevated || pitchDeg < -PITCH_LIMIT_DEG) {
     const rise = ballY(threat.ball) - EYE_HEIGHT
-    const ballPitch = radToDeg(Math.atan2(rise, Math.hypot(offset.x, offset.z)))
-    const pitchDelta = ballPitch - pitchDeg
-    const halfVertical = verticalHalfDeg()
-    const yawOut = Math.abs(delta) - halfHorizontal
-    const pitchOut = Math.abs(pitchDelta) - halfVertical
+    // Project into camera space. Near the crown a large bearing change
+    // can still leave a high ball in the middle of the screen.
+    const pitch = degToRad(pitchDeg)
+    const across = length(offset)*Math.sin(degToRad(delta))
+    const along = length(offset)*Math.cos(degToRad(delta))
+    const depth = along*Math.cos(pitch)+rise*Math.sin(pitch)
+    const up = rise*Math.cos(pitch)-along*Math.sin(pitch)
+    const pitchDelta = radToDeg(Math.atan2(up,Math.max(0,depth)))
+    const yawOut = radToDeg(Math.atan2(Math.abs(across),Math.max(0,depth))) - halfHorizontal
+    const pitchOut = Math.abs(pitchDelta) - verticalHalfDeg()
     if (yawOut <= 0 && pitchOut <= 0) return
     const vertical = pitchDelta > 0 ? 'top' : 'bottom'
     const horizontal = delta < 0 ? 'left' : 'right'
@@ -397,8 +405,8 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   }
   state.elevated = input.elevated ?? state.elevated
   const local = state.corners[0]!
-  local.aim = protectedAim(0, SEATS[0]!.heading + input.aim)
   local.pitch = irisPitch(input.pitch ?? 0,state.elevated,!!local.held)
+  local.aim = protectedAim(0, SEATS[0]!.heading + input.aim, local.held ? local.pitch : 0)
   if (!state.elevated) {
     for (const ball of state.balls) {
       ball.y = COURT.ballAltitude

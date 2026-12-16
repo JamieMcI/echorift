@@ -32,6 +32,12 @@ The strongest pull is straight ahead of the Iris. It fades to zero at 22° off a
 
 Amber gets the first chance to track a distant ball 4.5 seconds into play. The opportunity rotates through Amber, Jade and Violet every 5.25 seconds, skipping dormant seeds. Each attempt lasts up to 3.5 seconds. A bot gives an immediate save priority and follows the same pull curve as Blue. Opposing pulls can cancel while both colors remain visible in the tail.
 
+### Crown defense trial
+
+With Height on, the first 15° of upward movement stays one-to-one. The view and Iris then climb together until a 45° tilt from neutral aims 82° up. The upper rim covers the crown. A high catch can come back down to a level throw. At steep angles the side stops tighten while holding to keep the orb clear of the wall behind you.
+
+The Iris still covers 17°. Follow the return after a ceiling bank. Holding the upper stop leaves the lower shell exposed.
+
 ### Looking down
 
 The camera can look 68° down. The empty Iris stops at 30° below level with Height on. While holding, the Iris stops sooner so the whole fireball clears the floor. A downward release banks off the stone. With Height off, the Iris and throws stay level. Looking down leaves the clock, threats and damage running. An offscreen warning can appear above the seed in either mode.

@@ -1,13 +1,13 @@
 import { wrapDegrees } from './angles'
 import { createCatchInput } from './input/catch'
-import { lookPitch } from './input/aim'
+import { courtPitch, lookPitch } from './input/aim'
 import { createLook } from './input/look'
 import { paintEdge } from './render/edgeView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
 import { CUE_SIDES } from './sim/cue'
 import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/fourCorners'
-import { DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
+import { DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, CROWN } from './tuning'
 import './style.css'
 
 function lockViewportScale(): void {
@@ -87,7 +87,7 @@ function restart(): void {
 function applyHeight(next: boolean): void {
   elevated = next
   match.elevated = next
-  const limit = next ? PITCH_LIMIT_ELEVATED_DEG : PITCH_LIMIT_DEG
+  const limit = next ? CROWN.input : PITCH_LIMIT_DEG
   look.aim.pitchLimitDeg = limit
   look.aim.pitchDeg = lookPitch(look.aim.pitchDeg,limit)
   heightButton.setAttribute('aria-pressed', String(next))
@@ -144,6 +144,7 @@ function formatHeading(degrees: number): string {
 function frame(now: number): void {
   const frameDt = lastNow === 0 ? 0 : (now - lastNow) / 1000
   lastNow = now
+  const pitch = courtPitch(look.aim.pitchDeg,elevated)
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
     for (let i = 0; i < steps; i += 1) {
@@ -153,7 +154,7 @@ function frame(now: number): void {
         break
       }
       stepFourCorners(match, FIXED_STEP_SECONDS, {
-        aim: look.aim.headingDeg, pitch: look.aim.pitchDeg, elevated,
+        aim: look.aim.headingDeg, pitch, elevated,
         armed: catchArmed, release: i === 0 && releaseQueued, grip: gripValid,
       })
     }
@@ -162,7 +163,7 @@ function frame(now: number): void {
     resetClock(clock)
   }
   hold.hidden = look.usesOrientation() || !coarsePointer
-  const cue = cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg, look.aim.pitchDeg)
+  const cue = cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg, pitch)
   for (const [side, element] of edges) {
     paintEdge(element, cue?.side === side ? cue : undefined)
   }
@@ -171,7 +172,7 @@ function frame(now: number): void {
     : !match.corners[0]!.alive ? 'Dome breached · spectating' : ''
   if (matchStatus.textContent !== result) matchStatus.textContent = result
   matchStatus.hidden = !result
-  view.render(look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), match, finalFade)
+  view.render(look.aim.headingDeg, pitch, match, finalFade)
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }

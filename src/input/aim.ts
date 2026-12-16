@@ -1,12 +1,12 @@
 import { wrapDegrees } from '../angles'
-import { LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
+import { CROWN, LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
 
 export type AimState = {
   rawHeadingDeg: number
   yawOffsetDeg: number
   headingDeg: number
   pitchDeg: number
-  /** Upper camera stop for this flight mode. */
+  /** Upper input stop for this flight mode. */
   pitchLimitDeg: number
 }
 
@@ -31,6 +31,15 @@ export function setRawHeading(aim: AimState, rawHeadingDeg: number): void {
 
 export function lookPitch(pitch: number, limit: number) {
   return Math.min(limit, Math.max(-LOOK_DOWN_DEG, pitch))
+}
+
+// Transform the absolute input once per frame. Keep the raw drag position
+// unscaled so reversing a gesture retraces the same path.
+export function courtPitch(raw: number, elevated: boolean) {
+  if (!elevated || raw <= CROWN.direct) return raw
+  const pitch = Math.min(raw,CROWN.input)
+  const t = (pitch-CROWN.direct)/(CROWN.input-CROWN.direct)
+  return pitch + (CROWN.reach-CROWN.input)*t*t*(3-2*t)
 }
 
 export function dragAim(aim: AimState, deltaXPx: number, deltaYPx: number): void {

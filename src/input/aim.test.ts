@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
-import { createAim, dragAim, recenterAim, setRawHeading } from './aim'
+import { courtPitch, createAim, dragAim, recenterAim, setRawHeading } from './aim'
 
 describe('dragAim', () => {
   it('crosses north from 359° to 1° when dragging right', () => {
@@ -51,4 +51,16 @@ describe('recenterAim', () => {
     expect(aim.headingDeg).toBe(0)
     expect(aim.pitchDeg).toBe(0)
   })
+})
+
+it('extends only upward aim and reverses without accumulating gain', () => {
+  const aim = createAim()
+  aim.pitchLimitDeg = 45
+  for (const raw of [-68,0,15]) expect(courtPitch(raw,true)).toBe(raw)
+  expect(courtPitch(25,false)).toBe(25)
+  dragAim(aim,0,-250)
+  expect(courtPitch(aim.pitchDeg,true)).toBe(82)
+  dragAim(aim,0,250)
+  expect(courtPitch(aim.pitchDeg,true)).toBe(0)
+  for (let i=16; i<=45; i++) expect(courtPitch(i,true)).toBeGreaterThan(courtPitch(i-1,true))
 })

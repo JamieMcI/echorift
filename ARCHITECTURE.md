@@ -18,6 +18,8 @@ Vite, TypeScript and Three.js run in a portrait browser. The Mac is the fast ite
 
 World units are meters and seconds. Y points up. World heading zero faces negative Z. Positive degrees turn right. The horizontal direction is (sin h, −cos h) in XZ after converting to radians. Wrap headings to [0°, 360°). Use the shortest signed difference across north.
 
+Keep calibrated sensor pitch and accumulated drag in input degrees. Map upward input once per frame with [courtPitch](src/input/aim.ts). Pass that same world pitch to simulation, cues and the camera. The camera uses roll-free heading and pitch on both devices. Bots already aim in world degrees.
+
 The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter changes the input reference. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
 
 [Inhale](src/sim/inhale.ts) sums each empty Iris’s directional pull before the swept contacts of a fixed step. Project out the component parallel to the velocity and normalize back to the incoming speed. Edge cues and bots forecast a straight segment and one possible bank from the latest velocity. Predictions update as the ball curves and assume no further steering.

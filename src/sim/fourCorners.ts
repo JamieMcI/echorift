@@ -15,7 +15,14 @@ type Ball = {
   trail: TrailPoint[]
 }
 type Held = { ball: Ball; since: number; speed: number }
-type Corner = { aim: number; pitch: number; broken: Set<number>; held: Held | null; alive: boolean }
+type Corner = {
+  aim: number
+  pitch: number
+  broken: Set<number>
+  held: Held | null
+  alive: boolean
+  lastReturn?: { kind: 'block' | 'release'; at: number; ballId: number }
+}
 export type MatchInput = {
   aim: number
   pitch?: number
@@ -326,6 +333,7 @@ export function releaseCorner(state: FourCorners, seat: number): void {
   held.ball.vy = speed * Math.sin(pitch)
   held.ball.owner = seat
   held.ball.trail = []
+  corner.lastReturn = { kind: 'release', at: state.elapsed, ballId: held.ball.id }
   state.balls.push(held.ball)
   corner.held = null
 }
@@ -408,6 +416,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
           consumed = true
           break
         }
+        corner.lastReturn = { kind: 'block', at: state.elapsed, ballId: ball.id }
       }
       if (corner && hit.tile !== undefined) {
         if (corner.broken.has(hit.tile)) {

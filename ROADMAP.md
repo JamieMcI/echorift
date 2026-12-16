@@ -32,7 +32,9 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 1. Keep the nine sector IDs and existing collision boundaries. Share the breath phase as described in [Architecture](ARCHITECTURE.md#shared-state-and-events). Test the view from inside Blue as well as across the court.
 2. **Later responses.** Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
-3. Try membrane strain after full charge separately. Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
+### Silent trial — the Iris
+
+**Implemented for playtesting.** Compare the [Iris responses](VISUALS.md#the-iris-trial) on a direct block, a catch and a late release. Does the strain make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
 ## 4. The Hunt
 

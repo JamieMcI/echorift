@@ -8,6 +8,7 @@ import {
 import { COURT, FORTRESS } from '../tuning'
 import { observatory } from './observatory'
 import { createArmor } from './armor'
+import { heldScale } from './irisMotion'
 import { createLens } from './lens'
 import { createFireTrail } from './fireTrail'
 import { createBankRipples } from './bankRipple'
@@ -66,7 +67,7 @@ export function createFourCornersView() {
   const updateBanks = createBankRipples(walls, ceiling)
 
   const guardSize = GUARD_RADIUS * Math.tan(degToRad(SHIELD_ANGLE / 2))
-  const localLens = createLens(guardSize)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const halo = (() => {
     const size = 64
     const data = new Uint8Array(size * size * 4)
@@ -97,18 +98,10 @@ export function createFourCornersView() {
       })
     })
     root.add(armor.core)
-    const shield = new THREE.Group()
-    if (index === 0) {
-      shield.add(localLens.lens)
-    } else {
-      shield.add(new THREE.Mesh(new THREE.CircleGeometry(guardSize, 48), new THREE.MeshBasicMaterial({
-        color: seat.color, transparent: true, opacity: 0.085, depthWrite: false, side: THREE.DoubleSide,
-      })))
-      shield.add(new THREE.Mesh(new THREE.RingGeometry(guardSize * 0.96, guardSize, 48),
-        new THREE.MeshBasicMaterial({ color: seat.color, side: THREE.DoubleSide })))
-    }
+    const iris = createLens(guardSize, index)
+    const shield = iris.lens
     root.add(shield)
-    return { tiles, armor, shield }
+    return { tiles, armor, shield, iris }
   })
 
   const orbGeo = new THREE.IcosahedronGeometry(COURT.ballRadius, 1)
@@ -158,17 +151,13 @@ export function createFourCornersView() {
     update(state: FourCorners, camera: THREE.Camera, effects: { instability: number }) {
       environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
       const threat = threatFor(state, 0)
-      seats.forEach(({ tiles, armor, shield }, index) => {
+      seats.forEach(({ tiles, armor, shield, iris }, index) => {
         const corner = state.corners[index]!
         const aim = direction(corner.aim)
         const pitch = state.elevated ? corner.pitch : 0
         const climb = degToRad(pitch)
         const charge = corner.held ? chargeRatio(state.elapsed - corner.held.since) : 0
-        if (index === 0) {
-          localLens.charge.value = charge
-          localLens.instability.value = effects.instability
-          localLens.time.value = state.elapsed
-        }
+        iris.update(corner, state.elapsed, reduceMotion.matches, index === 0 ? effects.instability : 0)
         const remaining = index === 0 && threat ? Math.max(0, 1 - threat.hit.t / TILE_WARNING_LEAD) : 0
         const anticipation = Math.sqrt(remaining)
         shield.visible = corner.alive
@@ -205,7 +194,7 @@ export function createFourCornersView() {
         const charge = chargeRatio(state.elapsed - held.since)
         const p = { x: center.x + forward.x * distance * Math.cos(climb), z: center.z + forward.z * distance * Math.cos(climb) }
         const y = ALT + distance * Math.sin(climb)
-        items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: 0.57 + 0.46 * charge, glow: 0.41 + charge * 0.36 })
+        items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: heldScale(charge), glow: 0.41 + charge * 0.36 })
       })
       orbs.forEach(({ mesh, glow, pool, trail }, i) => {
         const item = items[i]

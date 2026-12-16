@@ -31,7 +31,15 @@ The concept portrait shows the seed through parted scales. Use that intimacy for
 
 Your seed is felt through the timing of light in the periphery. Keep the center nearly clear. A grazing angle brings out translucent blue edges. Let the threatened sector brighten locally before impact. A full-screen lattice or opaque wash makes the approaching ball harder to read.
 
-The **Iris** is a membrane of liquid glass. Keep the interception rim stable and crisp. Try faint moving iridescence, fine filaments and a small refraction inside the rim. Let the center stay optically calm. The Iris cups a caught ball on its outer face. As charge rises, filaments converge and the membrane strains. Recoil follows release. Check every effect with a second orb approaching.
+### The Iris trial
+
+The **Iris** is a membrane of liquid glass. All four seats share the cupping motion and the stable 20° boundary. Only Blue samples the scene for refraction. The inner film undulates beneath the rim, leaving a clear center for aiming.
+
+- A block flashes briefly. A catch draws the membrane around the orb over 0.16 seconds. Fine vessels carry the ball’s color inward as it charges.
+- After two seconds at the grip, visible strain begins. It builds for two more seconds, then levels off. The camera stays steady. The speed cap and the player's choice of release are unchanged.
+- On release, the membrane recoils and an outward ripple fades over 0.42 seconds. The Iris is free immediately. Reduced motion suppresses the tremor, traveling ripple and recoil while preserving the held shape and charge cues.
+
+For the phone trial, compare a block, quick catch and four-second hold. Track a second fireball using its floor reflection and edge cue. Check that you can turn and release accurately at peak strain.
 
 ## The round
 
@@ -51,4 +59,4 @@ These responses are proposals. The same moments drive the [sound design](SOUND.m
 
 ## Boundaries to test
 
-Any shell rotation, escalating tremor, camera shake or phone haptics is a separate experiment. Never let decorative motion move an opening away from its collision sector. Try membrane strain first. Offer reduced motion and a stable view before testing camera movement. Keep eclipse brightness independent of the simulation and [audio mix](SOUND.md).
+Shell rotation, camera shake and phone haptics remain separate experiments. Never let decorative motion move an opening away from its collision sector. Try membrane strain first. Offer reduced motion and a stable view before testing camera movement. Keep eclipse brightness independent of the simulation and [audio mix](SOUND.md).

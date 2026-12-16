@@ -1,48 +1,119 @@
 import * as THREE from 'three'
+import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
+import { COURT, FORTRESS } from '../tuning'
+import { irisMotion } from './irisMotion'
 
-/** Sample the finished court through a gently curved, iridescent disc. */
-export function createLens(radius: number) {
-  const size = new THREE.Vector2()
-  const charge = { value: 0 }
-  const instability = { value: 0 }
-  const time = { value: 0 }
-  const background = { value: new THREE.FramebufferTexture(1, 1) }
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(radius, 96), new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
-    uniforms: { background, size: { value: size }, charge, instability, time },
-    vertexShader: `
-      varying vec2 local;
-      void main() {
-        local = uv*2.-1.;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.);
-      }
-    `,
-    fragmentShader: `
-      varying vec2 local;
-      uniform vec2 size;
-      uniform float charge, instability, time;
-      uniform sampler2D background;
-      void main() {
-        float r = length(local);
-        vec2 uv = gl_FragCoord.xy/size;
-        vec2 bend = local*vec2(1.,-1.)*(1.-r*r)*(.012+.013*charge+.036*instability*sin(time*32.+r*7.));
-        vec3 image = texture2D(background,uv+bend*vec2(1.,size.x/size.y)).rgb;
-        float phase = local.x*6.+local.y*9.;
-        vec3 rim = mix(vec3(.20,.90,1.),vec3(.88,.74,1.),.5+.5*sin(phase));
-        float strength = pow(r,12.)*.28 + smoothstep(.974,.994,r)*.76;
-        gl_FragColor = vec4(image+rim*strength+vec3(.005,.025,.045),1.);
-      }
-    `,
-  }))
-  lens.renderOrder = 100
-  lens.onBeforeRender = (renderer) => {
-    renderer.getDrawingBufferSize(size)
-    if (background.value.image.width !== size.x || background.value.image.height !== size.y) {
-      background.value.dispose()
-      background.value = new THREE.FramebufferTexture(size.x, size.y)
-      background.value.minFilter = background.value.magFilter = THREE.LinearFilter
-    }
-    renderer.copyFramebufferToTexture(background.value)
+const vertexShader = `
+  varying vec2 local;
+  uniform float cup, orbRadius, clearance, recoil, strain, time;
+  void main() {
+    local = uv*2.-1.;
+    float r = length(local);
+    float d = length(position.xy);
+    // Leave space for the caught sphere on the court side. The raised
+    // shoulder curls around it and falls back to the fixed outer ring.
+    float bowl = clearance - sqrt(max(0.,orbRadius*orbRadius-d*d)) - .024;
+    float envelope = 1.-smoothstep(orbRadius*.84, .70, d);
+    float tremor = strain*.014*sin(time*29.+local.x*8.)*sin(r*11.);
+    float z = cup*bowl*envelope + (tremor-.21*recoil)*(1.-r*r);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy,z,1.);
   }
-  return { lens, charge, instability, time }
+`
+
+const fragmentShader = `
+  varying vec2 local;
+  uniform float time, charge, cup, strain, progress, pulse, motion;
+  uniform vec3 tint, fire;
+  #ifdef LOCAL_IRIS
+    uniform vec2 size;
+    uniform sampler2D background;
+  #endif
+
+  float thread(float d, float width) {
+    return 1.-smoothstep(0.,width+fwidth(d),abs(d));
+  }
+
+  void main() {
+    float r = length(local);
+    float a = atan(local.y,local.x+.00001);
+    float drift = time*.62;
+    float tension = sin(a*5.+drift)+.48*sin(a*9.-drift*1.7);
+    float tremor = strain*sin(time*28.+a*6.+r*11.);
+    float edge = .958 + .014*motion*tension + .022*tremor;
+    float film = thread(r-edge,.016);
+    float rim = smoothstep(.979,.996,r);
+    vec3 pearl = .55+.45*cos(vec3(.3,2.6,4.5)+a*3.+drift+tension*.54);
+    vec3 glass = mix(tint,pearl,.54);
+
+    // Thin forked vessels. Their inner ends reach toward the ball on capture.
+    float path = 7.*a + 1.35*sin(3.*a+4.*r+.4*sin(drift)) + .38*sin(14.*r+a) + .24*tremor;
+    float trunk = thread(sin(path),.046);
+    float fork = thread(sin(path+5.*(r-.74)),.026)*smoothstep(.72,.85,r);
+    float vessels = (trunk+.64*fork)*smoothstep(.78-.51*cup,.94-.48*cup,r);
+    float flow = pow(.5+.5*cos(r*19.+time*(4.+3.*charge)+sin(a*3.)),4.);
+    float shoulder = cup*thread(r-(.38+.185*charge+.012*tension),.055);
+    float wave = pulse*thread(r-(.1+progress*1.17),.065);
+    vec3 sap = mix(glass,fire,.83*cup);
+    vec3 light = glass*(.24*film+.24*pow(r,12.)+.76*rim);
+    light += sap*vessels*(.095+cup*(.11+.41*flow+.23*charge));
+    light += fire*shoulder*(.14+.13*charge) + mix(glass,fire,.35)*wave*.23;
+    light += glass*strain*(.12+.10*tremor)*smoothstep(.52,1.,r);
+    #ifdef LOCAL_IRIS
+      vec2 uv = gl_FragCoord.xy/size;
+      float distortion = .011+.013*cup+.019*shoulder+.022*wave*motion+.014*tremor;
+      vec2 bend = local*(1.-r*r)*distortion*smoothstep(.13,.6,r);
+      vec3 image = texture2D(background,uv+bend*vec2(1.,size.x/size.y)).rgb;
+      gl_FragColor = vec4(image+light+vec3(.004,.012,.022),1.);
+    #else
+      float alpha = .065+.77*rim+.24*film+.22*shoulder+.34*wave+.21*cup*vessels;
+      gl_FragColor = vec4(tint*.48+light,min(1.,alpha));
+      #include <colorspace_fragment>
+    #endif
+  }
+`
+
+export function createLens(radius: number, seat: number) {
+  const local = seat === 0
+  const size = new THREE.Vector2()
+  const background = { value: local ? new THREE.FramebufferTexture(1, 1) : null }
+  const uniforms = {
+    background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
+    fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
+    orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
+    progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
+  }
+  const lens = new THREE.Mesh(new THREE.RingGeometry(0,radius,local ? 96 : 48,local ? 24 : 12),
+    new THREE.ShaderMaterial({
+      defines: local ? { LOCAL_IRIS: 1 } : {}, uniforms, vertexShader, fragmentShader,
+      transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
+    }))
+  // Only the player's membrane needs a copy of the completed scene.
+  if (local) {
+    lens.renderOrder = 100
+    lens.onBeforeRender = (renderer) => {
+      renderer.getDrawingBufferSize(size)
+      const texture = background.value!
+      if (texture.image.width !== size.x || texture.image.height !== size.y) {
+        texture.dispose()
+        background.value = new THREE.FramebufferTexture(size.x, size.y)
+        background.value.minFilter = background.value.magFilter = THREE.LinearFilter
+      }
+      renderer.copyFramebufferToTexture(background.value!)
+    }
+  }
+
+  function update(corner: FourCorners['corners'][number], elapsed: number, reduced: boolean, instability: number) {
+    const state = irisMotion(corner, elapsed, reduced)
+    uniforms.time.value = reduced ? 0 : elapsed
+    uniforms.motion.value = reduced ? 0 : 1
+    uniforms.fire.value.setHex(BALL_COLORS[state.ballId % BALL_COLORS.length])
+    uniforms.charge.value = state.charge
+    uniforms.cup.value = state.cup
+    uniforms.orbRadius.value = COURT.ballRadius*state.scale
+    uniforms.strain.value = reduced ? 0 : Math.max(instability, state.strain)
+    uniforms.progress.value = state.progress
+    uniforms.pulse.value = state.pulse
+    uniforms.recoil.value = state.recoil
+  }
+  return { lens, update }
 }

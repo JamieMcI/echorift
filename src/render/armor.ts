@@ -1,25 +1,35 @@
 import * as THREE from 'three'
 import { degToRad } from '../angles'
 import { SEATS, TILE_ANGLE, direction, tileHeading } from '../sim/fourCorners'
+import type { Life } from './life'
+import { createSeed } from './seed'
 import { FORTRESS } from '../tuning'
 
 function tileGeometry(seat: number, tile: number, row: number): THREE.BufferGeometry {
   const vertices = []
   const indices = []
   const uv = []
-  const elevations = [0,1,10,19.5,28.5,29.5]
-  for (let y = 0; y <= 5; y++) {
-    for (let x = 0; x <= 6; x++) {
-      uv.push(x / 6, elevations[y] / 29.5)
-      const bevel = seat !== 0 && (x === 0 || x === 6 || y === 0 || y === 5)
-      const radius = FORTRESS.glass - (bevel ? .065 : 0)
-      const pitch = degToRad(row * 30 + .25 + elevations[y])
-      const radial = direction(tileHeading(seat, tile) + (x / 6 - 0.5) * (TILE_ANGLE - 0.8))
-      vertices.push(radial.x * radius * Math.cos(pitch), radius * Math.sin(pitch),
-        radial.z * radius * Math.cos(pitch))
-      if (x < 6 && y < 5) {
-        const i = y * 7 + x
-        indices.push(i, i + 1, i + 7, i + 1, i + 8, i + 7)
+  // Curved lips overlap vertically within a sector. The two azimuth
+  // boundaries stay fixed, even when the adjacent sector is missing.
+  const cols = 12, rows = 10
+  const style = Math.sin(tile*4.35+seat)
+  for (let y = 0; y <= rows; y++) {
+    for (let x = 0; x <= cols; x++) {
+      const u = x/cols, v = y/rows
+      uv.push(u,v)
+      const arch = Math.sin(Math.PI*u)
+      const tip = arch*(1+.42*style*(2*u-1))
+      const bottom = row === 0 ? .18 : row*30+2-(13+style*4)*tip
+      const top = row === 2 ? 89.95 : (row+1)*30+4-4*tip
+      const pitch = degToRad(seat === 0 ? row*30+.25+29.5*v : bottom+(top-bottom)*v)
+      const curl = .13*tip*(1-v)**3 + .07*arch*Math.sin(Math.PI*v)
+      const radius = FORTRESS.glass + (seat === 0 ? 0 : curl-.12*v-.055*(1-arch))
+      const sweep = seat === 0 ? 0 : arch*(v-.5)*3.8*style
+      const radial = direction(tileHeading(seat,tile)+(u-.5)*(TILE_ANGLE-.38)+sweep)
+      vertices.push(radial.x*radius*Math.cos(pitch),radius*Math.sin(pitch),radial.z*radius*Math.cos(pitch))
+      if (x < cols && y < rows) {
+        const i = y*(cols+1)+x
+        indices.push(i,i+1,i+cols+1,i+1,i+cols+2,i+cols+1)
       }
     }
   }
@@ -34,10 +44,18 @@ function tileGeometry(seat: number, tile: number, row: number): THREE.BufferGeom
 const plateVertex = `
   varying vec3 local, eye;
   varying vec2 panel;
+  uniform float phase, opening, recoil;
   void main() {
     local = position;
+    // Fold toward the root of the plate without crossing an azimuth boundary.
+    local.y *= opening;
+    local.xz *= .68+.32*opening;
+    #ifndef INSIDE
+      float flex = sin(phase-length(position.xz)*.29-position.y*.48);
+      local *= 1.+(.014*flex-.092*recoil)*sin(uv.x*3.14159)*(1.-uv.y);
+    #endif
     panel = uv;
-    vec4 view = modelViewMatrix * vec4(position,1.);
+    vec4 view = modelViewMatrix * vec4(local,1.);
     eye = view.xyz;
     gl_Position = projectionMatrix * view;
   }
@@ -46,22 +64,22 @@ const plateVertex = `
 const plateFragment = `
   varying vec3 local, eye;
   varying vec2 panel;
-  uniform float breath, phase, warning, warmth;
+  uniform float breath, phase, warning, warmth, opening, ripple, recoil, loss;
   uniform vec3 tint;
   uniform sampler2D grainMap;
   uniform mat4 modelMatrix;
   void main() {
     // A clipped corner and a rounded shoulder on each existing plate.
     vec2 d = (.5-abs(panel-.5))*vec2(1.,1.45);
-    float edge = min(min(d.x,d.y),.707*(d.x+d.y-.10));
+    float edge = min(min(d.x,d.y),.707*(d.x+d.y-.055));
     float aa = max(.003,fwidth(edge));
     float rim = 1.-smoothstep(.006,.036+aa,edge);
-    float wave = pow(max(0.,cos(phase-local.y*1.35)),12.);
+    float wave = pow(.5+.5*sin(phase-1.95-local.y*.24),7.);
     vec3 hot = mix(tint,vec3(1.),.095);
     #ifdef INSIDE
       float side = 1.-abs(normalize(eye).z);
       float grazing = smoothstep(.045,.23,side);
-      float shine = grazing*(.026+.27*rim)*breath;
+      float shine = grazing*(.014+.17*rim)*breath;
       vec3 glass = mix(tint,hot,rim);
       glass += warning*vec3(.55,.65,.75);
       gl_FragColor = vec4(mix(glass,vec3(1.,.32,.08),step(warning,warmth)*min(1.,warmth*6.)),
@@ -76,6 +94,9 @@ const plateFragment = `
       float fresnel = pow(1.-abs(dot(n,normalize(cameraPosition-modelMatrix[3].xyz-local))),3.);
       float bevel = 1.-smoothstep(.015,.085+aa,edge);
       float glint = smoothstep(.31,.92,panel.y+.17*sin(local.x*4.));
+      float lobe = sin(3.14159*panel.x);
+      float highlight = exp(-32.*pow(abs(panel.y-.18-.23*lobe),2.))*lobe;
+      float shadow = smoothstep(.0,.32,1.-panel.y);
       float base = exp(-local.y*2.3);
       float flare = .5+.5*sin(local.x*3.8+local.z*3.+mineral*2.);
       float fire = breath*(.053+(.30+.88*flare)*base+.23*exp(-max(edge,0.)*10.));
@@ -87,8 +108,17 @@ const plateFragment = `
       stone += hot*base*base*flare*breath*.41;
       stone += vec3(1.,.32,.07)*warmth;
       stone *= smoothstep(-.018,.012+aa,edge);
-      gl_FragColor = vec4(stone,1.);
+      stone = stone*(.42+.58*shadow) + vec3(.11,.1,.19)*highlight*(.34+.55*sky);
+      float opacity = mix(.57,.965,smoothstep(.0,.7,sky+bevel+fresnel));
+      gl_FragColor = vec4(stone,opacity);
     #endif
+    float response = ripple+.42*recoil+.62*loss;
+    gl_FragColor.rgb += hot*response*(.24+.66*rim);
+    #ifdef INSIDE
+      float halo = sin(3.14159*panel.x)*sin(3.14159*panel.y);
+      gl_FragColor.a += response*(.055*halo+.052*rim)+.065*rim*(1.-opening);
+    #endif
+    gl_FragColor.a *= opening*(1.-.65*loss);
     #include <colorspace_fragment>
   }
 `
@@ -101,57 +131,22 @@ export function createArmor(seat: number, grainMap: { value: THREE.Texture }, ha
   function plate(tile: number, row: number) {
     const material = new THREE.ShaderMaterial({
       defines: inside ? { INSIDE: 1 } : {},
-      uniforms: { grainMap, tint: { value: tint }, breath, phase, warning: { value: 0 }, warmth: { value: 0 } },
-      transparent: inside, depthWrite: !inside, side: THREE.DoubleSide, forceSinglePass: true,
+      uniforms: {
+        opening: { value: 1 }, ripple: { value: 0 }, recoil: { value: 0 }, loss: { value: 0 },
+        grainMap, tint: { value: tint }, breath, phase, warning: { value: 0 }, warmth: { value: 0 } },
+      transparent: true, depthWrite: !inside, side: THREE.DoubleSide, forceSinglePass: true,
       vertexShader: plateVertex, fragmentShader: plateFragment,
     })
-    return new THREE.Mesh(tileGeometry(seat, tile, row), material)
+    const mesh = new THREE.Mesh(tileGeometry(seat, tile, row), material)
+    if (!inside) mesh.renderOrder = -2
+    return mesh
   }
 
-  const core = new THREE.Group()
-  const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(.62, 1),
-    new THREE.ShaderMaterial({
-      uniforms: { tint: { value: tint }, strength: { value: 1 } },
-      vertexShader: `
-        varying vec3 face, bary;
-        void main() {
-          vec4 view = modelViewMatrix * vec4(position,1.);
-          face = view.xyz;
-          // OctahedronGeometry is non-indexed, so each triple is one facet.
-          bary = vec3(0.);
-          bary[gl_VertexID % 3] = 1.;
-          gl_Position = projectionMatrix * view;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 tint;
-        uniform float strength;
-        varying vec3 face, bary;
-        void main() {
-          vec3 n = normalize(cross(dFdx(face),dFdy(face)));
-          float flash = max(0.,dot(n,normalize(vec3(-.46,.57,.73))));
-          float edge = min(bary.x,min(bary.y,bary.z));
-          float seam = 1.-smoothstep(0.,max(.03,fwidth(edge)*.86),edge);
-          vec3 gem = tint*(.24+flash*flash*1.6) + (tint+.48)*(pow(flash,9.)+seam*.64);
-          gl_FragColor = vec4(vec3(.014,.019,.028)+strength*gem,1.);
-          #include <colorspace_fragment>
-        }
-      `,
-    }))
-  crystal.scale.y = 1.28
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({
-    map: halo, color: tint, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false,
-  }))
-  glow.scale.setScalar(3.9)
-  core.add(crystal, glow)
-
-  function update(elapsed: number, alive: boolean) {
-    phase.value = elapsed*1.22 + seat*1.7
-    breath.value = 1+.18*Math.sin(phase.value)
-    crystal.rotation.set(.35, elapsed*.38+seat, .16)
-    crystal.material.uniforms.strength.value = alive ? breath.value : 0
-    glow.visible = alive
-    glow.material.opacity = .48*breath.value
+  const seed = createSeed(seat,tint,phase,halo)
+  function update(life: Life, aim = 0) {
+    phase.value = life.phase
+    breath.value = 1+.21*Math.sin(life.phase-1.95)
+    seed.update(life,aim)
   }
-  return { core, plate, update }
+  return { core: seed.core, plate, update }
 }

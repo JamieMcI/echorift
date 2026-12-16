@@ -26,19 +26,47 @@ Follow the question that needs a playtest. A concept image describes a direction
 - Looking beyond the court exposed an empty drop. The [plateau prototype](VISUALS.md#the-visual-prototype) grounds the arena and gives the rear view landmarks.
 - The first illuminated armor pass improved the surface. The open question is whether the player feels protective of the life inside it.
 
-### Next silent trial — the living fortress
+### Silent trial — the living fortress
 
-**Proposed.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
+**Living Seed pass implemented for playtesting.** Start with one rival at normal phone size. Compare the existing faceted core with the seed, branching supports and overlapping scales. Show one intact sector, then the same angle after it breaks. Can a new player point to the vulnerable opening and describe what they are protecting?
 
 1. Keep the nine sector IDs and existing collision boundaries. Share the breath phase as described in [Architecture](ARCHITECTURE.md#shared-state-and-events). Test the view from inside Blue as well as across the court.
-2. Try one response at a time. Start with a block returning light to the seed, then a broken scale retracting, dormancy and regrowth. Check that the second ball stays visible through each response.
-3. Try membrane strain after full charge separately. Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
+2. **Phase 3 implemented for playtesting.** Watch Amber unfold on reset and follow a breath from the seed into its scales. Block the first serve and watch for a return of blue light down the branches. With two balls in play, can you follow the second through the pulse?
+3. Let a sector break. Check that its neighbors recoil and that you can still pick out the opening. Watch the final losing seed settle even after the winner appears. Reset during a fold and check for any lingering flash.
+
+### Silent trial — the Iris
+
+**Implemented for playtesting.** Compare the [Iris responses](VISUALS.md#the-iris-trial) on the opening serve. Reset between attempts.
+
+1. Press just before impact and confirm a block. Reset and press early enough to see the rim pulse, then catch and release quickly. Can you judge the smaller rim while turning?
+2. Hold for two seconds. Can you track the second ball by its reflection or edge warning?
+3. Hold for five seconds with two balls in play. Can you see the free ball moving through the tissue even as its path gets harder to judge? Turn toward a rival and release. Does the view clear in time to follow the throw? Repeat with Height off and reduced motion enabled.
+
+Does the loss of precision make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
+
+### Silent trial — Volcanic dusk
+
+The persistent honeycomb competed with the scales. The aurora and high clouds made the crown hard to read. The fixed eclipse drew attention away from the ball. Face Amber, turn 35° left and lift the Iris into the clear sky. Track a ceiling bank, then look straight up and return to Amber. Check that the reflection remains legible, the sky stays quiet and a threatened scale still catches your eye. Repeat with Height off.
+
+### Silent trial — Court boundaries
+
+Face Amber and tilt down slowly. Follow the lower rim onto the stone, sweep sideways and return to Blue. Can you find the seed without seeing a fade? Catch a low shot and watch where the tendrils meet the film. Look up and bank a throw. Can you tell the reflection from the real ball? Watch for a smooth surface on approach, a local honeycomb at contact and a return to clear glass. Check that the glass stays quiet at level aim. Repeat with Height off and check that the canopy disappears while the frame remains.
+
+### Silent trial — Crown defense
+
+Catch the opener with Height on. Throw at the upper stop, ease back a few degrees and block your own ceiling bank. Repeat with a second ball. Can you follow the first overhead and find the horizon again in time for the second? Check on a phone for wrist comfort and overshoot. Switch Height off and verify that throws stay level.
+
+### Silent trial — Inhale
+
+Track a ball crossing between walls. Compare a short press, three seconds of tracking and a lift just before contact. Can you break a repeating bank or redirect a shot toward a rival without catching it? With two balls, check that grabbing the first leaves the second free. Try both Height settings.
+
+Face Amber and block the opener. Watch for filaments around 4.5 seconds, then inward rings if Amber keeps tracking. If a save interrupts, watch Jade around 10 seconds. Track the same ball with Space until two colors appear in its tail. Lift and check that Blue disappears while the rival can keep pulling. Repeat with Height on and off. Can you tell who is trying and which ball they reach?
 
 ## 4. The Hunt
 
 **Proposed.** Can the ear lead the turn? Follow the [listening trials](SOUND.md#listening-trials). Deliver one spatial ball, one bank and mute first. Compare identical rallies in silence, with headphones and briefly with the picture hidden. Test wrist-only versus head-and-phone turns.
 
-Add the held voice and a second free ball before introducing a quartet of seeds. If players can follow a ball but lose it when the music enters, simplify the mix. Try an opt-in eclipse only after repeatable blind saves. Keep silent play available.
+Add the held voice and a second free ball before introducing a quartet of seeds. If players can follow a ball but lose it when the music enters, simplify the mix. After repeatable blind saves, try an opt-in eclipse that appears briefly to signal a blackout. Keep silent play available.
 
 ## 5. The Duel
 

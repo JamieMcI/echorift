@@ -1,12 +1,13 @@
 import { wrapDegrees } from './angles'
 import { createCatchInput } from './input/catch'
+import { courtPitch, lookPitch } from './input/aim'
 import { createLook } from './input/look'
 import { paintEdge } from './render/edgeView'
 import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
 import { CUE_SIDES } from './sim/cue'
 import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/fourCorners'
-import { FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, PITCH_LIMIT_ELEVATED_DEG } from './tuning'
+import { MAX_BALLS, DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, CROWN } from './tuning'
 import './style.css'
 
 function lockViewportScale(): void {
@@ -52,10 +53,11 @@ const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, H
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space to catch. + adds a second orb. V toggles height. X starts another round. R recenters.'
-  : 'Turn the phone to look. Hold the glass to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
+  ? `Click the view, then move the mouse. Hold Space 0.3s before impact to catch. + adds orbs up to ${MAX_BALLS}. V toggles height. X starts another round. R recenters.`
+  : `Turn the phone to look. Hold the glass 0.3s before impact to catch. + adds orbs up to ${MAX_BALLS}. Height, Reset, and Recenter stay off the glass.`
 
 let match = createFourCorners()
+let finalFade = 0
 let elevated = true
 const clock = createClock()
 let started = false
@@ -66,17 +68,20 @@ let gripValid = false
 let releaseQueued = false
 
 function applyBalls(delta: number): void {
-  const target = Math.max(1, Math.min(2, match.ballLimit + delta))
+  const target = Math.max(1, Math.min(MAX_BALLS, match.ballLimit + delta))
   if (target === match.ballLimit) return
   if (target < match.ballLimit) restart()
   match.ballLimit = target
   ballCount.textContent = String(target)
+  fewerButton.disabled = target === 1
+  moreButton.disabled = target === MAX_BALLS
 }
 
 function restart(): void {
   catchInput.cancel()
   const limit = match.ballLimit
   match = createFourCorners()
+  finalFade = 0
   match.ballLimit = limit
   match.elevated = elevated
 }
@@ -84,9 +89,9 @@ function restart(): void {
 function applyHeight(next: boolean): void {
   elevated = next
   match.elevated = next
-  const limit = next ? PITCH_LIMIT_ELEVATED_DEG : PITCH_LIMIT_DEG
+  const limit = next ? CROWN.input : PITCH_LIMIT_DEG
   look.aim.pitchLimitDeg = limit
-  look.aim.pitchDeg = Math.min(limit, Math.max(-limit, look.aim.pitchDeg))
+  look.aim.pitchDeg = lookPitch(look.aim.pitchDeg,limit)
   heightButton.setAttribute('aria-pressed', String(next))
   heightButton.textContent = next ? 'Height on' : 'Height'
 }
@@ -124,6 +129,9 @@ const catchInput = createCatchInput({
     releaseQueued = true
   },
   onCancel() {
+    // A hidden tab may resume with a new press before the next simulation step.
+    const prep = match.corners[0].preparation
+    if (prep && prep.ended === undefined) prep.ended = match.elapsed
     catchArmed = false
     gripValid = false
     releaseQueued = false
@@ -138,11 +146,17 @@ function formatHeading(degrees: number): string {
 function frame(now: number): void {
   const frameDt = lastNow === 0 ? 0 : (now - lastNow) / 1000
   lastNow = now
+  const pitch = courtPitch(look.aim.pitchDeg,elevated)
   if (started && !hidden) {
     const steps = advanceClock(clock, frameDt)
     for (let i = 0; i < steps; i += 1) {
+      // Finish the final fold without advancing the winning rally.
+      if (match.winner !== null) {
+        finalFade = Math.min(DORMANCY_SECONDS, finalFade + (steps-i)*FIXED_STEP_SECONDS)
+        break
+      }
       stepFourCorners(match, FIXED_STEP_SECONDS, {
-        aim: look.aim.headingDeg, pitch: look.aim.pitchDeg, elevated,
+        aim: look.aim.headingDeg, pitch, elevated,
         armed: catchArmed, release: i === 0 && releaseQueued, grip: gripValid,
       })
     }
@@ -151,7 +165,7 @@ function frame(now: number): void {
     resetClock(clock)
   }
   hold.hidden = look.usesOrientation() || !coarsePointer
-  const cue = cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg, look.aim.pitchDeg)
+  const cue = cornerCue(match, SEATS[0]!.heading + look.aim.headingDeg, pitch)
   for (const [side, element] of edges) {
     paintEdge(element, cue?.side === side ? cue : undefined)
   }
@@ -160,7 +174,7 @@ function frame(now: number): void {
     : !match.corners[0]!.alive ? 'Dome breached · spectating' : ''
   if (matchStatus.textContent !== result) matchStatus.textContent = result
   matchStatus.hidden = !result
-  view.render(look.aim.headingDeg, look.aim.pitchDeg, look.orientation(), match)
+  view.render(look.aim.headingDeg, pitch, match, finalFade)
   heading.textContent = formatHeading(look.aim.headingDeg)
   requestAnimationFrame(frame)
 }
@@ -227,4 +241,5 @@ document.addEventListener('visibilitychange', () => {
 })
 
 applyHeight(true)
+fewerButton.disabled = true
 requestAnimationFrame(frame)

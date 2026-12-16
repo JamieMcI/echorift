@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
-import { createAim, dragAim, recenterAim, setRawHeading } from './aim'
+import { LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
+import { courtPitch, createAim, dragAim, recenterAim, setRawHeading } from './aim'
 
 describe('dragAim', () => {
   it('crosses north from 359° to 1° when dragging right', () => {
@@ -22,24 +22,24 @@ describe('dragAim', () => {
     dragAim(aim, 0, -10_000)
     expect(aim.pitchDeg).toBe(PITCH_LIMIT_DEG)
     dragAim(aim, 0, 10_000)
-    expect(aim.pitchDeg).toBe(-PITCH_LIMIT_DEG)
+    expect(aim.pitchDeg).toBe(-LOOK_DOWN_DEG)
   })
 })
 
 describe('recenterAim', () => {
-  it('zeros heading and leaves pitch when asked', () => {
+  it('zeros both heading and pitch', () => {
     const aim = createAim()
     setRawHeading(aim, 200)
     aim.pitchDeg = 12
-    recenterAim(aim, false)
+    recenterAim(aim)
     expect(aim.headingDeg).toBe(0)
-    expect(aim.pitchDeg).toBe(12)
+    expect(aim.pitchDeg).toBe(0)
   })
 
   it('keeps later sensor headings relative to the new offset', () => {
     const aim = createAim()
     setRawHeading(aim, 80)
-    recenterAim(aim, false)
+    recenterAim(aim)
     setRawHeading(aim, 90)
     expect(aim.headingDeg).toBeCloseTo(10)
   })
@@ -47,8 +47,20 @@ describe('recenterAim', () => {
   it('clears pitch in drag mode', () => {
     const aim = createAim()
     dragAim(aim, 40, -20)
-    recenterAim(aim, true)
+    recenterAim(aim)
     expect(aim.headingDeg).toBe(0)
     expect(aim.pitchDeg).toBe(0)
   })
+})
+
+it('extends only upward aim and reverses without accumulating gain', () => {
+  const aim = createAim()
+  aim.pitchLimitDeg = 45
+  for (const raw of [-68,0,15]) expect(courtPitch(raw,true)).toBe(raw)
+  expect(courtPitch(25,false)).toBe(25)
+  dragAim(aim,0,-250)
+  expect(courtPitch(aim.pitchDeg,true)).toBe(82)
+  dragAim(aim,0,250)
+  expect(courtPitch(aim.pitchDeg,true)).toBe(0)
+  for (let i=16; i<=45; i++) expect(courtPitch(i,true)).toBeGreaterThan(courtPitch(i-1,true))
 })

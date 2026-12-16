@@ -1,6 +1,20 @@
 import * as THREE from 'three'
 import { BANK_LIFETIME, type FourCorners } from '../sim/fourCorners'
 
+const honeycomb = `
+  float hexLine(vec2 p, float width) {
+    // Two offset rows of centers form a hexagonal lattice fixed to the glass.
+    vec2 spacing = vec2(1., 1.73205);
+    vec2 a = mod(p + .5 * spacing, spacing) - .5 * spacing;
+    vec2 b = mod(p, spacing) - .5 * spacing;
+    vec2 local = dot(a,a) < dot(b,b) ? a : b;
+    vec2 q = abs(local);
+    float edge = max(q.x, dot(q,vec2(.5,.866025)));
+    float aa = clamp(fwidth(edge),.005,.12);
+    return smoothstep(.5-width-aa,.5-.4*width+aa,edge);
+  }
+`
+
 // Reuse the struck pane's exact geometry. Its local XY coordinates are in meters
 // on both the upright walls and the rotated ceiling.
 function createRipple() {
@@ -22,17 +36,9 @@ function createRipple() {
       varying vec2 pane;
       uniform vec3 center, tint;
       uniform float progress;
+      ${honeycomb}
       void main() {
-        // Two offset rows of centers form a hexagonal lattice fixed to the glass.
-        vec2 spacing = vec2(1., 1.73205);
-        vec2 p = pane / .42;
-        vec2 a = mod(p + .5 * spacing, spacing) - .5 * spacing;
-        vec2 b = mod(p, spacing) - .5 * spacing;
-        vec2 local = dot(a,a) < dot(b,b) ? a : b;
-        vec2 q = abs(local);
-        float edge = max(q.x, dot(q,vec2(.5,.866025)));
-        float aa = clamp(fwidth(edge),.005,.12);
-        float line = smoothstep(.45-aa,.48+aa,edge);
+        float line = hexLine(pane/.42,.05);
         float distanceToHit = length(pane - center.xy);
         float front = .12 + 2.35 * (1. - pow(1.-progress,2.));
         float wave = 1. - smoothstep(.06,.7,abs(distanceToHit-front));

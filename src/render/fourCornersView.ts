@@ -5,15 +5,20 @@ import {
   BALL_COLORS, COURT_HEIGHT, GUARD_RADIUS, PERIMETER, SEATS, SHIELD_ANGLE,
   TILE_COUNT, direction, threatFor, tileHeading, type FourCorners,
 } from '../sim/fourCorners'
-import { COURT, FORTRESS } from '../tuning'
+import { heldPose } from '../sim/court'
+import { COURT, MAX_BALLS } from '../tuning'
 import { observatory } from './observatory'
+import { lifeAt } from './life'
 import { createArmor } from './armor'
+import { heldScale } from './irisMotion'
 import { createLens } from './lens'
 import { createFireTrail } from './fireTrail'
+import { createContact, floorPose } from './groundFilm'
+import { canopyFrame, createCanopy } from './canopy'
 import { createBankRipples } from './bankRipple'
 
 const ALT = COURT.ballAltitude
-// A threatened tile should be readable with time to place a 20° shield.
+// A threatened tile should be readable with time to place a 17° Iris.
 const TILE_WARNING_LEAD = 1.65
 
 export function createFourCornersView() {
@@ -26,18 +31,16 @@ export function createFourCornersView() {
 
   const outline = new THREE.Shape(PERIMETER.map(({ x, z }) => new THREE.Vector2(x, -z)))
   const environment = observatory(scene, outline)
-  const ceiling = new THREE.Mesh(new THREE.ShapeGeometry(outline), new THREE.MeshBasicMaterial({
-    color: 0x7f9cb8, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false,
-  }))
-  ceiling.rotation.x = -Math.PI / 2
-  ceiling.position.y = COURT_HEIGHT
+  const canopy = createCanopy(outline,environment.grainMap)
+  const ceiling = canopy.mesh
   scene.add(ceiling)
+  const frame = canopyFrame()
   const railMaterial = new THREE.MeshStandardMaterial({ color: 0xba7842, roughness: 0.35, metalness: 0.42 })
   const bankMaterial = new THREE.MeshBasicMaterial({ color: 0xba8344, toneMapped: false })
   const bronze = new THREE.MeshBasicMaterial({ color: 0xffb859 })
   const wallMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x6385b1, roughness: 0.4, metalness: 0.15, transparent: true,
-    opacity: 0.09, depthWrite: false, side: THREE.DoubleSide,
+    color: 0x938170, roughness: 0.4, metalness: 0.15, transparent: true,
+    opacity: 0.045, depthWrite: false, side: THREE.DoubleSide,
   })
   const walls = PERIMETER.map((a, i) => {
     const b = PERIMETER[(i + 1) % PERIMETER.length]!
@@ -49,15 +52,20 @@ export function createFourCornersView() {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(span, COURT_HEIGHT), wallMaterial)
     wall.position.y = COURT_HEIGHT / 2
     group.add(wall)
-    // The endpoint of each side meets the clipped corner, whose back is sealed by the boundary.
-    for (const y of [0.045, COURT_HEIGHT]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(span, 0.065, 0.09), y < 1 ? bronze : railMaterial)
-      rail.position.y = y
-      group.add(rail)
+    // The camera sits in Blue's wall. Keep its trim out of the downward view.
+    const home = group.position.x === SEATS[0].center.x && group.position.z === SEATS[0].center.z
+    function trim(y: number, height: number, depth: number, material: THREE.Material) {
+      const gap = home && y < COURT_HEIGHT/2 ? 2.8 : 0
+      const width = gap ? (span-gap)/2 : span
+      for (const x of gap ? [-(width+gap)/2,(width+gap)/2] : [0]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material)
+        rail.position.set(x,y,0)
+        group.add(rail)
+      }
     }
-    const bank = new THREE.Mesh(new THREE.BoxGeometry(span, 0.028, 0.045), bankMaterial)
-    bank.position.y = ALT
-    group.add(bank)
+    trim(.045,.065,.09,bronze)
+    trim(COURT_HEIGHT,.18,.26,frame)
+    trim(ALT,.028,.045,bankMaterial)
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, COURT_HEIGHT, 0.11), railMaterial)
     post.position.set(-span / 2, COURT_HEIGHT / 2, 0)
     group.add(post)
@@ -66,7 +74,7 @@ export function createFourCornersView() {
   const updateBanks = createBankRipples(walls, ceiling)
 
   const guardSize = GUARD_RADIUS * Math.tan(degToRad(SHIELD_ANGLE / 2))
-  const localLens = createLens(guardSize)
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
   const halo = (() => {
     const size = 64
     const data = new Uint8Array(size * size * 4)
@@ -96,29 +104,16 @@ export function createFourCornersView() {
         return mesh
       })
     })
-    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.6, 0.22, 32),
-      new THREE.MeshStandardMaterial({ color: 0x293547, metalness: 0.5, roughness: 0.32 }))
-    plinth.position.y = 0.11
-    root.add(plinth)
-    armor.core.position.y = ALT
     root.add(armor.core)
-    const shield = new THREE.Group()
-    if (index === 0) {
-      shield.add(localLens.lens)
-      armor.core.visible = plinth.visible = false
-    } else {
-      shield.add(new THREE.Mesh(new THREE.CircleGeometry(guardSize, 48), new THREE.MeshBasicMaterial({
-        color: seat.color, transparent: true, opacity: 0.085, depthWrite: false, side: THREE.DoubleSide,
-      })))
-      shield.add(new THREE.Mesh(new THREE.RingGeometry(guardSize * 0.96, guardSize, 48),
-        new THREE.MeshBasicMaterial({ color: seat.color, side: THREE.DoubleSide })))
-    }
-    root.add(shield)
-    return { tiles, armor, shield }
+    const iris = createLens(guardSize, index)
+    const shield = iris.lens
+    const contact = createContact(guardSize)
+    root.add(shield,contact.group)
+    return { tiles, armor, shield, iris, contact }
   })
 
   const orbGeo = new THREE.IcosahedronGeometry(COURT.ballRadius, 1)
-  const orbs = Array.from({ length: 2 }, () => {
+  const orbs = Array.from({ length: MAX_BALLS }, () => {
     const mesh = new THREE.Mesh(orbGeo, new THREE.ShaderMaterial({
       uniforms: { tint: { value: new THREE.Color() }, time: { value: 0 } },
       vertexShader: `
@@ -161,57 +156,65 @@ export function createFourCornersView() {
 
   return {
     scene,
-    update(state: FourCorners, camera: THREE.Camera, effects: { instability: number }) {
-      environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
+    update(state: FourCorners, camera: THREE.Camera, effects: { instability: number },
+      blue: FourCorners['corners'][number], finalFade = 0) {
+      const now = state.elapsed + finalFade
+      const lives = state.corners.map((corner,i) => lifeAt(i,corner,now,reduceMotion.matches))
+      const homeLight = (1+.28*lives[0].feeding)*lives[0].reflection*(1-.45*lives[0].contraction)
+      environment.update(camera, lives.map(life => life.reflection), state.elapsed,homeLight)
       const threat = threatFor(state, 0)
-      seats.forEach(({ tiles, armor, shield }, index) => {
-        const corner = state.corners[index]!
+      seats.forEach(({ tiles, armor, shield, iris, contact }, index) => {
+        const corner = index === 0 ? blue : state.corners[index]!
         const aim = direction(corner.aim)
         const pitch = state.elevated ? corner.pitch : 0
-        const climb = degToRad(pitch)
+        const { climb, height, press, sink } = floorPose(degToRad(pitch),guardSize)
         const charge = corner.held ? chargeRatio(state.elapsed - corner.held.since) : 0
-        if (index === 0) {
-          localLens.charge.value = charge
-          localLens.instability.value = effects.instability
-          localLens.time.value = state.elapsed
-        }
+        iris.update(corner, state.elapsed, reduceMotion.matches, index === 0 ? effects.instability : 0, press, sink)
         const remaining = index === 0 && threat ? Math.max(0, 1 - threat.hit.t / TILE_WARNING_LEAD) : 0
         const anticipation = Math.sqrt(remaining)
-        shield.visible = corner.alive
+        shield.visible = corner.alive && (index === 0 || lives[index].fold > 0)
+        if (index !== 0) shield.scale.setScalar(lives[index].fold)
         shield.position.set(
           aim.x * GUARD_RADIUS * Math.cos(climb),
-          ALT + GUARD_RADIUS * Math.sin(climb),
+          height,
           aim.z * GUARD_RADIUS * Math.cos(climb),
         )
         shield.rotation.order = 'YXZ'
         shield.rotation.y = Math.atan2(aim.x, aim.z)
         shield.rotation.x = -climb
-        armor.update(state.elapsed, corner.alive)
-        tiles.forEach((stack, tile) => stack.forEach((mesh, row) => {
-          mesh.visible = !corner.broken.has(tile) && corner.alive
-          const warning = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0
+        contact.update(shield,press,reduceMotion.matches ? 0 : state.elapsed)
+        const life = lives[index]
+        armor.update(life,corner.aim)
+        tiles.forEach((stack, tile) => {
+          const sector = life.sector(tile)
           const normal = direction(tileHeading(index, tile))
           const spread = Math.max(0, aim.x * normal.x + aim.z * normal.z) ** 12
-          const warmth = charge * 0.32 * spread / (row + 1)
-          mesh.material.uniforms.warning.value = warning
-          mesh.material.uniforms.warmth.value = warmth
-        }))
+          stack.forEach((mesh, row) => {
+            const opening = sector.open(row)
+            mesh.visible = opening > .01
+            if (!mesh.visible) return
+            const uniforms = mesh.material.uniforms
+            uniforms.opening.value = opening
+            uniforms.ripple.value = sector.ripple
+            uniforms.recoil.value = sector.recoil
+            uniforms.loss.value = sector.lost ? 1 : 0
+            uniforms.warning.value = index === 0 && threat?.hit.tile === tile ? anticipation / (1 + 5*row) : 0
+            uniforms.warmth.value = charge * .32 * spread / (row+1)
+          })
+        })
       })
-      ceiling.visible = state.elevated
+      canopy.update(state,reduceMotion.matches)
       updateBanks(state)
       const items = state.balls.map((ball) => ({
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
       }))
-      state.corners.forEach(({ held, aim, pitch }, i) => {
+      state.corners.forEach((corner, i) => {
+        const pose = i === 0 ? blue : corner
+        const { held } = pose
         if (!held) return
-        const center = SEATS[i]!.center
-        const forward = direction(aim)
-        const distance = GUARD_RADIUS + FORTRESS.orbClearance
-        const climb = state.elevated ? degToRad(pitch) : 0
+        const { p, y } = heldPose(i, pose, state.elevated)
         const charge = chargeRatio(state.elapsed - held.since)
-        const p = { x: center.x + forward.x * distance * Math.cos(climb), z: center.z + forward.z * distance * Math.cos(climb) }
-        const y = ALT + distance * Math.sin(climb)
-        items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: 0.57 + 0.46 * charge, glow: 0.41 + charge * 0.36 })
+        items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: heldScale(charge), glow: 0.41 + charge * 0.36 })
       })
       orbs.forEach(({ mesh, glow, pool, trail }, i) => {
         const item = items[i]
@@ -221,7 +224,7 @@ export function createFourCornersView() {
           return
         }
         const color = BALL_COLORS[item.ball.id % 2]!
-        mesh.material.uniforms.tint.value.setHex(item.ball.id % 2 ? 0x448bff : 0xff7908)
+        mesh.material.uniforms.tint.value.setHex(item.ball.id % 2 ? 0x448bff : 0xff990d)
         mesh.material.uniforms.time.value = state.elapsed
         mesh.rotation.set(state.elapsed*1.6, state.elapsed*2, 0)
         mesh.position.set(item.p.x, item.y, item.p.z)
@@ -233,9 +236,9 @@ export function createFourCornersView() {
         glow.scale.setScalar(item.scale * 2.5)
         pool.material.color.setHex(color)
         pool.position.set(item.p.x, 0.018, item.p.z)
-        trail.update(item.ball.trail, mesh.position, camera, color, state.elapsed)
+        trail.update(item.ball.trail, mesh.position, camera, color, state, item.ball.pulls)
       })
-      const age = state.impact ? state.elapsed - state.impact.since : Infinity
+      const age = state.impact ? now - state.impact.since : Infinity
       impact.visible = age < 0.24
       if (state.impact && impact.visible) {
         impact.position.set(state.impact.p.x, state.impact.y, state.impact.p.z)

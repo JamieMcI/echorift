@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { SEATS, type FourCorners } from '../sim/fourCorners'
+import { inhaleStrength } from '../sim/inhale'
 import { COURT, TRAIL_SAMPLES } from '../tuning'
 
 export function createFireTrail() {
@@ -8,8 +10,10 @@ export function createFireTrail() {
   if (positions instanceof THREE.BufferAttribute) positions.setUsage(THREE.DynamicDrawUsage)
   const tint = new THREE.Color()
   const time = { value: 0 }
+  const pulls = new THREE.Vector4(0,0,0,0)
   const material = new THREE.ShaderMaterial({
-    uniforms: { tint: { value: tint }, time },
+    uniforms: { tint: { value: tint }, time, pulls: { value: pulls },
+      seats: { value: SEATS.map(seat => new THREE.Color(seat.color)) } },
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide, forceSinglePass: true,
     vertexShader: `
@@ -21,7 +25,8 @@ export function createFireTrail() {
     `,
     fragmentShader: `
       varying vec2 ribbon;
-      uniform vec3 tint;
+      uniform vec3 tint, seats[4];
+      uniform vec4 pulls;
       uniform float time;
       void main() {
         float heat = ribbon.y;
@@ -33,7 +38,22 @@ export function createFireTrail() {
         float wisp = x + .34*age*sin(phase*.72 + 1.4);
         float light = .58*core + .23*exp(-4.*x*x) + .26*exp(-55.*wisp*wisp);
         float fade = heat * (1.-smoothstep(.65,1.,abs(ribbon.x)));
-        gl_FragColor = vec4(tint*tint + .10*heat*core, light*fade);
+        vec3 color = tint*tint + .10*heat*core;
+        // Interleave the colored wisps, leaving the head and reflection alone.
+        vec3 threads = vec3(0.);
+        float total = 0.;
+        float strand = sin(2.8*x+age*17.);
+        for (int i=0; i<4; i++) {
+          if (pulls[i] <= 0.) continue;
+          float stripe = smoothstep(-.55,.55,strand);
+          float weight = sqrt(pulls[i])*(.04+.96*stripe);
+          strand = -strand;
+          threads += weight*seats[i]*seats[i];
+          total += weight;
+        }
+        float amount = smoothstep(.06,.4,age)*min(.88,length(pulls)*1.3);
+        color = mix(color,threads/max(.001,total)*1.65,amount);
+        gl_FragColor = vec4(color,light*fade*(1.+.6*amount));
         #include <colorspace_fragment>
       }
     `,
@@ -46,7 +66,11 @@ export function createFireTrail() {
   const tangent = new THREE.Vector3()
 
   function update(path: readonly THREE.Vector3Like[], head: THREE.Vector3, camera: THREE.Camera,
-    color: number, elapsed: number) {
+    color: number, state: FourCorners, weights?: number[]) {
+    const elapsed = state.elapsed
+    for (let i=0; i<4; i++) {
+      pulls.setComponent(i,inhaleStrength(state.corners[i],elapsed) > 0 ? weights?.[i] ?? 0 : 0)
+    }
     geometry.setDrawRange(0, path.length * 6)
     tint.setHex(color)
     time.value = elapsed

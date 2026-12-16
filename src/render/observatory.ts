@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { basaltMap, contactMap } from './basalt'
 import { plateauGeometry, plateauShader } from './plateau'
 import { degToRad } from '../angles'
-import { SEATS } from '../sim/fourCorners'
-import { CLOUD_DRIFT_DEG_PER_SECOND } from '../tuning'
+import { direction, SEATS } from '../sim/fourCorners'
+import { MAX_BALLS, CLOUD_DRIFT_DEG_PER_SECOND, HOME_SEED_OFFSET, HOME_STONE_RADIUS } from '../tuning'
 
 // One repeatable, mipmapped noise source for mineral grain and cloud bands.
 function grainTexture() {
@@ -65,20 +65,16 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
       void main() {
         vec3 ray = normalize(world - cameraPosition);
         float h = max(0., ray.y);
-        float horizon = exp(-h*12.);
-        vec3 color = mix(vec3(.086,.009,.18), vec3(.001,.002,.014), smoothstep(0.,.48,h));
-        color += vec3(.29,.115,.21)*horizon;
-        vec2 uv = vec2(dot(ray.xz, cloudAxis), ray.y);
-        float bend = .19 + .13*uv.x*uv.x + .14*cloud(uv*4.);
-        float mist = cloud(uv*vec2(12.,68.));
-        float band = exp(-abs(h-bend)*16.);
-        color += vec3(.23,.023,.32)*band*mist*mist;
-        // A very large planet, mostly outside the neutral portrait view.
-        float limb = dot(ray,normalize(vec3(-.96,1.64,-.12))) - .818;
-        float disc = smoothstep(-.001,.001,limb);
-        float surface = noiseAt(vec2(ray.x-ray.z, ray.y)*vec2(12.,68.));
-        color = mix(color,vec3(.003,.002,.013)+.012*surface,disc);
-        color += vec3(.27,.09,.46)*(exp(-abs(limb)*260.) + .21*exp(-abs(limb)*38.));
+        float sunset = exp(-h*8.);
+        vec3 color = vec3(.0035,.003,.0037)+vec3(.59,.15,.064)*sunset;
+        color += vec3(.046,.024,.022)*exp(-h*4.8);
+        // Keep smoke close to the ridgeline, leaving the crown clear.
+        vec2 uv = vec2(dot(ray.xz,cloudAxis),h);
+        float ash = cloud(uv*vec2(9.,84.));
+        float band = h-.105-.048*cloud(uv*5.);
+        float smoke = smoothstep(.48,.75,ash)*exp(-340.*band*band);
+        color = mix(color,vec3(.044,.031,.029),smoke*.76);
+
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }
@@ -86,44 +82,63 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   }))
   sky.renderOrder = -10
   scene.add(sky)
-  const reflections = Array.from({ length: 5 }, () => new THREE.Vector3())
-  const colors = Array.from({ length: 5 }, () => new THREE.Color(0))
+  const rivalCount = SEATS.length - 1
+  const sourceCount = rivalCount + MAX_BALLS
+  const reflections = Array.from({ length: sourceCount }, () => new THREE.Vector3())
+  const colors = Array.from({ length: sourceCount }, () => new THREE.Color(0))
   const points = outline.getPoints()
   const extent = Math.max(...points.map(p => p.x))
   const limit = Math.max(...points.map(p => p.x + p.y))
+  const blue = SEATS[0]
+  const forward = direction(blue.heading)
+  const home = new THREE.Vector4(blue.center.x,blue.center.z,forward.x,forward.z)
   const contacts = contactMap()
   scene.add(new THREE.Mesh(plateauGeometry(contacts.stamp), new THREE.ShaderMaterial({
     uniforms: {
-      grainMap, slabs: { value: basaltMap() }, contacts: { value: contacts.texture },
+      home: { value: home }, grainMap, slabs: { value: basaltMap() }, contacts: { value: contacts.texture },
       span: { value: contacts.span }, extent: { value: extent }, limit: { value: limit },
     },
     defines: { PLATEAU: 1 }, vertexShader, fragmentShader: grain + plateauShader, side: THREE.DoubleSide,
   })))
+  const homeLight = { value: 0 }
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2*extent, 2*extent, 48, 48), new THREE.ShaderMaterial({
-    uniforms: { grainMap, sources: { value: reflections }, tints: { value: colors }, limit: { value: limit } },
+    uniforms: { grainMap, home: { value: home }, homeLight, sources: { value: reflections }, tints: { value: colors }, limit: { value: limit } },
     vertexShader,
     fragmentShader: grain + `
-      uniform vec3 sources[5], tints[5];
+      uniform vec3 sources[${sourceCount}], tints[${sourceCount}];
+      uniform vec4 home;
+      uniform float homeLight;
       uniform float limit;
       void main() {
         vec2 p = world.xz;
-        if (abs(p.x)+abs(p.y)>limit) discard;
+        float fromHome = length(p-home.xy);
+        if (abs(p.x)+abs(p.y)>limit && fromHome > ${HOME_STONE_RADIUS}) discard;
         float mineral = cloud(p*3.8);
         float polish = noiseAt(p*vec2(55.,89.));
         vec3 color = vec3(.012,.009,.009)*(.32+mineral*mineral+polish*.28);
         // Broken gold inlay along irregular mineral boundaries.
         float gold = goldVein(p, mineral);
         color += vec3(.66,.25,.024)*gold*.68;
+        if (homeLight > 0.) {
+          vec2 delta = p-home.xy;
+          float across = dot(delta,vec2(-home.w,home.z))+.12*(mineral-.5);
+          float along = dot(delta,home.zw)-${HOME_SEED_OFFSET};
+          float pool = exp(-9.*(across*across+along*along));
+          float streak = exp(-85.*across*across-21.*(along+.13)*(along+.13));
+          color += homeLight*vec3(.045,.48,.97)*(.13*pool+.7*streak)*(.22+mineral+.38*polish);
+        }
         vec2 view = normalize(p-cameraPosition.xz);
-        for (int i=0; i<5; i++) {
+        for (int i=0; i<${sourceCount}; i++) {
+          if (i>=${rivalCount} && !any(greaterThan(tints[i],vec3(0.)))) continue;
           vec2 delta = sources[i].xz-p;
           float along = dot(delta,view);
           float lateral = dot(delta,vec2(view.y,-view.x));
-          float width = i<3 ? 2.4 : .38;
+          float width = i<${rivalCount} ? 2.4 : .38;
           float center = length(p-cameraPosition.xz)*sources[i].y/cameraPosition.y;
           float spread = (along-center) / (4.+center*.92);
           float side = (lateral+(mineral-.5)*width*.65)/width;
           float sheen = exp(-side*side-spread*spread) * smoothstep(-1.,1.,along);
+          if (i<${rivalCount}) sheen *= smoothstep(.45,1.9,fromHome);
           color += tints[i]*sheen*(.08+.9*pow(mineral,3.)+.18*polish);
         }
         gl_FragColor = vec4(color,1.);
@@ -135,7 +150,8 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   scene.add(floor)
   return {
     grainMap,
-    update(camera: THREE.Camera, alive: boolean[], elapsed: number) {
+    update(camera: THREE.Camera, energy: number[], elapsed: number, light: number) {
+      homeLight.value = light
       sky.position.copy(camera.position)
       // Rotate only the cloud sampling axis around world Y, once per frame.
       const angle = degToRad(elapsed * CLOUD_DRIFT_DEG_PER_SECOND)
@@ -143,12 +159,12 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
       cloudAxis.value.set(c + s, s - c)
       SEATS.slice(1).forEach((seat, i) => {
         reflections[i].set(seat.center.x, 1.3, seat.center.z)
-        colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(alive[i+1] ? 1.55 : 0)
+        colors[i].setHex([0x24e590,0xff7913,0xaa4bff][i]).multiplyScalar(1.55*energy[i+1])
       })
     },
     orb(index: number, position: THREE.Vector3, color: number) {
-      reflections[index+3].copy(position)
-      colors[index+3].setHex(color).multiplyScalar(1.65)
+      reflections[index+rivalCount].copy(position)
+      colors[index+rivalCount].setHex(color).multiplyScalar(1.65)
     },
   }
 }

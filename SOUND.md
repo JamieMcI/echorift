@@ -38,12 +38,17 @@ A second approaching ball outranks a held ball's charge tone. Soften the lower l
 | Bank | A brief sound at the contact point, with distinct glass, floor and ceiling attacks | Where the path turned. The moving voice continues away from that point |
 | Threat | A localized resonance in the threatened sector | Where a save may be needed. Keep it distinguishable from the ball's present location |
 | Block | A short glass ring answered by a softer inward bloom | The Iris is free |
-| Catch | An intake of breath. The moving voice gathers into the membrane | The Iris is occupied |
+| Prepare | Draw breath on press. Let the harmonics converge at 0.3 seconds. Fade on an early lift | The Iris is ready to catch |
+| Inhale | Let the seed’s breath deepen as the field builds. When a ball bends, let a shared harmonic emerge between its voice and the seed | A ball is responding to your pull. Keep its true bearing audible |
+| Catch | The moving voice gathers into the membrane | The Iris is occupied |
 | Hold | A wet finger around a glass rim. Harmonics gather toward parity and full charge | How much speed is available. Avoid obscuring the second ball |
+| Overhold | After full charge, let the seed’s breath tighten around the listener. Keep the pitch steady and leave space for the second ball | The view is distorting. Power has stopped increasing |
 | Release | An exhale and a clear shift from close resonance to receding motion | Where the throw went |
 | Scale loss | A short crystalline break and a quieter sustained overtone localized at the gap | Which sector remains open after the transient |
 | Dormancy | The harmonics fold down to a single fading tone | A voice has left the round |
 | Regrowth | Roots, branches and scales answer in sequence | All four are ready again |
+
+**Future listening trial.** Hold past five seconds and aim by ear. Can you pick out a rival through the seed’s breathing and still hear the other fireball approaching? Releasing clears the distortion. The second ball should remain audible and its light visible throughout. An eclipse belongs to the arena and continues independently of the thumb. Four Corners remains silent.
 
 ## Spatial architecture
 
@@ -68,7 +73,7 @@ Replay the same serve or recorded input sequence with visuals only, both channel
 - **Locate.** One ball, Height off. Call left or right before turning. Compare first turn direction and time to turn.
 - **Read a bank.** Name the struck surface and follow the departing ball. Add Height and compare floor versus ceiling. Record front/back and high/low confusions.
 - **Choose.** Hold one orb and locate the other. Compare the catch and block decisions with the charge voice muted and enabled.
-- **Find home.** Add the seed voices, then a damaged sector. Can you name the missing voice and aim through a gap by ear? Remove any layer that masks a ball.
+- **Find home.** Try bringing the home pulse a little closer when looking down at Blue. Keep the incoming ball clear. Add the seed voices, then a damaged sector. Can you name the missing voice and aim through a gap by ear? Remove any layer that masks a ball.
 - **Stay oriented.** Repeat after recentering, switching apps and resuming. Compare wrist motion with turning the head. Check that the audio field, picture and aim agree.
 
 Record device, headphones, control mode, scene, observed errors and one adjustment. Treat audio-only play as an open question until people can repeat a deliberate save.

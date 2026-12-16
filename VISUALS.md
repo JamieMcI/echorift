@@ -42,11 +42,11 @@ The **Iris** is the seed’s clear, movable membrane. All four seats share its 1
 | First half second after capture | The connected filaments take on the ball’s color. The film cups the fireball in 0.16 seconds. All times below start at capture. |
 | 0.5–2 seconds | Pulses of light travel inward. The ball grows to full power. Leave the center and floor reflection readable. |
 | 2–3 seconds | The membrane strains. Branches thicken as the organism works to contain the fireball. |
-| 3–4 seconds | Dark stems with luminous veins writhe across the periphery. Gaps narrow. |
-| 4–5 seconds | The branches reach across the center. By five seconds only glimpses of the court remain. |
-| Release | The branches withdraw over 0.32 seconds. A ripple on the membrane fades over 0.42 seconds. The player can block again immediately. |
+| 3–4 seconds | Translucent tissue stretches between the branches. The first ripples bend the rails and floor reflections at the edges. |
+| 4–5 seconds | Overlapping folds reach the center and soften detail like rippling water. Keep luminous veins, both fireball colors and movement visible. Refraction levels off at five seconds. |
+| Release | Refraction clears first. The branches withdraw over 0.32 seconds. A ripple on the membrane fades over 0.42 seconds. The player can block again immediately. |
 
-Keep the camera steady. Reduced motion removes the writhing, tremor and recoil while preserving the gradual loss of sight. Use match time so a pause freezes the hold.
+Keep the camera steady. Reduced motion freezes the currents and suppresses tremor and recoil. Refraction still builds during a long hold. Reserve darkness for the optional eclipse. Use match time so a pause freezes the hold.
 
 ## The round
 

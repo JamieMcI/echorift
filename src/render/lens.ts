@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
+import { createMembrane } from './membrane'
 import { createTendrils } from './tendrils'
 import { irisMotion } from './irisMotion'
 
@@ -94,10 +95,11 @@ export function createLens(radius: number, seat: number) {
     }))
   // Only the player's membrane needs a copy of the completed scene.
   const tendrils = local ? createTendrils(radius) : null
-  if (tendrils) {
-    lens.add(tendrils.mesh)
+  const membrane = local ? createMembrane(background,size) : null
+  if (tendrils && membrane) {
+    lens.add(tendrils.mesh,membrane.mesh)
     lens.renderOrder = 100
-    lens.onBeforeRender = (renderer) => {
+    membrane.mesh.onBeforeRender = lens.onBeforeRender = (renderer) => {
       renderer.getDrawingBufferSize(size)
       const texture = background.value!
       if (texture.image.width !== size.x || texture.image.height !== size.y) {
@@ -110,7 +112,10 @@ export function createLens(radius: number, seat: number) {
   }
 
   function update(corner: FourCorners['corners'][number], elapsed: number, reduced: boolean, instability: number) {
-    tendrils?.update(corner,elapsed,reduced)
+    if (tendrils && membrane) {
+      const cover = tendrils.update(corner,elapsed,reduced)
+      membrane.update(cover,reduced ? 0 : elapsed)
+    }
     const state = irisMotion(corner, elapsed, reduced)
     uniforms.time.value = reduced ? 0 : elapsed
     uniforms.motion.value = reduced ? 0 : 1

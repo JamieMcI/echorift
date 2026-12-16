@@ -49,15 +49,15 @@ export function createTendrils(radius: number) {
         float angle = a+.22*sin(seed)+split*.24;
         vec4 anchor = projectionMatrix*modelViewMatrix*vec4(radius*vec2(-cos(angle),sin(angle)),0.,1.);
         vec2 end = clamp(anchor.xy/max(.1,anchor.w),vec2(-1.35),vec2(1.35))/screen;
-        end *= 1.-.87*cover;
+
         float sway = sin(time*(.85+depth*.44)+seed+t*6.);
         float writhe = sin(11.*t+seed-time*1.63)+.38*sin(22.*t+seed+time*2.);
-        float bend = .16*sway+.053*writhe+growth*(.28*writhe+.12*sway);
+        float bend = .16*sway+.053*writhe+growth*(.056*writhe+.048*sway);
         vec2 p = mix(root,end,t)+tangent*bend*sin(t*3.14159);
-        p -= dir*cover*t*t*(.47+.21*depth);
-        float width = (.012+.008*feed+.18*growth*growth+.24*cover)
+        p += tangent*fork*growth*.12*sin(split*3.14159);
+        float width = (.012+.008*feed+.056*growth+.022*cover)
           *(.61+.69*depth)*(1.-.52*t)*(1.-.47*fork);
-        width *= 1.-.98*smoothstep(.78,1.,position.y)*max(cover,1.-reach);
+        width *= 1.-.98*smoothstep(.78,1.,position.y)*(1.-reach);
         width *= 1.+.14*sin(seed+t*12.)+.08*sway;
         p += tangent*position.x*width*max(1.,length(root)*growth);
         strand = vec4(position.x,t,seed,(1.-fork)+fork*split*(.14+.86*growth));
@@ -66,7 +66,7 @@ export function createTendrils(radius: number) {
     `,
     fragmentShader: `
       varying vec4 strand;
-      uniform float growth, cover, feed, fade, time;
+      uniform float growth, feed, fade, time;
       uniform vec3 fire;
       void main() {
         float x = strand.x, t = strand.y, seed = strand.z;
@@ -79,8 +79,12 @@ export function createTendrils(radius: number) {
         vec3 sap = mix(vec3(.30,.76,1.),fire,.16+.65*t);
         vec3 light = sap*(.5+.46*feed+.54*wave);
         vec3 color = shell+light*(spine+.34*edge+.25)*(1.-.80*growth*fade);
-        color *= 1.-.56*cover;
-        gl_FragColor = vec4(color,alpha*(.76+.24*growth));
+        // Light travels inside clear tissue. Leave the court visible between veins.
+        float branch = exp(-abs(vein-.46*sin(9.*t+seed))*24.)*growth;
+        vec3 pearl = mix(vec3(.19,.78,.95),vec3(.87,.47,.88),.5+.5*sin(seed+6.*t));
+        vec3 tissue = pearl*(.44+.29*edge)+sap*(.41+.61*wave);
+        float opacity = .12+.42*spine+.23*edge+.28*branch;
+        gl_FragColor = vec4(mix(color,tissue,growth),alpha*mix(.76,opacity,growth));
       }
     `,
   }))
@@ -96,6 +100,7 @@ export function createTendrils(radius: number) {
     uniforms.cover.value = m.cover
     uniforms.fade.value = m.fade
     uniforms.fire.value.setHex(m.preparing ? 0x91eaff : BALL_COLORS[m.ballId % BALL_COLORS.length])
+    return m.cover
   }
   return { mesh, update }
 }

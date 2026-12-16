@@ -39,9 +39,9 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 1. Press just before impact and confirm a block. Reset and press early enough to see the rim pulse, then catch and release quickly. Can you judge the smaller rim while turning?
 2. Hold for two seconds. Can you track the second ball by its reflection or edge warning?
-3. Hold for five seconds, turn toward a rival and release. Does the view clear in time to follow the throw? Repeat with Height off and reduced motion enabled.
+3. Hold for five seconds with two balls in play. Can you see the free ball moving through the tissue even as its path gets harder to judge? Turn toward a rival and release. Does the view clear in time to follow the throw? Repeat with Height off and reduced motion enabled.
 
-Does the loss of sight make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
+Does the loss of precision make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
 ## 4. The Hunt
 

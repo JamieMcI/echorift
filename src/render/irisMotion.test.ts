@@ -45,7 +45,7 @@ describe('Iris', () => {
     }
   })
 
-  it('keeps full power clear, then closes the view until the player throws', () => {
+  it('keeps full power clear, then builds and clears refraction', () => {
     const match = arrival()
     const corner = match.corners[0]
     const at = (age: number) => tendrilMotion(corner,corner.held!.since+age)
@@ -53,7 +53,9 @@ describe('Iris', () => {
     expect(at(.5).reach).toBe(1)
     expect(at(2)).toMatchObject({ feed: 1, growth: 0, cover: 0 })
     expect(at(3).growth).toBeGreaterThan(0)
-    expect(at(4).cover).toBeGreaterThan(0)
+    expect(at(3).cover).toBe(0)
+    expect(at(4).cover).toBeCloseTo(.5)
+    expect(at(30).cover).toBe(1)
     expect(at(5).cover).toBe(1)
     match.elapsed += 6
     stepFourCorners(match,1/60,{ ...input, armed: false, aim: 35, release: true })
@@ -61,7 +63,7 @@ describe('Iris', () => {
     expect(corner.aim).toBeCloseTo(SEATS[0].heading+35)
     expect(tendrilMotion(corner,corner.lastReturn!.at).cover).toBe(1)
     expect(tendrilMotion(corner,match.elapsed+.12).cover).toBeLessThan(.5)
-    expect(tendrilMotion(corner,match.elapsed+.33).reach).toBe(0)
+    expect(tendrilMotion(corner,match.elapsed+.33)).toMatchObject({ reach: 0, cover: 0 })
     expect(tendrilMotion(createFourCorners().corners[0],6).reach).toBe(0)
   })
 

@@ -43,7 +43,7 @@ export function irisMotion(corner: Corner, elapsed: number, reduced = false) {
   }
 }
 
-// The view closes independently of launch speed. Use the original hold length
+// Refraction grows independently of launch speed. Use the original hold length
 // on release so a short catch never produces a full-screen withdrawal.
 export function tendrilMotion(corner: Corner, elapsed: number) {
   const held = corner.alive && corner.held
@@ -60,7 +60,7 @@ export function tendrilMotion(corner: Corner, elapsed: number) {
     reach,
     feed: smooth(clamp(age/2)),
     growth: growth*(1-retreat),
-    cover: smooth(clamp((age-3.5)/1.5))*(1-retreat)**3,
+    cover: smooth(clamp((age-3)/2))*(1-retreat)**3,
     preparing: !!prep,
     fade: 1-retreat-withdrawal,
     ballId: held ? held.ball.id : release?.ballId ?? 0,

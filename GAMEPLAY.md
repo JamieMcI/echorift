@@ -22,7 +22,7 @@ Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks
 | Already holding | A second ball passes the Iris even if aligned. The shell or an opening takes the hit |
 | Off target | Flight continues until the next contact |
 
-Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. You can wait ready indefinitely. Charge and loss of sight begin counting from the catch. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
+Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. You can wait ready indefinitely. The catch starts the clock for charge and refraction. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
 
 ## Charging a throw
 
@@ -37,7 +37,7 @@ The held orb stops traveling. Its growing appearance communicates stored energy.
 
 Interpolate between rows and cap the result at 16 m/s. An 8 m/s serve reaches 16 m/s after two seconds. A 12 m/s catch reaches the cap earlier. Time spent paused adds no charge. Full charge never forces a throw.
 
-**Holding past full charge costs sight.** At two seconds the orb has all the power it will get. The seed keeps feeding the Iris. Its tendrils thicken around the edges, close across your aim after about four seconds and hide almost the entire court by five. You can still turn and throw. The edge warning remains available, and another ball can still find a gap. Lifting clears the view and frees the Iris immediately for the next contact.
+**Holding past full charge costs precision.** At two seconds the orb has all the power it will get. The seed keeps feeding the Iris. After three seconds, clear tissue spreads between the tendrils and bends the light from the court. By five seconds, you can still see the other ball’s color and movement, but judging its path is difficult. You can still turn and throw. The edge warning remains available, and another ball can still find a gap. Lifting clears the view and frees the Iris immediately for the next contact.
 
 For the speed curve see [charge.ts](src/sim/charge.ts) and [tuning.ts](src/tuning.ts).
 

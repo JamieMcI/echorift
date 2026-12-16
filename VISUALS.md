@@ -45,6 +45,8 @@ The **Iris** is the seed’s clear, movable membrane. All four seats share its 1
 | --- | --- |
 | Thumb or Space down | Blue filaments reach inward from beyond the window. A ball arriving during the first 0.3 seconds still bounces. |
 | Ready | The rim pulses as the filaments connect, then keeps a faint blue glow. An early lift withdraws them from their current length over 0.2 seconds. |
+| Empty grip, 1–3 seconds | The tendrils tighten, the membrane bows inward and light bends toward the center. Read the actual change in course from the tail and floor reflection. |
+| Empty grip past 3 seconds | Peripheral refraction builds to a gentler limit than a long catch. Keep the center readable. Capture clears this strain. |
 | First half second after capture | The connected filaments take on the ball’s color. The film cups the fireball in 0.16 seconds. All times below start at capture. |
 | 0.5–2 seconds | Pulses of light travel inward. The ball grows to full power. Leave the center and floor reflection readable. |
 | 2–3 seconds | The membrane strains. Branches thicken as the organism works to contain the fireball. |

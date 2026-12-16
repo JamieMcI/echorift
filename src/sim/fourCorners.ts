@@ -1,5 +1,6 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
 import { PITCH_LIMIT_ELEVATED_DEG, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { bendFlight } from './inhale'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
 
@@ -428,6 +429,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   state.balls = []
   for (const ball of moving) {
     ball.trail = [...ball.trail.slice(1 - TRAIL_SAMPLES), { x: ball.p.x, y: ballY(ball), z: ball.p.z }]
+    bendFlight(state,ball,SEATS,GUARD_RADIUS,dt)
     let remaining = dt
     let consumed = false
     for (let bounce = 0; bounce < 8 && remaining > 1e-6; bounce++) {

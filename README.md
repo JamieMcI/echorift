@@ -30,6 +30,7 @@ Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173).
 | --- | --- | --- |
 | Aim | Turn and tilt, or drag in fallback mode | Move mouse or drag. Esc releases pointer lock |
 | Block | Align, thumb up | Align, Space up |
+| Draw a ball toward you | Hold the empty Iris on a crossing ball for 1–3 seconds | Hold Space and track the ball. Lift early to redirect it |
 | Catch and throw | Press the play surface at least 0.3 seconds early, lift to release. Use the pad with drag | Hold Space at least 0.3 seconds early, release to throw |
 | Change flight | Height | V |
 | Add a ball or restart with one | + or − | + or − |

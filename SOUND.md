@@ -39,6 +39,7 @@ A second approaching ball outranks a held ball's charge tone. Soften the lower l
 | Threat | A localized resonance in the threatened sector | Where a save may be needed. Keep it distinguishable from the ball's present location |
 | Block | A short glass ring answered by a softer inward bloom | The Iris is free |
 | Prepare | Draw breath on press. Let the harmonics converge at 0.3 seconds. Fade on an early lift | The Iris is ready to catch |
+| Inhale | Let the seed’s breath deepen as the field builds. When a ball bends, let a shared harmonic emerge between its voice and the seed | A ball is responding to your pull. Keep its true bearing audible |
 | Catch | The moving voice gathers into the membrane | The Iris is occupied |
 | Hold | A wet finger around a glass rim. Harmonics gather toward parity and full charge | How much speed is available. Avoid obscuring the second ball |
 | Overhold | After full charge, let the seed’s breath tighten around the listener. Keep the pitch steady and leave space for the second ball | The view is distorting. Power has stopped increasing |

@@ -16,7 +16,7 @@ function arrival(armed = true, aim = 0, elevated = false) {
 }
 
 describe('Iris', () => {
-  it('reaches the rim on press, signals readiness and waits without charging', () => {
+  it('reaches the rim, pulls and strains without charging the throw', () => {
     const match = createFourCorners()
     const blue = match.corners[0]
     stepFourCorners(match,.15,input)
@@ -26,7 +26,9 @@ describe('Iris', () => {
     expect(tendrilMotion(blue,.3).reach).toBe(1)
     expect(irisMotion(blue,.3).ready).toBe(1)
     expect(irisMotion(blue,6)).toMatchObject({ charge: 0, strain: 0, ready: .2 })
-    expect(tendrilMotion(blue,6)).toMatchObject({ reach: 1, cover: 0, growth: 0 })
+    expect(tendrilMotion(blue,3)).toMatchObject({ reach: 1, pull: 1, cover: 0 })
+    expect(tendrilMotion(blue,6).cover).toBeGreaterThan(0)
+    expect(tendrilMotion(blue,6).cover).toBeLessThan(1)
   })
 
   it('withdraws from the current length when a press ends early', () => {

@@ -7,7 +7,7 @@ import { irisMotion } from './irisMotion'
 
 const vertexShader = `
   varying vec2 local;
-  uniform float radius, cup, orbRadius, clearance, recoil, strain, time;
+  uniform float radius, pull, cup, orbRadius, clearance, recoil, strain, time;
   void main() {
     local = uv*2.-1.;
     float r = length(local);
@@ -17,14 +17,14 @@ const vertexShader = `
     float bowl = clearance - sqrt(max(0.,orbRadius*orbRadius-d*d)) - .024;
     float envelope = 1.-smoothstep(orbRadius*.84/radius, 1., r);
     float tremor = strain*.014*sin(time*29.+local.x*8.)*sin(r*11.);
-    float z = cup*bowl*envelope + (tremor-.21*recoil)*(1.-r*r);
+    float z = cup*bowl*envelope + (.36*pull+tremor-.21*recoil)*(1.-r*r);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy,z,1.);
   }
 `
 
 const fragmentShader = `
   varying vec2 local;
-  uniform float time, charge, cup, strain, progress, pulse, motion, ready;
+  uniform float time, charge, cup, strain, progress, pulse, motion, ready, pull;
   uniform vec3 tint, fire;
   #ifdef LOCAL_IRIS
     uniform vec2 size;
@@ -41,7 +41,7 @@ const fragmentShader = `
     float drift = time*1.18;
     // A slow traveling fold just inside the fixed interception boundary.
     float tension = .62*sin(a*3.+drift)+.38*sin(a*2.-drift*1.43);
-    float slack = motion*(1.-cup);
+    float slack = motion*(1.-cup)*(1.-.8*pull);
     float tremor = strain*sin(time*28.+a*6.+r*11.);
     float edge = .958 - .035*slack + (.014*motion+.052*slack)*tension + .022*tremor;
     float film = thread(r-edge,.016+.01*slack);
@@ -61,12 +61,13 @@ const fragmentShader = `
     vec3 sap = mix(glass,fire,.83*cup);
     vec3 light = glass*((.24+.36*slack)*film+.12*sheen+.15*pow(r,12.)+.69*rim);
     light += ready*vec3(.28,.78,1.)*(.52*film+.16*sheen+.5*vessels);
+    light += pull*vec3(.22,.83,.98)*(.37*vessels+.14*flow*smoothstep(.35,.95,r));
     light += sap*vessels*(.095+cup*(.11+.41*flow+.23*charge));
     light += fire*shoulder*(.14+.13*charge) + mix(glass,fire,.35)*wave*.23;
     light += glass*strain*(.12+.10*tremor)*smoothstep(.52,1.,r);
     #ifdef LOCAL_IRIS
       vec2 uv = gl_FragCoord.xy/size;
-      float distortion = .004+.016*sheen+.02*cup+.019*shoulder+.022*wave*motion+.014*tremor;
+      float distortion = .004+.057*pull+.016*sheen+.02*cup+.019*shoulder+.022*wave*motion+.014*tremor;
       vec2 bend = local*(1.-r*r)*distortion*smoothstep(.13,.6,r);
       vec3 image = texture2D(background,uv+bend*vec2(1.,size.x/size.y)).rgb;
       gl_FragColor = vec4(image+light+vec3(.004,.012,.022),1.);
@@ -86,7 +87,7 @@ export function createLens(radius: number, seat: number) {
     background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
     fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
     radius: { value: radius }, orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
-    ready: { value: 0 }, progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
+    pull: { value: 0 }, ready: { value: 0 }, progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
   }
   const lens = new THREE.Mesh(new THREE.RingGeometry(0,radius,local ? 96 : 48,local ? 24 : 12),
     new THREE.ShaderMaterial({
@@ -124,6 +125,7 @@ export function createLens(radius: number, seat: number) {
     uniforms.cup.value = state.cup
     uniforms.orbRadius.value = COURT.ballRadius*state.scale
     uniforms.strain.value = reduced ? 0 : Math.max(instability, state.strain)
+    uniforms.pull.value = state.pull
     uniforms.ready.value = state.ready
     uniforms.progress.value = state.progress
     uniforms.pulse.value = state.pulse

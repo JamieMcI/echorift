@@ -22,7 +22,13 @@ Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks
 | Already holding | A second ball passes the Iris even if aligned. The shell or an opening takes the hit |
 | Off target | Flight continues until the next contact |
 
-Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. You can wait ready indefinitely. The catch starts the clock for charge and refraction. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
+Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. Keep pressing to draw a passing ball toward you. Charge starts only when you catch. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
+
+### Inhale
+
+Track a crossing fireball while pressing with an empty Iris. For the first second, you can prepare a normal catch without disturbing the flight. The pull then builds slowly, reaching a quarter of its strength at two seconds and full strength at three. Beyond three seconds the edges of the view begin to distort.
+
+The strongest pull is straight ahead of the Iris. It fades to zero at 22° off aim. Both free balls can curve. Height adds vertical steering. The ball keeps its speed and still has to meet the 17° Iris to be caught. Lift early to let the ball continue on its new course. Catching ends the pull on both balls immediately and starts the usual charge sequence.
 
 ### Looking down
 

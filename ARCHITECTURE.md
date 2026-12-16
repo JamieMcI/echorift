@@ -20,6 +20,8 @@ World units are meters and seconds. Y points up. World heading zero faces negati
 
 The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter changes the input reference. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
 
+[Inhale](src/sim/inhale.ts) sums each empty Iris’s directional pull before the swept contacts of a fixed step. Project out the component parallel to the velocity and normalize back to the incoming speed. Edge cues and bots forecast a straight segment and one possible bank from the latest velocity. Predictions update as the ball curves and assume no further steering.
+
 The shared perimeter defines both walls and contact planes. Sweep the ball to the earliest valid contact, resolve it and consume the remaining step. Height selects spatial or planar flight. A free Iris can intercept before the dome. A held Iris cannot. The [charge curve](GAMEPLAY.md#charging-a-throw) uses stored incoming speed and simulation time. Visual growth leaves collision size unchanged.
 
 The predictor checks the first defensive contact directly or after one bank. It selects one earliest threat for a seat. A prediction can change after a save. Never emit a real contact sound from a prediction.

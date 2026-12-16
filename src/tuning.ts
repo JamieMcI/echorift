@@ -19,6 +19,11 @@ export const DORMANCY_SECONDS = 1.15
 
 export const CATCH_PREP_SECONDS = 0.3
 
+/** Empty grip timing in seconds, lateral acceleration in m/s². */
+export const INHALE = {
+  start: 1, full: 3, halfAngleDeg: 22, acceleration: 9,
+} as const
+
 export const FIXED_STEP_SECONDS = 1 / 60
 
 export const MAX_FRAME_SECONDS = 0.1

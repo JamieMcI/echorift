@@ -44,6 +44,10 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 Does the loss of precision make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
+### Silent trial — Inhale
+
+Track a ball crossing between walls. Compare a short press, three seconds of tracking and a lift just before contact. Can you break a repeating bank or redirect a shot toward a rival without catching it? With two balls, check that grabbing the first leaves the second free. Try both Height settings. The bots retain their existing catch choices.
+
 ## 4. The Hunt
 
 **Proposed.** Can the ear lead the turn? Follow the [listening trials](SOUND.md#listening-trials). Deliver one spatial ball, one bank and mute first. Compare identical rallies in silence, with headphones and briefly with the picture hidden. Test wrist-only versus head-and-phone turns.

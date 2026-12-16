@@ -1,4 +1,5 @@
-import { CATCH_PREP_SECONDS } from '../tuning'
+import { inhaleStrength } from '../sim/inhale'
+import { CATCH_PREP_SECONDS, INHALE } from '../tuning'
 import { chargeRatio } from '../sim/charge'
 import { irisPitch, protectedAim, SEATS, type FourCorners } from '../sim/fourCorners'
 
@@ -36,6 +37,7 @@ export function irisMotion(corner: Corner, elapsed: number, reduced = false) {
     scale: heldScale(ratio),
     cup: held ? (reduced ? 1 : smooth(clamp(age/.16))) : 0,
     strain: reduced ? 0 : smooth(clamp((age-2)/2)),
+    pull: inhaleStrength(corner,elapsed),
     ready: readyAge < -1e-9 ? 0 : .2 + (reduced ? 0 : .8*(1-smooth(clamp(readyAge/.24)))),
     progress,
     pulse: reduced ? 0 : (1-progress)*(block ? .6 : 1),
@@ -56,11 +58,15 @@ export function tendrilMotion(corner: Corner, elapsed: number) {
   const reach = prep ? clamp(((prep.ended ?? elapsed)-prep.since)/CATCH_PREP_SECONDS)*(1-withdrawal)
     : held || release ? 1-retreat : 0
   const growth = smooth(clamp((age-2)/3))
+  const waiting = prep ? (prep.ended ?? elapsed)-prep.since : 0
+  const strain = smooth(clamp((waiting-INHALE.full)/2))*(1-withdrawal)
+  const pull = inhaleStrength(corner,elapsed)
   return {
     reach,
+    pull,
     feed: smooth(clamp(age/2)),
     growth: growth*(1-retreat),
-    cover: smooth(clamp((age-3)/2))*(1-retreat)**3,
+    cover: prep ? .58*strain : smooth(clamp((age-3)/2))*(1-retreat)**3,
     preparing: !!prep,
     fade: 1-retreat-withdrawal,
     ballId: held ? held.ball.id : release?.ballId ?? 0,

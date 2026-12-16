@@ -24,14 +24,14 @@ function branches() {
 
 export function createTendrils(radius: number) {
   const uniforms = {
-    radius: { value: radius }, reach: { value: 0 }, feed: { value: 0 }, growth: { value: 0 },
+    pull: { value: 0 }, radius: { value: radius }, reach: { value: 0 }, feed: { value: 0 }, growth: { value: 0 },
     cover: { value: 0 }, fade: { value: 0 }, time: { value: 0 }, fire: { value: new THREE.Color() },
   }
   const mesh = new THREE.Mesh(branches(),new THREE.ShaderMaterial({
     uniforms, transparent: true, depthTest: false, depthWrite: false,
     side: THREE.DoubleSide, forceSinglePass: true,
     vertexShader: `
-      uniform float radius, reach, feed, growth, cover, time;
+      uniform float radius, pull, reach, feed, growth, cover, time;
       varying vec4 strand;
       void main() {
         float id = floor(position.z*.5);
@@ -53,9 +53,9 @@ export function createTendrils(radius: number) {
         float sway = sin(time*(.85+depth*.44)+seed+t*6.);
         float writhe = sin(11.*t+seed-time*1.63)+.38*sin(22.*t+seed+time*2.);
         float bend = .16*sway+.053*writhe+growth*(.056*writhe+.048*sway);
-        vec2 p = mix(root,end,t)+tangent*bend*sin(t*3.14159);
+        vec2 p = mix(root,end,t)+tangent*bend*(1.-.76*pull)*sin(t*3.14159);
         p += tangent*fork*growth*.12*sin(split*3.14159);
-        float width = (.012+.008*feed+.056*growth+.022*cover)
+        float width = (.012+.011*pull+.008*feed+.056*growth+.022*cover)
           *(.61+.69*depth)*(1.-.52*t)*(1.-.47*fork);
         width *= 1.-.98*smoothstep(.78,1.,position.y)*(1.-reach);
         width *= 1.+.14*sin(seed+t*12.)+.08*sway;
@@ -94,6 +94,7 @@ export function createTendrils(radius: number) {
     const m = tendrilMotion(corner,elapsed)
     mesh.visible = m.reach > 0
     uniforms.time.value = reduced ? 0 : elapsed
+    uniforms.pull.value = m.pull
     uniforms.reach.value = m.reach
     uniforms.feed.value = m.feed
     uniforms.growth.value = m.growth

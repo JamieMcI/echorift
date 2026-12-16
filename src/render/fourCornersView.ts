@@ -5,7 +5,8 @@ import {
   BALL_COLORS, COURT_HEIGHT, GUARD_RADIUS, PERIMETER, SEATS, SHIELD_ANGLE,
   TILE_COUNT, direction, threatFor, tileHeading, type FourCorners,
 } from '../sim/fourCorners'
-import { COURT, FORTRESS } from '../tuning'
+import { heldPose } from '../sim/court'
+import { COURT } from '../tuning'
 import { observatory } from './observatory'
 import { lifeAt } from './life'
 import { createArmor } from './armor'
@@ -208,15 +209,11 @@ export function createFourCornersView() {
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
       }))
       state.corners.forEach((corner, i) => {
-        const { held, aim, pitch } = i === 0 ? blue : corner
+        const pose = i === 0 ? blue : corner
+        const { held } = pose
         if (!held) return
-        const center = SEATS[i]!.center
-        const forward = direction(aim)
-        const distance = GUARD_RADIUS + FORTRESS.orbClearance
-        const climb = state.elevated ? degToRad(pitch) : 0
+        const { p, y } = heldPose(i, pose, state.elevated)
         const charge = chargeRatio(state.elapsed - held.since)
-        const p = { x: center.x + forward.x * distance * Math.cos(climb), z: center.z + forward.z * distance * Math.cos(climb) }
-        const y = ALT + distance * Math.sin(climb)
         items.push({ ball: { ...held.ball, trail: [] }, p, y, scale: heldScale(charge), glow: 0.41 + charge * 0.36 })
       })
       orbs.forEach(({ mesh, glow, pool, trail }, i) => {

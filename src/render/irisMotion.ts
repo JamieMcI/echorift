@@ -1,15 +1,14 @@
 import { inhaleStrength } from '../sim/inhale'
 import { CATCH_PREP_SECONDS, INHALE } from '../tuning'
 import { chargeRatio } from '../sim/charge'
-import { irisPitch, protectedAim, SEATS, type FourCorners } from '../sim/fourCorners'
+import { localPose } from '../sim/court'
+import type { Corner, FourCorners } from '../sim/fourCorners'
 
-type Corner = FourCorners['corners'][number]
 // The camera may turn between fixed steps. Give the Iris, filaments and
 // held orb the same pose for this draw without advancing the simulation.
 export function visualAim(match: FourCorners, heading: number, pitch: number): Corner {
   const blue = match.corners[0]
-  const elevation = irisPitch(pitch,match.elevated,!!blue.held)
-  const aim = protectedAim(0, SEATS[0].heading + heading, blue.held ? elevation : 0)
+  const { aim, pitch: elevation } = localPose(heading, pitch, match.elevated, !!blue.held)
   if (blue.aim === aim && blue.pitch === elevation) return blue
   return { ...blue, aim, pitch: elevation }
 }

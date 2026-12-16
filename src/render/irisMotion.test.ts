@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { COURT, LOOK_DOWN_DEG } from '../tuning'
+import { heldPose } from '../sim/court'
 import { createFourCorners, direction, SEATS, stepFourCorners } from '../sim/fourCorners'
 import { irisMotion, tendrilMotion, visualAim } from './irisMotion'
 
@@ -68,6 +69,23 @@ describe('Iris', () => {
     expect(tendrilMotion(corner,match.elapsed+.12).cover).toBeLessThan(.5)
     expect(tendrilMotion(corner,match.elapsed+.33)).toMatchObject({ reach: 0, cover: 0 })
     expect(tendrilMotion(createFourCorners().corners[0],6).reach).toBe(0)
+  })
+
+  it.each([
+    { elevated: true, aim: 90, pitch: 82 },
+    { elevated: true, aim: -90, pitch: -68 },
+    { elevated: false, aim: 359, pitch: 45 },
+  ])('launches from the last displayed pose at $aim°, $pitch° with Height $elevated', ({ elevated, aim, pitch }) => {
+    const match = arrival(true, 0, elevated)
+    const drawn = visualAim(match, aim, pitch)
+    const { p, y } = heldPose(0, drawn, elevated)
+    const dt = 1/60
+    stepFourCorners(match, dt, { ...input, aim, pitch, elevated, armed: false, release: true })
+    const ball = match.balls[0]
+    expect(match.corners[0].held).toBeNull()
+    expect(ball.p.x - dt*ball.v.x).toBeCloseTo(p.x, 10)
+    expect(ball.p.z - dt*ball.v.z).toBeCloseTo(p.z, 10)
+    expect(ball.y! - dt*ball.vy!).toBeCloseTo(y, 10)
   })
 
   it('looks down independently of the Iris and releases into a floor bank', () => {

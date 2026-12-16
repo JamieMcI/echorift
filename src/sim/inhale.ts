@@ -1,9 +1,6 @@
 import { degToRad } from '../angles'
 import { COURT, INHALE } from '../tuning'
-import type { FourCorners, Point } from './fourCorners'
-
-type Corner = FourCorners['corners'][number]
-type Ball = FourCorners['balls'][number]
+import type { Ball, Corner, FourCorners, Point } from './fourCorners'
 
 const edge = Math.cos(degToRad(INHALE.halfAngleDeg))
 

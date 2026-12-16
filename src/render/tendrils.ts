@@ -1,4 +1,4 @@
-import { pressFilm } from './groundFilm'
+import { pressFilm, type FilmUniforms } from './groundFilm'
 import * as THREE from 'three'
 import { BALL_COLORS, type FourCorners } from '../sim/fourCorners'
 import { tendrilMotion } from './irisMotion'
@@ -23,9 +23,9 @@ function branches() {
   return geometry
 }
 
-export function createTendrils(radius: number) {
+export function createTendrils(radius: number, film: FilmUniforms) {
   const uniforms = {
-    press: { value: 0 }, sink: { value: 0 },
+    ...film,
     pull: { value: 0 }, radius: { value: radius }, reach: { value: 0 }, feed: { value: 0 }, growth: { value: 0 },
     cover: { value: 0 }, fade: { value: 0 }, time: { value: 0 }, fire: { value: new THREE.Color() },
   }

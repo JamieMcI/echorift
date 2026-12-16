@@ -1,4 +1,4 @@
-import { pressFilm } from './groundFilm'
+import { pressFilm, type FilmUniforms } from './groundFilm'
 import * as THREE from 'three'
 import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
@@ -94,8 +94,10 @@ export function createLens(radius: number, seat: number) {
   const local = seat === 0
   const size = new THREE.Vector2()
   const background = { value: local ? new THREE.FramebufferTexture(1, 1) : null }
+  // The tendril endpoints and rim read the same deformation on every draw.
+  const film: FilmUniforms = { press: { value: 0 }, sink: { value: 0 } }
   const uniforms = {
-    press: { value: 0 }, sink: { value: 0 },
+    ...film,
     background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
     fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
     radius: { value: radius }, orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
@@ -109,7 +111,7 @@ export function createLens(radius: number, seat: number) {
   // Only the player's membrane needs a copy of the completed scene.
   const rival = local ? null : createRivalInhale(radius,uniforms.tint.value)
   if (rival) lens.add(rival.mesh)
-  const tendrils = local ? createTendrils(radius) : null
+  const tendrils = local ? createTendrils(radius, film) : null
   const membrane = local ? createMembrane(background,size) : null
   if (tendrils && membrane) {
     lens.add(tendrils.mesh,membrane.mesh)
@@ -130,8 +132,6 @@ export function createLens(radius: number, seat: number) {
     uniforms.sink.value = sink
     uniforms.press.value = press
     if (tendrils && membrane) {
-      tendrils.mesh.material.uniforms.press.value = press
-      tendrils.mesh.material.uniforms.sink.value = sink
       const cover = tendrils.update(corner,elapsed,reduced)
       membrane.update(cover,reduced ? 0 : elapsed)
     }

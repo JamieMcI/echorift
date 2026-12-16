@@ -4,6 +4,8 @@ import { GUARD_RADIUS } from '../sim/fourCorners'
 
 // Once the membrane meets the stone, compress its lower half and widen
 // the shoulder. Use the same mapping for the attached filament ends.
+export type FilmUniforms = { press: { value: number }; sink: { value: number } }
+
 export const pressFilm = `
   uniform float press, sink;
   vec2 pressed(vec2 point) {

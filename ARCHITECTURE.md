@@ -11,7 +11,9 @@ Vite, TypeScript and Three.js run in a portrait browser. The Mac is the fast ite
 | Browser | [main.ts](src/main.ts) | Start, permissions, round controls, cancellation, visibility and frame loop |
 | Input | [look.ts](src/input/look.ts), [catch.ts](src/input/catch.ts) | Calibrated pose or drag, arming, grip and release |
 | Time | [clock.ts](src/sim/clock.ts), [tuning.ts](src/tuning.ts) | Fixed 1/60 s steps, bounded frame catch-up and shared measurements |
-| Rules | [fourCorners.ts](src/sim/fourCorners.ts), [charge.ts](src/sim/charge.ts) | Seats, bots, balls, catches, collision order, broken sectors, winner and predictions |
+| Court geometry | [court.ts](src/sim/court.ts) | Perimeter, seats, shield limits, sector boundaries and held ball position |
+| Contact queries | [contacts.ts](src/sim/contacts.ts) | Wall and dome intersections, bounce response and one-bank predictions |
+| Rules | [fourCorners.ts](src/sim/fourCorners.ts), [charge.ts](src/sim/charge.ts) | Bot decisions, serves, catches, charge, collision order, damage and winner |
 | Presentation | [scene.ts](src/render/scene.ts), [fourCornersView.ts](src/render/fourCornersView.ts) | Camera, court, domes, Iris and orb visuals. DOM edge cues are applied by the browser layer |
 
 ### Coordinates and contacts
@@ -19,6 +21,8 @@ Vite, TypeScript and Three.js run in a portrait browser. The Mac is the fast ite
 World units are meters and seconds. Y points up. World heading zero faces negative Z. Positive degrees turn right. The horizontal direction is (sin h, −cos h) in XZ after converting to radians. Wrap headings to [0°, 360°). Use the shortest signed difference across north.
 
 Keep calibrated sensor pitch and accumulated drag in input degrees. Map upward input once per frame with [courtPitch](src/input/aim.ts). Pass that same world pitch to simulation, cues and the camera. The camera uses roll-free heading and pitch on both devices. Bots already aim in world degrees.
+
+The simulation and between-step preview both use `localPose` for Blue’s aim. Rendering and launch both use `heldPose` for the ball’s center. The soft fold against the floor remains visual. Contact queries read the supplied match, and prediction advances only a temporary copy of a ball.
 
 The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter changes the input reference. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
 

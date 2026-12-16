@@ -79,7 +79,7 @@ const plateFragment = `
     #ifdef INSIDE
       float side = 1.-abs(normalize(eye).z);
       float grazing = smoothstep(.045,.23,side);
-      float shine = grazing*(.026+.27*rim)*breath;
+      float shine = grazing*(.014+.17*rim)*breath;
       vec3 glass = mix(tint,hot,rim);
       glass += warning*vec3(.55,.65,.75);
       gl_FragColor = vec4(mix(glass,vec3(1.,.32,.08),step(warning,warmth)*min(1.,warmth*6.)),

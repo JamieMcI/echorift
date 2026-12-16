@@ -38,8 +38,8 @@ export function createFourCornersView() {
   const bankMaterial = new THREE.MeshBasicMaterial({ color: 0xba8344, toneMapped: false })
   const bronze = new THREE.MeshBasicMaterial({ color: 0xffb859 })
   const wallMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0x6385b1, roughness: 0.4, metalness: 0.15, transparent: true,
-    opacity: 0.09, depthWrite: false, side: THREE.DoubleSide,
+    color: 0x938170, roughness: 0.4, metalness: 0.15, transparent: true,
+    opacity: 0.045, depthWrite: false, side: THREE.DoubleSide,
   })
   const walls = PERIMETER.map((a, i) => {
     const b = PERIMETER[(i + 1) % PERIMETER.length]!
@@ -202,7 +202,7 @@ export function createFourCornersView() {
           })
         })
       })
-      canopy.update(state,reduceMotion.matches,lives)
+      canopy.update(state,reduceMotion.matches)
       updateBanks(state)
       const items = state.balls.map((ball) => ({
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
@@ -227,7 +227,7 @@ export function createFourCornersView() {
           return
         }
         const color = BALL_COLORS[item.ball.id % 2]!
-        mesh.material.uniforms.tint.value.setHex(item.ball.id % 2 ? 0x448bff : 0xff7908)
+        mesh.material.uniforms.tint.value.setHex(item.ball.id % 2 ? 0x448bff : 0xff990d)
         mesh.material.uniforms.time.value = state.elapsed
         mesh.rotation.set(state.elapsed*1.6, state.elapsed*2, 0)
         mesh.position.set(item.p.x, item.y, item.p.z)

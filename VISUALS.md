@@ -13,12 +13,14 @@ The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264c
 | Fireballs | Bright solid centers, softer halos and tapered curling tails that follow the real path | Which ball moved where, including through a bounce |
 | Glass | A local honeycomb ripple in the ball's color for about half a second on the struck wall or ceiling | The precise plane of impact. Keep the rest of the pane quiet |
 | Plateau | Rough fractured basalt flush with the court, occasional obsidian shards, dim embers, fading gold seams and contact shadows | The court belongs to a landscape in every direction |
-| Horizon | Three distant monoliths, layered volcanic ridges and violet haze | Stable landmarks when looking away |
-| Sky | A vast cropped planet, drifting violet clouds crossing the window in about three minutes | Scale and time. Avoid star grids, small moving lights and discs the size of the Iris |
+| Horizon | Three distant monoliths, smoky slate ridges, burnt sienna and dusty rose at dusk | Stable landmarks when looking away |
+| Sky | A stationary black eclipse with an ivory-gold corona, low drifting smoke and clear charcoal overhead | Scale and time. Avoid star grids, small moving lights and discs the size of the Iris |
 
 ## Where the court ends
 
-With Height on, look up through a seamless sheet of liquid light. Slow teal folds move independently of the violet sky. The four seeds cast diffuse color into the glass. A free ball approaching the ceiling produces a broken reflection that converges on the ball at contact. Only a confirmed impact reveals the honeycomb. Keep that pattern off the resting ceiling so the fortress scales remain distinct. Reduced motion holds the current still. The bronze frame stays in both modes.
+The eclipse sits 35° left of Amber and 32° above the horizon. Its 34° diameter spans twice the Iris. The stationary corona gives a bearing when turning back toward the court. Keep the sky above it quiet. Reserve strong color for living organisms and fireballs.
+
+With Height on, the ceiling shows itself through the rippled reflection of a nearby fireball. The reflection converges on the ball at contact. Only the impact reveals the honeycomb. Reduced motion holds the ripple texture still. The bronze frame stays in both modes.
 
 As the Iris meets the obsidian, its lower rim flattens and the sides widen. The tendrils follow the film. A narrow glint remains when the empty Iris points below the lowest playable shot. This deformation is visual. It adds no interception area and leaves the held orb on its existing path.
 
@@ -51,7 +53,7 @@ The tail shows which fields reach a fireball. Two colors weave together even if 
 
 ### The Iris trial
 
-The **Iris** is the seed’s clear, movable membrane. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.
+The **Iris** is the seed’s clear, movable membrane. At rest Blue sees a nearly colorless pearl rim with small iridescent glints. Blue light returns as the tendrils connect. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.
 
 | Moment | What Blue sees |
 | --- | --- |

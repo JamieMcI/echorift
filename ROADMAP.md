@@ -44,6 +44,10 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 Does the loss of precision make you want to let go while still giving you control of the throw? Check comfort before considering camera movement or haptics. Keep rotation of the shell an independent question because moving a gap affects aim and fairness.
 
+### Silent trial — Volcanic dusk
+
+The persistent honeycomb competed with the scales. The aurora and high clouds made the crown hard to read. Face Amber, turn 35° left and lift the Iris toward the eclipse. Can you distinguish both silhouettes immediately? Track a ceiling bank, then look straight up and return to Amber. Check that the reflection remains legible, the sky stays quiet and a threatened scale still catches your eye. Repeat with Height off.
+
 ### Silent trial — Court boundaries
 
 Face Amber and tilt down slowly. Follow the lower rim onto the stone, sweep sideways and return to Blue. Can you find the seed without seeing a fade? Catch a low shot and watch where the tendrils meet the film. Look up and bank a throw. Can you tell the reflection from the real ball? Watch for a smooth surface on approach, a local honeycomb at contact and a return to clear glass. Check that the glass stays quiet at level aim. Repeat with Height off and check that the canopy disappears while the frame remains.

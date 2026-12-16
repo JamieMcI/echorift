@@ -103,7 +103,7 @@ export const plateauShader = `
     float graininess = cloud(uv*5.);
     float grit = noiseAt(uv*118.);
     float light = max(0.,dot(normal,normalize(vec3(-.8,.32,-.46))));
-    vec3 basalt = vec3(.016,.012,.026)*(.16+graininess*graininess*1.5+.45*grit);
+    vec3 basalt = vec3(.016,.014,.015)*(.16+graininess*graininess*1.5+.45*grit);
     basalt += vec3(.135,.061,.043)*light*light*graininess;
 
     // Distort the plates at two scales and pick out the sunward lip.
@@ -119,15 +119,15 @@ export const plateauShader = `
     float strata = noiseAt(vec2(uv.x+uv.y*.4,uv.y-uv.x*.4)*vec2(10.,74.)+warp+plate.g*4.);
     float pits = smoothstep(.64,.88,grit);
     basalt *= mix(1.,(.46+plate.g)*(.68+.64*strata)*(1.-.64*pits),detail);
-    basalt += vec3(.1,.072,.11)*lip*detail*(.25+grit);
+    basalt += vec3(.1,.081,.066)*lip*detail*(.25+grit);
     basalt *= 1.-detail*(.88*crack+.12*(1.-smoothstep(.02,.13,chip)));
     basalt += vec3(.34,.064,.006)*crack*smoothstep(.7,.84,graininess)*detail;
 
     float shadow = texture2D(contacts,p/span+.5).r;
     basalt *= 1.-.89*shadow*(1.-smoothstep(.03,.36,world.y));
     vec3 reflected = reflect(normalize(world-cameraPosition),normal);
-    vec3 violet = vec3(.042,.028,.087)*smoothstep(-.2,.65,reflected.y);
-    basalt = mix(basalt, .16*basalt + violet + vec3(.16,.096,.12)*pow(light,8.), glass);
+    vec3 dusk = vec3(.048,.031,.023)*smoothstep(-.2,.65,reflected.y);
+    basalt = mix(basalt, .16*basalt + dusk + vec3(.16,.096,.064)*pow(light,8.), glass);
 
     // Share the floor's exact world-space seam, fading it into the outer rock.
     vec2 q = abs(p);
@@ -136,9 +136,9 @@ export const plateauShader = `
     basalt += vec3(.44,.15,.018)*vein*(1.-smoothstep(0.,3.5,margin))
       * (1.-crack)*smoothstep(.27,.5,graininess)*(1.-smoothstep(.05,.1,world.y));
     float fog = 1.-exp(-.012*distanceXZ);
-    vec3 haze = mix(vec3(.087,.032,.12),vec3(.24,.086,.27),smoothstep(60.,250.,distanceXZ));
+    vec3 haze = mix(vec3(.036,.032,.035),vec3(.17,.067,.046),smoothstep(60.,250.,distanceXZ));
     float mist = smoothstep(24.,130.,distanceXZ)*exp(-max(world.y,0.)*.19);
-    gl_FragColor = vec4(mix(basalt,haze,fog) + mist*vec3(.12,.05,.13),1.);
+    gl_FragColor = vec4(mix(basalt,haze,fog) + mist*vec3(.067,.036,.027),1.);
     #include <colorspace_fragment>
   }
 `

@@ -51,7 +51,12 @@ const fragmentShader = `
     float sheen = thread(r-edge,.068)*slack;
     float rim = smoothstep(.979,.996,r);
     vec3 pearl = .55+.45*cos(vec3(.3,2.6,4.5)+a*3.+drift+tension*.54);
-    vec3 glass = mix(tint,pearl,.54);
+    #ifdef LOCAL_IRIS
+      float glint = pow(.5+.5*cos(5.*a+drift),8.);
+      vec3 glass = mix(vec3(.92,.88,.82),pearl,.09+.45*glint);
+    #else
+      vec3 glass = mix(tint,pearl,.54);
+    #endif
 
     // Thin forked vessels. Their inner ends reach toward the ball on capture.
     float path = 7.*a + 1.35*sin(3.*a+4.*r+.4*sin(drift)) + .38*sin(14.*r+a) + .24*tremor;
@@ -63,6 +68,9 @@ const fragmentShader = `
     float wave = pulse*thread(r-(.1+progress*1.17),.065);
     vec3 sap = mix(glass,fire,.83*cup);
     vec3 light = glass*((.24+.36*slack)*film+.12*sheen+.15*pow(r,12.)+.69*rim);
+    #ifdef LOCAL_IRIS
+      light *= .67+.23*glint;
+    #endif
     light += ready*vec3(.28,.78,1.)*(.52*film+.16*sheen+.5*vessels);
     light += pull*vec3(.22,.83,.98)*(.37*vessels+.14*flow*smoothstep(.35,.95,r));
     light += sap*vessels*(.095+cup*(.11+.41*flow+.23*charge));
@@ -73,7 +81,7 @@ const fragmentShader = `
       float distortion = .004+.057*pull+.016*sheen+.02*cup+.019*shoulder+.022*wave*motion+.014*tremor;
       vec2 bend = local*(1.-r*r)*distortion*smoothstep(.13,.6,r);
       vec3 image = texture2D(background,uv+bend*vec2(1.,size.x/size.y)).rgb;
-      gl_FragColor = vec4(image+light+vec3(.004,.012,.022),1.);
+      gl_FragColor = vec4(image+light+vec3(.006),1.);
     #else
       float alpha = .065+.77*rim+.24*film+.22*shoulder+.34*wave+.21*cup*vessels;
       gl_FragColor = vec4(tint*.48+light,min(1.,alpha));

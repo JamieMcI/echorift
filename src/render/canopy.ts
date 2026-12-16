@@ -1,17 +1,14 @@
 import * as THREE from 'three'
-import { BALL_COLORS, COURT_HEIGHT, SEATS, type FourCorners } from '../sim/fourCorners'
+import { BALL_COLORS, COURT_HEIGHT, type FourCorners } from '../sim/fourCorners'
 import { COURT } from '../tuning'
-import type { Life } from './life'
 
 // Work in the same pane coordinates as the bank ripple (world X, -Z).
 export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Texture }) {
   const time = { value: 0 }
   const orbs = [new THREE.Vector4(), new THREE.Vector4()]
   const colors = [new THREE.Color(),new THREE.Color()]
-  const seeds = SEATS.map(({ center }) => new THREE.Vector3(center.x,-center.z,0))
-  const tints = SEATS.map(seat => new THREE.Color(seat.color))
   const mesh = new THREE.Mesh(new THREE.ShapeGeometry(outline),new THREE.ShaderMaterial({
-    uniforms: { time, grainMap, seeds: { value: seeds }, tints: { value: tints }, orbs: { value: orbs }, colors: { value: colors } },
+    uniforms: { time, grainMap, orbs: { value: orbs }, colors: { value: colors } },
     transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
     vertexShader: `
       varying vec2 pane;
@@ -29,32 +26,18 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
       uniform vec3 colors[2];
       uniform float time;
       uniform sampler2D grainMap;
-      uniform vec3 seeds[4], tints[4];
       float grain(vec2 p) { return texture2D(grainMap,p/256.).r-.5; }
 
       void main() {
-        vec2 slope = ray.xz*vec2(1.,-1.)/ray.y;
-        float overhead = smoothstep(.22,.9,normalize(ray).y);
-        // Wind the light through the glass in world space. The long folds
-        // stay anchored as the player turns, independent of the sky drift.
+        // Outside the reflection the glass is clear. Only the contact
+        // ripple draws a pattern on it.
+        vec3 color = vec3(0.);
+        float opacity = 0.;
         float t = time*.075;
         vec2 p = vec2(pane.x+pane.y,pane.x-pane.y)*.707107;
         float warp = sin(.38*p.x+.16*p.y+t)+.52*sin(.68*p.y-.24*p.x-t);
         vec2 flow = vec2(p.x+.8*sin(.6*p.y+t),p.y+1.35*warp);
         float mist = grain(flow*vec2(.48,1.4)+t)+.34*grain(flow*vec2(.9,4.)-t);
-        float fold = sin(flow.y*.78+.42*mist+.22*t);
-        float veil = exp(-abs(fold)*5.)*(.54+.43*sin(.39*p.x+t)+.32*mist);
-        float silk = .5+.5*sin(13.*fold+3.*mist);
-        vec3 color = vec3(.009,.022,.064)+vec3(.014,.017,.043)*mist;
-        color += vec3(.028,.32,.34)*max(0.,veil)*(.44+.56*silk);
-        float opacity = .02+overhead*.53;
-
-        // Diffuse returns from the four living shells at ball height.
-        vec2 court = pane+slope*${(COURT_HEIGHT-COURT.ballAltitude).toFixed(3)};
-        for (int i=0; i<4; i++) {
-          vec2 d = court-seeds[i].xy;
-          color += tints[i]*seeds[i].z*exp(-dot(d,d)*.026)*(.054+.034*mist);
-        }
         float ripple = grain(vec2(p.x*2.5,p.y*17.+warp)+t);
         for (int i=0; i<2; i++) {
           vec4 orb = orbs[i];
@@ -71,7 +54,7 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
           float glow = exp(-dot(offset,offset)*1.6)*(.12+.045*ring);
           float lit = orb.w*(glow+max(0.,reflection));
           color += colors[i]*colors[i]*lit;
-          opacity += lit*.54;
+          opacity += lit*1.45;
         }
         gl_FragColor = vec4(color,min(.84,opacity));
         #include <colorspace_fragment>
@@ -81,8 +64,7 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
   mesh.rotation.x = -Math.PI/2
   mesh.position.y = COURT_HEIGHT
   mesh.renderOrder = -2
-  function update(state: FourCorners, reduced: boolean, lives: readonly Life[]) {
-    seeds.forEach((seed,i) => { seed.z = lives[i].reflection })
+  function update(state: FourCorners, reduced: boolean) {
     mesh.visible = state.elevated
     time.value = reduced ? 0 : state.elapsed
     orbs.forEach((orb,i) => {
@@ -93,6 +75,8 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
       orb.set(ball.p.x,-ball.p.z,gap,light)
       colors[i].setHex(BALL_COLORS[ball.id%2])
     })
+    // Keep the parent visible so its bank ripple can finish after a bounce.
+    mesh.material.visible = orbs.some(orb => orb.w > 0)
   }
   return { mesh, update }
 }

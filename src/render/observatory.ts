@@ -57,28 +57,49 @@ const grain = `
 export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   const grainMap = { value: grainTexture() }
   const cloudAxis = { value: new THREE.Vector2(1, -1) }
+  // Fixed world bearing, independent of both camera rotation and cloud drift.
+  const bearing = direction(SEATS[0].heading-35)
+  const eclipse = new THREE.Vector3(bearing.x,Math.tan(degToRad(32)),bearing.z).normalize()
   const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 48, 24), new THREE.ShaderMaterial({
-    uniforms: { grainMap, cloudAxis },
+    uniforms: { grainMap, cloudAxis, eclipse: { value: eclipse } },
     side: THREE.BackSide, depthWrite: false, vertexShader,
     fragmentShader: grain + `
       uniform vec2 cloudAxis;
+      uniform vec3 eclipse;
       void main() {
         vec3 ray = normalize(world - cameraPosition);
         float h = max(0., ray.y);
-        float horizon = exp(-h*12.);
-        vec3 color = mix(vec3(.086,.009,.18), vec3(.001,.002,.014), smoothstep(0.,.48,h));
-        color += vec3(.29,.115,.21)*horizon;
-        vec2 uv = vec2(dot(ray.xz, cloudAxis), ray.y);
-        float bend = .19 + .13*uv.x*uv.x + .14*cloud(uv*4.);
-        float mist = cloud(uv*vec2(12.,68.));
-        float band = exp(-abs(h-bend)*16.);
-        color += vec3(.23,.023,.32)*band*mist*mist;
-        // A very large planet, mostly outside the neutral portrait view.
-        float limb = dot(ray,normalize(vec3(-.96,1.64,-.12))) - .818;
-        float disc = smoothstep(-.001,.001,limb);
-        float surface = noiseAt(vec2(ray.x-ray.z, ray.y)*vec2(12.,68.));
-        color = mix(color,vec3(.003,.002,.013)+.012*surface,disc);
-        color += vec3(.27,.09,.46)*(exp(-abs(limb)*260.) + .21*exp(-abs(limb)*38.));
+        float sunset = exp(-h*8.);
+        vec3 color = vec3(.0035,.003,.0037)+vec3(.59,.15,.064)*sunset;
+        color += vec3(.046,.024,.022)*exp(-h*4.8);
+        // Keep smoke close to the ridgeline, leaving the crown clear.
+        vec2 uv = vec2(dot(ray.xz,cloudAxis),h);
+        float ash = cloud(uv*vec2(9.,84.));
+        float band = h-.105-.048*cloud(uv*5.);
+        float smoke = smoothstep(.48,.75,ash)*exp(-340.*band*band);
+        color = mix(color,vec3(.044,.031,.029),smoke*.76);
+
+        // Signed angular distance from a 34 degree disc. Sample the
+        // corona around a continuous circle so there is no longitude seam.
+        float chord = length(ray-eclipse);
+        float edge = chord-2.*sin(radians(8.5));
+        float aa = max(.00035,.56*fwidth(edge));
+        float outside = smoothstep(-aa,aa,edge);
+        color = mix(vec3(.0026,.002,.0023),color,outside);
+        if (abs(edge)<.19) {
+          vec3 east = normalize(cross(eclipse,vec3(0.,1.,0.)));
+          vec2 ring = normalize(vec2(dot(ray,east),dot(ray,cross(east,eclipse))));
+          float d = max(0.,edge);
+          float wind = cloud(ring*9.)-.5;
+          float curl = wind*1.6+.36*sin(85.*d+wind*12.);
+          vec2 strand = ring+vec2(-ring.y,ring.x)*curl*d*3.;
+          float filament = cloud(strand*44.+ring*d*58.);
+          float reach = .004+.022*smoothstep(.4,.79,wind+.5);
+          float flare = pow(filament,3.)*exp(-d/reach)*outside;
+          float rim = exp(-abs(edge)/max(.0012,aa))*.51;
+          float halo = outside*(.073*exp(-d*58.)+.012*exp(-d*21.));
+          color += vec3(1.,.64,.32)*(rim+halo+.58*flare)*(1.-smoothstep(.12,.19,d));
+        }
         gl_FragColor = vec4(color,1.);
         #include <colorspace_fragment>
       }

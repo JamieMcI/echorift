@@ -1,6 +1,6 @@
 import { CATCH_PREP_SECONDS } from '../tuning'
 import { chargeRatio } from '../sim/charge'
-import { protectedAim, SEATS, type FourCorners } from '../sim/fourCorners'
+import { irisPitch, protectedAim, SEATS, type FourCorners } from '../sim/fourCorners'
 
 type Corner = FourCorners['corners'][number]
 // The camera may turn between fixed steps. Give the Iris, filaments and
@@ -8,7 +8,7 @@ type Corner = FourCorners['corners'][number]
 export function visualAim(match: FourCorners, heading: number, pitch: number): Corner {
   const blue = match.corners[0]
   const aim = protectedAim(0, SEATS[0].heading + heading)
-  const elevation = match.elevated ? pitch : 0
+  const elevation = irisPitch(pitch,match.elevated,!!blue.held)
   if (blue.aim === aim && blue.pitch === elevation) return blue
   return { ...blue, aim, pitch: elevation }
 }

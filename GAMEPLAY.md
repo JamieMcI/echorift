@@ -24,6 +24,10 @@ Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks
 
 Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. You can wait ready indefinitely. The catch starts the clock for charge and refraction. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
 
+### Looking down
+
+The camera can look 68° down. The empty Iris stops at 30° below level with Height on. While holding, the Iris stops sooner so the whole fireball clears the floor. A downward release banks off the stone. With Height off, the Iris and throws stay level. Looking down leaves the clock, threats and damage running. An offscreen warning can appear above the seed in either mode.
+
 ## Charging a throw
 
 The held orb stops traveling. Its growing appearance communicates stored energy. Its collision radius stays fixed. The speed on release uses the incoming speed saved at capture.

@@ -1,3 +1,4 @@
+import { HOME_STONE_RADIUS } from '../tuning'
 import * as THREE from 'three'
 import { PERIMETER } from '../sim/fourCorners'
 
@@ -89,11 +90,13 @@ export function plateauGeometry(stamp: (x: number, z: number, width: number) => 
 
 export const plateauShader = `
   uniform sampler2D slabs, contacts;
+  uniform vec4 home;
   uniform float span, extent, limit;
   varying float glass;
   void main() {
     vec3 normal = normalize(cross(dFdx(world),dFdy(world)));
     vec2 p = world.xz;
+    if (length(p-home.xy) <= ${HOME_STONE_RADIUS}) discard;
     float distanceXZ = length(p-cameraPosition.xz);
     float detail = 1.-smoothstep(6.,32.,distanceXZ);
     vec2 uv = p + world.y*vec2(.16,.29);

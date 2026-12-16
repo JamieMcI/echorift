@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
+import { LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
 import { createAim, dragAim, recenterAim, setRawHeading } from './aim'
 
 describe('dragAim', () => {
@@ -22,7 +22,7 @@ describe('dragAim', () => {
     dragAim(aim, 0, -10_000)
     expect(aim.pitchDeg).toBe(PITCH_LIMIT_DEG)
     dragAim(aim, 0, 10_000)
-    expect(aim.pitchDeg).toBe(-PITCH_LIMIT_DEG)
+    expect(aim.pitchDeg).toBe(-LOOK_DOWN_DEG)
   })
 })
 

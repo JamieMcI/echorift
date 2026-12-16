@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { PITCH_LIMIT_ELEVATED_DEG, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
 
@@ -49,6 +49,15 @@ const SHELL = Math.sqrt(FORTRESS.glass ** 2 - COURT.ballAltitude ** 2)
 export const TILE_RADIUS = SHELL
 export const GUARD_RADIUS = SHELL + (FORTRESS.shield - FORTRESS.glass)
 const SERVE_INTERVAL = 0.7
+
+// A cupped ball must have room for its full radius, even at the lowest aim.
+const heldFloorDeg = radToDeg(Math.asin((COURT.ballRadius+.015-COURT.ballAltitude) /
+  (GUARD_RADIUS+FORTRESS.orbClearance)))
+
+export function irisPitch(pitch: number, elevated: boolean, holding: boolean) {
+  if (!elevated) return 0
+  return Math.min(PITCH_LIMIT_ELEVATED_DEG,Math.max(holding ? heldFloorDeg : -PITCH_LIMIT_ELEVATED_DEG,pitch))
+}
 
 export const PERIMETER: Point[] = [
   { x: -INSET, z: -HALF }, { x: INSET, z: -HALF },
@@ -309,7 +318,7 @@ export function cornerCue(state: FourCorners, aim: number, pitchDeg = 0): EdgeCu
   const halfHorizontal = HORIZONTAL_FOV_DEG / 2
   let side: CueSide = delta < 0 ? 'left' : 'right'
   let marginDeg = Math.abs(delta) - halfHorizontal
-  if (state.elevated) {
+  if (state.elevated || pitchDeg < -PITCH_LIMIT_DEG) {
     const rise = ballY(threat.ball) - EYE_HEIGHT
     const ballPitch = radToDeg(Math.atan2(rise, Math.hypot(offset.x, offset.z)))
     const pitchDelta = ballPitch - pitchDeg
@@ -369,7 +378,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   state.elevated = input.elevated ?? state.elevated
   const local = state.corners[0]!
   local.aim = protectedAim(0, SEATS[0]!.heading + input.aim)
-  local.pitch = state.elevated ? (input.pitch ?? 0) : 0
+  local.pitch = irisPitch(input.pitch ?? 0,state.elevated,!!local.held)
   if (!state.elevated) {
     for (const ball of state.balls) {
       ball.y = COURT.ballAltitude

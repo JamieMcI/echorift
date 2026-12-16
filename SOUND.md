@@ -72,7 +72,7 @@ Replay the same serve or recorded input sequence with visuals only, both channel
 - **Locate.** One ball, Height off. Call left or right before turning. Compare first turn direction and time to turn.
 - **Read a bank.** Name the struck surface and follow the departing ball. Add Height and compare floor versus ceiling. Record front/back and high/low confusions.
 - **Choose.** Hold one orb and locate the other. Compare the catch and block decisions with the charge voice muted and enabled.
-- **Find home.** Add the seed voices, then a damaged sector. Can you name the missing voice and aim through a gap by ear? Remove any layer that masks a ball.
+- **Find home.** Try bringing the home pulse a little closer when looking down at Blue. Keep the incoming ball clear. Add the seed voices, then a damaged sector. Can you name the missing voice and aim through a gap by ear? Remove any layer that masks a ball.
 - **Stay oriented.** Repeat after recentering, switching apps and resuming. Compare wrist motion with turning the head. Check that the audio field, picture and aim agree.
 
 Record device, headphones, control mode, scene, observed errors and one adjustment. Treat audio-only play as an open question until people can repeat a deliberate save.

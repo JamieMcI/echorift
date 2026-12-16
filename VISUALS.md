@@ -31,6 +31,12 @@ The concept portrait shows the seed through parted scales. Use that intimacy for
 
 Your seed is felt through the timing of light in the periphery. Keep the center nearly clear. A grazing angle brings out translucent blue edges. Let the threatened sector brighten locally before impact. A full-screen lattice or opaque wash makes the approaching ball harder to read.
 
+### Blue up close
+
+Face Amber and look down. Blue is anchored 0.68 m into the court from the eye position. The bud and its pool of light fade into view between 31° and 49° below level. At about 60° the blue folds fill the center of the phone. Turning away leaves the seed in place.
+
+The roots catch the returning light of a block. A damaged sector makes the bud contract briefly. While holding a fireball, light runs outward along the roots nearest the Iris. Breach, rest and reset share the other seeds’ timing. Try looking down during a two-ball rally and check that the upper edge warning stays legible.
+
 ### The Iris trial
 
 The **Iris** is the seed’s clear, movable membrane. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.

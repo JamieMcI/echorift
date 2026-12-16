@@ -143,10 +143,10 @@ export function createArmor(seat: number, grainMap: { value: THREE.Texture }, ha
   }
 
   const seed = createSeed(seat,tint,phase,halo)
-  function update(life: Life) {
+  function update(life: Life, visibility = 0, aim = 0) {
     phase.value = life.phase
     breath.value = 1+.21*Math.sin(life.phase-1.95)
-    seed.update(life)
+    seed.update(life,visibility,aim)
   }
   return { core: seed.core, plate, update }
 }

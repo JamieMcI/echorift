@@ -1,5 +1,6 @@
 import { wrapDegrees } from './angles'
 import { createCatchInput } from './input/catch'
+import { lookPitch } from './input/aim'
 import { createLook } from './input/look'
 import { paintEdge } from './render/edgeView'
 import { createView } from './render/scene'
@@ -88,7 +89,7 @@ function applyHeight(next: boolean): void {
   match.elevated = next
   const limit = next ? PITCH_LIMIT_ELEVATED_DEG : PITCH_LIMIT_DEG
   look.aim.pitchLimitDeg = limit
-  look.aim.pitchDeg = Math.min(limit, Math.max(-limit, look.aim.pitchDeg))
+  look.aim.pitchDeg = lookPitch(look.aim.pitchDeg,limit)
   heightButton.setAttribute('aria-pressed', String(next))
   heightButton.textContent = next ? 'Height on' : 'Height'
 }

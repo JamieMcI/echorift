@@ -20,6 +20,7 @@ const TILE_WARNING_LEAD = 1.65
 
 export function createFourCornersView() {
   const scene = new THREE.Scene()
+  const look = new THREE.Vector3()
   scene.background = new THREE.Color(0x0b1221)
   scene.add(new THREE.HemisphereLight(0xcbdfff, 0x333651, 1.6))
   const key = new THREE.DirectionalLight(0xffd4b2, 1.6)
@@ -51,15 +52,20 @@ export function createFourCornersView() {
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(span, COURT_HEIGHT), wallMaterial)
     wall.position.y = COURT_HEIGHT / 2
     group.add(wall)
-    // The endpoint of each side meets the clipped corner, whose back is sealed by the boundary.
-    for (const y of [0.045, COURT_HEIGHT]) {
-      const rail = new THREE.Mesh(new THREE.BoxGeometry(span, 0.065, 0.09), y < 1 ? bronze : railMaterial)
-      rail.position.y = y
-      group.add(rail)
+    // The camera sits in Blue's wall. Keep its trim out of the downward view.
+    const home = group.position.x === SEATS[0].center.x && group.position.z === SEATS[0].center.z
+    function trim(y: number, height: number, depth: number, material: THREE.Material) {
+      const gap = home && y < COURT_HEIGHT ? 2.8 : 0
+      const width = gap ? (span-gap)/2 : span
+      for (const x of gap ? [-(width+gap)/2,(width+gap)/2] : [0]) {
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material)
+        rail.position.set(x,y,0)
+        group.add(rail)
+      }
     }
-    const bank = new THREE.Mesh(new THREE.BoxGeometry(span, 0.028, 0.045), bankMaterial)
-    bank.position.y = ALT
-    group.add(bank)
+    trim(.045,.065,.09,bronze)
+    trim(COURT_HEIGHT,.065,.09,railMaterial)
+    trim(ALT,.028,.045,bankMaterial)
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, COURT_HEIGHT, 0.11), railMaterial)
     post.position.set(-span / 2, COURT_HEIGHT / 2, 0)
     group.add(post)
@@ -153,7 +159,10 @@ export function createFourCornersView() {
       blue: FourCorners['corners'][number], finalFade = 0) {
       const now = state.elapsed + finalFade
       const lives = state.corners.map((corner,i) => lifeAt(i,corner,now,reduceMotion.matches))
-      environment.update(camera, lives.map(life => life.reflection), state.elapsed)
+      const down = -camera.getWorldDirection(look).y
+      const reveal = THREE.MathUtils.smoothstep(down, Math.sin(degToRad(31)), Math.sin(degToRad(49)))
+      const homeLight = reveal*lives[0].reflection*(1-.45*lives[0].contraction)
+      environment.update(camera, lives.map(life => life.reflection), state.elapsed,homeLight)
       const threat = threatFor(state, 0)
       seats.forEach(({ tiles, armor, shield, iris }, index) => {
         const corner = index === 0 ? blue : state.corners[index]!
@@ -175,7 +184,7 @@ export function createFourCornersView() {
         shield.rotation.y = Math.atan2(aim.x, aim.z)
         shield.rotation.x = -climb
         const life = lives[index]
-        armor.update(life)
+        armor.update(life,reveal,corner.aim)
         tiles.forEach((stack, tile) => {
           const sector = life.sector(tile)
           const normal = direction(tileHeading(index, tile))

@@ -1,5 +1,5 @@
 import { ORIENTATION_SILENCE_MS } from '../tuning'
-import { createAim, dragAim, recenterAim, type AimState } from './aim'
+import { createAim, dragAim, lookPitch, recenterAim, type AimState } from './aim'
 import { deviceQuaternion, poseFromDevice } from './orientation'
 import { cameraQuaternion, type Quat } from '../quat'
 
@@ -76,8 +76,7 @@ export function createLook(options: {
       screenAngleDegrees(),
       aim.yawOffsetDeg,
     )
-    const limit = aim.pitchLimitDeg
-    const pitch = Math.min(limit, Math.max(-limit, pose.pitchDeg))
+    const pitch = lookPitch(pose.pitchDeg,aim.pitchLimitDeg)
     aim.rawHeadingDeg = pose.rawHeadingDeg
     aim.headingDeg = pose.headingDeg
     aim.pitchDeg = pitch

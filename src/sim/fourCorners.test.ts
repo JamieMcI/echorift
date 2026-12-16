@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { COURT } from '../tuning'
-import { GUARD_RADIUS, SEATS, createFourCorners, direction, nextCornerContact, stepFourCorners } from './fourCorners'
+import { GUARD_RADIUS, SEATS, cornerCue, createFourCorners, direction, nextCornerContact, stepFourCorners } from './fourCorners'
 
 const input = { aim: 0, armed: false, release: false, grip: false }
 const forward = direction(SEATS[0]!.heading)
@@ -12,6 +12,13 @@ function feed(state: ReturnType<typeof createFourCorners>, distance = 5) {
 }
 
 describe('Four Corners', () => {
+  it('keeps a warning above the seed even in planar flight', () => {
+    const state = createFourCorners()
+    feed(state,10)
+    expect(cornerCue(state,SEATS[0].heading,0)).toBeUndefined()
+    expect(cornerCue(state,SEATS[0].heading,-60)?.side).toBe('top')
+  })
+
   it('tracks simultaneous wall and ceiling banks independently until they fade', () => {
     const state = createFourCorners()
     state.ballLimit = 2

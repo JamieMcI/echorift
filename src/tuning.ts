@@ -25,6 +25,11 @@ export const MAX_FRAME_SECONDS = 0.1
 
 export const DRAG_DEG_PER_PIXEL = 0.18
 
+/** Camera travel below the horizon, independent of the Iris. */
+export const LOOK_DOWN_DEG = 68
+export const HOME_SEED_OFFSET = .68
+export const HOME_STONE_RADIUS = 1.55
+
 export const PITCH_LIMIT_DEG = 25
 
 /** Height mode. Flat flight stays at PITCH_LIMIT_DEG. */

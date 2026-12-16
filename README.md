@@ -22,6 +22,8 @@ Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173).
 3. Hold the phone upright, tap **Start** and allow motion access. Aim by turning. If motion is unavailable, drag to turn and use **Hold** to catch.
 4. Turn through 359° to 000°. Look behind you, then return to the same corner. Tap **Recenter** to make your current pose face Amber.
 
+**Find Blue.** Face Amber, then tilt the phone down toward your chest or move the mouse down. Look for a blue seed breathing just above the stone. The rally continues while you look.
+
 ## Controls
 
 | Action | Phone | Mac |

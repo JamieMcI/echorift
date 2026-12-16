@@ -2,8 +2,8 @@ import * as THREE from 'three'
 import { basaltMap, contactMap } from './basalt'
 import { plateauGeometry, plateauShader } from './plateau'
 import { degToRad } from '../angles'
-import { SEATS } from '../sim/fourCorners'
-import { CLOUD_DRIFT_DEG_PER_SECOND } from '../tuning'
+import { direction, SEATS } from '../sim/fourCorners'
+import { CLOUD_DRIFT_DEG_PER_SECOND, HOME_SEED_OFFSET, HOME_STONE_RADIUS } from '../tuning'
 
 // One repeatable, mipmapped noise source for mineral grain and cloud bands.
 function grainTexture() {
@@ -91,29 +91,44 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   const points = outline.getPoints()
   const extent = Math.max(...points.map(p => p.x))
   const limit = Math.max(...points.map(p => p.x + p.y))
+  const blue = SEATS[0]
+  const forward = direction(blue.heading)
+  const home = new THREE.Vector4(blue.center.x,blue.center.z,forward.x,forward.z)
   const contacts = contactMap()
   scene.add(new THREE.Mesh(plateauGeometry(contacts.stamp), new THREE.ShaderMaterial({
     uniforms: {
-      grainMap, slabs: { value: basaltMap() }, contacts: { value: contacts.texture },
+      home: { value: home }, grainMap, slabs: { value: basaltMap() }, contacts: { value: contacts.texture },
       span: { value: contacts.span }, extent: { value: extent }, limit: { value: limit },
     },
     defines: { PLATEAU: 1 }, vertexShader, fragmentShader: grain + plateauShader, side: THREE.DoubleSide,
   })))
+  const homeLight = { value: 0 }
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(2*extent, 2*extent, 48, 48), new THREE.ShaderMaterial({
-    uniforms: { grainMap, sources: { value: reflections }, tints: { value: colors }, limit: { value: limit } },
+    uniforms: { grainMap, home: { value: home }, homeLight, sources: { value: reflections }, tints: { value: colors }, limit: { value: limit } },
     vertexShader,
     fragmentShader: grain + `
       uniform vec3 sources[5], tints[5];
+      uniform vec4 home;
+      uniform float homeLight;
       uniform float limit;
       void main() {
         vec2 p = world.xz;
-        if (abs(p.x)+abs(p.y)>limit) discard;
+        float fromHome = length(p-home.xy);
+        if (abs(p.x)+abs(p.y)>limit && fromHome > ${HOME_STONE_RADIUS}) discard;
         float mineral = cloud(p*3.8);
         float polish = noiseAt(p*vec2(55.,89.));
         vec3 color = vec3(.012,.009,.009)*(.32+mineral*mineral+polish*.28);
         // Broken gold inlay along irregular mineral boundaries.
         float gold = goldVein(p, mineral);
         color += vec3(.66,.25,.024)*gold*.68;
+        if (homeLight > 0.) {
+          vec2 delta = p-home.xy;
+          float across = dot(delta,vec2(-home.w,home.z))+.12*(mineral-.5);
+          float along = dot(delta,home.zw)-${HOME_SEED_OFFSET};
+          float pool = exp(-9.*(across*across+along*along));
+          float streak = exp(-85.*across*across-21.*(along+.13)*(along+.13));
+          color += homeLight*vec3(.045,.48,.97)*(.13*pool+.7*streak)*(.22+mineral+.38*polish);
+        }
         vec2 view = normalize(p-cameraPosition.xz);
         for (int i=0; i<5; i++) {
           vec2 delta = sources[i].xz-p;
@@ -124,6 +139,7 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
           float spread = (along-center) / (4.+center*.92);
           float side = (lateral+(mineral-.5)*width*.65)/width;
           float sheen = exp(-side*side-spread*spread) * smoothstep(-1.,1.,along);
+          if (i<3) sheen *= smoothstep(.45,1.9,fromHome);
           color += tints[i]*sheen*(.08+.9*pow(mineral,3.)+.18*polish);
         }
         gl_FragColor = vec4(color,1.);
@@ -135,7 +151,8 @@ export function observatory(scene: THREE.Scene, outline: THREE.Shape) {
   scene.add(floor)
   return {
     grainMap,
-    update(camera: THREE.Camera, energy: number[], elapsed: number) {
+    update(camera: THREE.Camera, energy: number[], elapsed: number, light: number) {
+      homeLight.value = light
       sky.position.copy(camera.position)
       // Rotate only the cloud sampling axis around world Y, once per frame.
       const angle = degToRad(elapsed * CLOUD_DRIFT_DEG_PER_SECOND)

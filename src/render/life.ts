@@ -29,6 +29,13 @@ export function lifeAt(seat: number, corner: Corner, elapsed: number, reduced = 
   const fold = rise((start-.05)/.46)*(1-rise((sleep-.33)/.67))
   const breath = reduced ? 0 : Math.sin(phase)*energy
 
+  let contraction = 0
+  if (!reduced && corner.alive) {
+    for (const at of corner.brokenAt.values()) {
+      contraction = Math.max(contraction,pulse(elapsed-at,.16,.16),.45*pulse(elapsed-at,.32,.24))
+    }
+  }
+  const feeding = corner.held && corner.alive ? rise((elapsed-corner.held.since)/.22) : 0
   const intactAt = (tile: number) => {
     if (!corner.broken.has(tile)) return 1
     return reduced ? 0 : 1-rise((elapsed-(corner.brokenAt.get(tile) ?? -Infinity))/.27)
@@ -52,7 +59,7 @@ export function lifeAt(seat: number, corner: Corner, elapsed: number, reduced = 
     return { open, ripple, recoil, lost: corner.broken.has(tile) }
   }
 
-  return { phase, roots, branches, energy, fold, breath, sleep, sector, intactAt, returnLight,
+  return { contraction, feeding, phase, roots, branches, energy, fold, breath, sleep, sector, intactAt, returnLight,
     inward: reduced || blockAge > .7 || !corner.alive ? -1 : blockAge/.7,
     reflection: energy*(1+.08*breath+.25*returnLight) }
 }

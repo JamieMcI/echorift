@@ -1,12 +1,12 @@
 import { wrapDegrees } from '../angles'
-import { DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
+import { LOOK_DOWN_DEG, DRAG_DEG_PER_PIXEL, PITCH_LIMIT_DEG } from '../tuning'
 
 export type AimState = {
   rawHeadingDeg: number
   yawOffsetDeg: number
   headingDeg: number
   pitchDeg: number
-  /** Look limit for the current mode. Flat stays at ±25°. Elevated opens to ±30°. */
+  /** Upper camera stop for this flight mode. */
   pitchLimitDeg: number
 }
 
@@ -29,11 +29,14 @@ export function setRawHeading(aim: AimState, rawHeadingDeg: number): void {
   publish(aim)
 }
 
+export function lookPitch(pitch: number, limit: number) {
+  return Math.min(limit, Math.max(-LOOK_DOWN_DEG, pitch))
+}
+
 export function dragAim(aim: AimState, deltaXPx: number, deltaYPx: number): void {
   aim.rawHeadingDeg = wrapDegrees(aim.rawHeadingDeg + deltaXPx * DRAG_DEG_PER_PIXEL)
   const pitch = aim.pitchDeg - deltaYPx * DRAG_DEG_PER_PIXEL
-  const limit = aim.pitchLimitDeg
-  aim.pitchDeg = Math.min(limit, Math.max(-limit, pitch))
+  aim.pitchDeg = lookPitch(pitch,aim.pitchLimitDeg)
   publish(aim)
 }
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { COURT, LOOK_DOWN_DEG } from '../tuning'
 import { createFourCorners, direction, SEATS, stepFourCorners } from '../sim/fourCorners'
 import { irisMotion, tendrilMotion, visualAim } from './irisMotion'
 
@@ -65,6 +66,20 @@ describe('Iris', () => {
     expect(tendrilMotion(corner,match.elapsed+.12).cover).toBeLessThan(.5)
     expect(tendrilMotion(corner,match.elapsed+.33)).toMatchObject({ reach: 0, cover: 0 })
     expect(tendrilMotion(createFourCorners().corners[0],6).reach).toBe(0)
+  })
+
+  it('looks down independently of the Iris and releases into a floor bank', () => {
+    const match = arrival(true,0,true)
+    const pose = visualAim(match,0,-LOOK_DOWN_DEG)
+    expect(pose.pitch).toBeGreaterThan(-10)
+    stepFourCorners(match,1/60,{ ...input, elevated: true, pitch: -LOOK_DOWN_DEG })
+    expect(match.corners[0].pitch).toBe(pose.pitch)
+    stepFourCorners(match,.1,{ ...input, armed: false, release: true, elevated: true, pitch: -LOOK_DOWN_DEG })
+    expect(match.balls[0].y).toBeGreaterThanOrEqual(COURT.ballRadius)
+    expect(match.balls[0].vy).toBeGreaterThan(0)
+    expect(visualAim(match,0,-LOOK_DOWN_DEG).pitch).toBe(-30)
+    match.elevated = false
+    expect(visualAim(match,0,-LOOK_DOWN_DEG).pitch).toBe(0)
   })
 
   it('tracks a turn between simulation steps without moving the simulated grip', () => {

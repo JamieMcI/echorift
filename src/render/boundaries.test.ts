@@ -41,22 +41,22 @@ describe('Court boundaries', () => {
     expect(mesh.children[0].visible).toBe(false)
   })
 
-  it('tracks two ceiling lights and clears them on catch or mode change', () => {
+  it('tracks six ceiling lights and clears them on catch or mode change', () => {
     const canopy = createCanopy(new THREE.Shape(),{ value: new THREE.Texture() })
     const state = createFourCorners()
     state.elevated = true
     state.elapsed = 5
-    state.balls = [0,1].map(id => ({id, p:{x:id,z:3}, y:COURT_HEIGHT-.34,
+    state.balls = Array.from({length:6},(_,id) => ({id, p:{x:id,z:3}, y:COURT_HEIGHT-.34,
       v:{x:0,z:0}, vy:8, trail:[], owner:null}))
     canopy.update(state,false)
     const { orbs, time } = canopy.mesh.material.uniforms
-    expect(orbs.value[1]).toMatchObject({x:1,y:-3,w:1})
+    expect(orbs.value[5]).toMatchObject({x:5,y:-3,w:1})
     expect(time.value).toBe(5)
     expect(canopy.mesh.material.visible).toBe(true)
-    state.balls.pop()
+    state.balls.length = 1
     state.balls[0].y = COURT.ballAltitude
     canopy.update(state,true)
-    expect(orbs.value.map((o: THREE.Vector4) => o.w)).toEqual([0,0])
+    expect(orbs.value.map((o: THREE.Vector4) => o.w)).toEqual([0,0,0,0,0,0])
     expect(time.value).toBe(0)
     expect(canopy.mesh.material.visible).toBe(false)
     expect(canopy.mesh.visible).toBe(true)

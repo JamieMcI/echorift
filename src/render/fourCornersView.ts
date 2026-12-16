@@ -6,7 +6,7 @@ import {
   TILE_COUNT, direction, threatFor, tileHeading, type FourCorners,
 } from '../sim/fourCorners'
 import { heldPose } from '../sim/court'
-import { COURT } from '../tuning'
+import { COURT, MAX_BALLS } from '../tuning'
 import { observatory } from './observatory'
 import { lifeAt } from './life'
 import { createArmor } from './armor'
@@ -113,7 +113,7 @@ export function createFourCornersView() {
   })
 
   const orbGeo = new THREE.IcosahedronGeometry(COURT.ballRadius, 1)
-  const orbs = Array.from({ length: 2 }, () => {
+  const orbs = Array.from({ length: MAX_BALLS }, () => {
     const mesh = new THREE.Mesh(orbGeo, new THREE.ShaderMaterial({
       uniforms: { tint: { value: new THREE.Color() }, time: { value: 0 } },
       vertexShader: `

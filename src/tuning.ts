@@ -45,6 +45,7 @@ export const CROWN = { direct: 15, input: 45, reach: 82, down: 30 } as const
 
 export const ORIENTATION_SILENCE_MS = 1500
 
+export const MAX_BALLS = 6
 export const TRAIL_SAMPLES = 12
 
 export const MAX_PIXEL_RATIO = 2

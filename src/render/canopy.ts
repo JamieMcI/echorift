@@ -1,12 +1,12 @@
 import * as THREE from 'three'
 import { BALL_COLORS, COURT_HEIGHT, type FourCorners } from '../sim/fourCorners'
-import { COURT } from '../tuning'
+import { COURT, MAX_BALLS } from '../tuning'
 
 // Work in the same pane coordinates as the bank ripple (world X, -Z).
 export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Texture }) {
   const time = { value: 0 }
-  const orbs = [new THREE.Vector4(), new THREE.Vector4()]
-  const colors = [new THREE.Color(),new THREE.Color()]
+  const orbs = Array.from({ length: MAX_BALLS }, () => new THREE.Vector4())
+  const colors = Array.from({ length: MAX_BALLS }, () => new THREE.Color())
   const mesh = new THREE.Mesh(new THREE.ShapeGeometry(outline),new THREE.ShaderMaterial({
     uniforms: { time, grainMap, orbs: { value: orbs }, colors: { value: colors } },
     transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
@@ -22,8 +22,8 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
     fragmentShader: `
       varying vec2 pane;
       varying vec3 ray;
-      uniform vec4 orbs[2];
-      uniform vec3 colors[2];
+      uniform vec4 orbs[${MAX_BALLS}];
+      uniform vec3 colors[${MAX_BALLS}];
       uniform float time;
       uniform sampler2D grainMap;
       float grain(vec2 p) { return texture2D(grainMap,p/256.).r-.5; }
@@ -39,7 +39,7 @@ export function createCanopy(outline: THREE.Shape, grainMap: { value: THREE.Text
         vec2 flow = vec2(p.x+.8*sin(.6*p.y+t),p.y+1.35*warp);
         float mist = grain(flow*vec2(.48,1.4)+t)+.34*grain(flow*vec2(.9,4.)-t);
         float ripple = grain(vec2(p.x*2.5,p.y*17.+warp)+t);
-        for (int i=0; i<2; i++) {
+        for (int i=0; i<${MAX_BALLS}; i++) {
           vec4 orb = orbs[i];
           if (orb.w<=0.) continue;
           // Intersection of the sightline to the mirrored ball with the glass.

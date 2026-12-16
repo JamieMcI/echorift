@@ -2,7 +2,7 @@
 
 Four living fortresses play an ancient game on an obsidian plateau. You are Blue. Turn your phone to move the **Iris**, a clear membrane that can return a fireball or hold it while you aim. While you hold one, the next can slip through.
 
-**Playable now — Four Corners.** One human, three bots, one or two fireballs. Height starts on. The game is silent. A breached seed sits out the rest of the round. Reset regrows all four shells before the opening serve. Headphones, eclipse play and online opponents are future experiments.
+**Playable now — Four Corners.** One human, three bots, one to six fireballs. Height starts on. The game is silent. A breached seed sits out the rest of the round. Reset regrows all four shells before the opening serve. Headphones, eclipse play and online opponents are future experiments.
 
 ## Start on a Mac
 
@@ -22,7 +22,7 @@ Watch the rival Iris. Lit filaments mean a catch is being prepared. Inward rippl
 1. Connect the Mac and phone to the same Wi-Fi. After installing dependencies, run `npm run dev:phone` on the Mac.
 2. In Safari, open the HTTPS **Network** URL Vite prints. Use the Mac's address. Check network isolation or the Mac firewall if it is unreachable. Only continue past a development certificate warning for your own verified local preview.
 3. Hold the phone upright, tap **Start** and allow motion access. Aim by turning. If motion is unavailable, drag to turn and use **Hold** to catch.
-4. Turn through 359° to 000°. Look behind you, then return to the same corner. Tap **Recenter** to make your current pose face Amber.
+4. Turn through 359° to 000°. Look behind you, then return to the same corner. Hold the phone at a comfortable tilt and tap **Recenter**. That direction now faces Amber and that tilt is level. Tilt up and down, then return to the same pose to check both axes.
 
 **Defend the crown.** With Height on, catch the opening serve. Tilt up to the stop, release into the ceiling, then ease back about 7° (roughly 40 mouse pixels) to block the return. The ball keeps moving forward after the bounce.
 
@@ -37,8 +37,8 @@ Watch the rival Iris. Lit filaments mean a catch is being prepared. Inward rippl
 | Draw a ball toward you | Hold the empty Iris on a crossing ball for 1–3 seconds | Hold Space and track the ball. Lift early to redirect it |
 | Catch and throw | Press the play surface at least 0.3 seconds early, lift to release. Use the pad with drag | Hold Space at least 0.3 seconds early, release to throw |
 | Change flight | Height | V |
-| Add a ball or restart with one | + or − | + or − |
-| Face the diagonal | Recenter | R |
+| Add a ball or restart with one fewer (1–6) | + or − | + or − |
+| Set current direction and tilt as center | Recenter | R |
 | Start a fresh round | Reset | X |
 
 Try the [five-step playtest](GAMEPLAY.md#first-playtest). Switch away while holding, come back, then re-grip and release. Check motion, touch cancellation, comfort and frame pacing on a real phone.

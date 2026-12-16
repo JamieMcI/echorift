@@ -27,19 +27,19 @@ describe('dragAim', () => {
 })
 
 describe('recenterAim', () => {
-  it('zeros heading and leaves pitch when asked', () => {
+  it('zeros both heading and pitch', () => {
     const aim = createAim()
     setRawHeading(aim, 200)
     aim.pitchDeg = 12
-    recenterAim(aim, false)
+    recenterAim(aim)
     expect(aim.headingDeg).toBe(0)
-    expect(aim.pitchDeg).toBe(12)
+    expect(aim.pitchDeg).toBe(0)
   })
 
   it('keeps later sensor headings relative to the new offset', () => {
     const aim = createAim()
     setRawHeading(aim, 80)
-    recenterAim(aim, false)
+    recenterAim(aim)
     setRawHeading(aim, 90)
     expect(aim.headingDeg).toBeCloseTo(10)
   })
@@ -47,7 +47,7 @@ describe('recenterAim', () => {
   it('clears pitch in drag mode', () => {
     const aim = createAim()
     dragAim(aim, 40, -20)
-    recenterAim(aim, true)
+    recenterAim(aim)
     expect(aim.headingDeg).toBe(0)
     expect(aim.pitchDeg).toBe(0)
   })

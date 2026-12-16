@@ -7,7 +7,7 @@ import { createView } from './render/scene'
 import { advanceClock, createClock, resetClock } from './sim/clock'
 import { CUE_SIDES } from './sim/cue'
 import { SEATS, cornerCue, createFourCorners, stepFourCorners } from './sim/fourCorners'
-import { DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, CROWN } from './tuning'
+import { MAX_BALLS, DORMANCY_SECONDS, FIXED_STEP_SECONDS, PITCH_LIMIT_DEG, CROWN } from './tuning'
 import './style.css'
 
 function lockViewportScale(): void {
@@ -53,8 +53,8 @@ const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, H
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space 0.3s before impact to catch. + adds a second orb. V toggles height. X starts another round. R recenters.'
-  : 'Turn the phone to look. Hold the glass 0.3s before impact to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
+  ? `Click the view, then move the mouse. Hold Space 0.3s before impact to catch. + adds orbs up to ${MAX_BALLS}. V toggles height. X starts another round. R recenters.`
+  : `Turn the phone to look. Hold the glass 0.3s before impact to catch. + adds orbs up to ${MAX_BALLS}. Height, Reset, and Recenter stay off the glass.`
 
 let match = createFourCorners()
 let finalFade = 0
@@ -68,11 +68,13 @@ let gripValid = false
 let releaseQueued = false
 
 function applyBalls(delta: number): void {
-  const target = Math.max(1, Math.min(2, match.ballLimit + delta))
+  const target = Math.max(1, Math.min(MAX_BALLS, match.ballLimit + delta))
   if (target === match.ballLimit) return
   if (target < match.ballLimit) restart()
   match.ballLimit = target
   ballCount.textContent = String(target)
+  fewerButton.disabled = target === 1
+  moreButton.disabled = target === MAX_BALLS
 }
 
 function restart(): void {
@@ -239,4 +241,5 @@ document.addEventListener('visibilitychange', () => {
 })
 
 applyHeight(true)
+fewerButton.disabled = true
 requestAnimationFrame(frame)

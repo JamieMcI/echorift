@@ -49,9 +49,9 @@ export function dragAim(aim: AimState, deltaXPx: number, deltaYPx: number): void
   publish(aim)
 }
 
-/** Zeros heading by moving the input offset. World bearings are not an input. */
-export function recenterAim(aim: AimState, resetPitch: boolean): void {
+/** Set the current drag position to level and straight ahead. */
+export function recenterAim(aim: AimState): void {
   aim.yawOffsetDeg = aim.rawHeadingDeg
-  if (resetPitch) aim.pitchDeg = 0
+  aim.pitchDeg = 0
   publish(aim)
 }

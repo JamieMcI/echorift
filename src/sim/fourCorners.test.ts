@@ -192,3 +192,20 @@ describe('Crown defense', () => {
     expect(cornerCue(state,side,82)).toBeUndefined()
   })
 })
+
+it.each([true, false])('serves six distinct fireballs including held shots, Height %s', elevated => {
+  const state = createFourCorners()
+  state.ballLimit = 6
+  let peak = 0, heldAtCapacity = false
+  for (let i=0; i<720; i++) {
+    stepFourCorners(state, 1/60, { ...input, armed:true, grip:true, elevated })
+    const held = state.corners.flatMap(c => c.held ? [c.held.ball] : [])
+    const live = [...state.balls, ...held]
+    expect(new Set(live.map(b => b.id)).size).toBe(live.length)
+    expect(live.length).toBeLessThanOrEqual(6)
+    peak = Math.max(peak,live.length)
+    if (live.length === 6 && held.length) heldAtCapacity = true
+  }
+  expect(peak).toBe(6)
+  expect(heldAtCapacity).toBe(true)
+})

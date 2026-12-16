@@ -286,3 +286,5 @@ button:focus-visible {
     border-color: var(--ink);
   }
 }
+
+#controls button:disabled { opacity: .4; cursor: default; }

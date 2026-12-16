@@ -1,4 +1,4 @@
-import { ORIENTATION_SILENCE_MS } from '../tuning'
+import { MAX_BALLS, ORIENTATION_SILENCE_MS } from '../tuning'
 import { createAim, dragAim, lookPitch, recenterAim, type AimState } from './aim'
 import { deviceQuaternion, poseFromDevice } from './orientation'
 import type { Quat } from '../quat'
@@ -37,8 +37,8 @@ function requestOrientationPermission(): Promise<'granted' | 'denied'> | null {
 function pointerHint(): string {
   const fine = window.matchMedia('(pointer: fine)').matches
   return fine
-    ? 'Move the mouse to look. Hold Space to catch. + adds a second orb. V toggles height. X starts another round. Esc releases the cursor.'
-    : 'Drag to turn. Hold the pad to catch. + adds a second orb. Height and Reset stay off the glass.'
+    ? `Move the mouse to look. Hold Space to catch. + adds orbs up to ${MAX_BALLS}. V toggles height. X starts another round. Esc releases the cursor.`
+    : `Drag to turn. Hold the pad to catch. + adds orbs up to ${MAX_BALLS}. Height and Reset stay off the glass.`
 }
 
 export function createLook(options: {
@@ -80,20 +80,24 @@ export function createLook(options: {
     aim.pitchDeg = pitch
   }
 
+  // Capture the raw sensor pose, including tilt beyond the current camera stops.
+  function calibrate(sample: Sample): void {
+    neutral = deviceQuaternion(sample.alpha, sample.beta, sample.gamma, screenAngleDegrees())
+    aim.yawOffsetDeg = 0
+    applySample(sample)
+  }
+
   function onOrientation(event: DeviceOrientationEvent): void {
     if (event.alpha == null || event.beta == null || event.gamma == null) return
+    lastSample = { alpha: event.alpha, beta: event.beta, gamma: event.gamma }
     if (!neutral) {
-      neutral = deviceQuaternion(event.alpha, event.beta, event.gamma, screenAngleDegrees())
+      calibrate(lastSample)
       usingOrientation = true
-      aim.yawOffsetDeg = 0
-      aim.rawHeadingDeg = 0
-      aim.headingDeg = 0
-      aim.pitchDeg = 0
       window.clearTimeout(silenceTimer)
       if (document.pointerLockElement === options.stage) document.exitPointerLock()
       hideHint()
+      return
     }
-    lastSample = { alpha: event.alpha, beta: event.beta, gamma: event.gamma }
     applySample(lastSample)
   }
 
@@ -203,12 +207,8 @@ export function createLook(options: {
     },
     recenter() {
       if (!started) return
-      if (usingOrientation && neutral && lastSample) {
-        recenterAim(aim, false)
-        applySample(lastSample)
-        return
-      }
-      recenterAim(aim, true)
+      if (usingOrientation && lastSample) calibrate(lastSample)
+      else recenterAim(aim)
     },
     usesOrientation() {
       return usingOrientation

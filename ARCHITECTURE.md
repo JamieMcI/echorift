@@ -24,7 +24,7 @@ Keep calibrated sensor pitch and accumulated drag in input degrees. Map upward i
 
 The simulation and between-step preview both use `localPose` for Blue’s aim. Rendering and launch both use `heldPose` for the ball’s center. The soft fold against the floor remains visual. Contact queries read the supplied match, and prediction advances only a temporary copy of a ball.
 
-The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter changes the input reference. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
+The player's 000° means facing down Blue's diagonal. Compose the seat heading with the calibrated local orientation for the camera and future listener. Recenter takes the latest raw sensor sample as the new neutral heading and pitch, before camera limits and upward gain. The world stays fixed. The 45° horizontal field of view gives a vertical field based on stage aspect. The current cue helper estimates vertical coverage at 9:16. Compare it with the rendered frustum on other aspect ratios.
 
 [Inhale](src/sim/inhale.ts) sums each empty Iris’s directional pull before the swept contacts of a fixed step. Project out the component parallel to the velocity and normalize back to the incoming speed. Edge cues and bots forecast a straight segment and one possible bank from the latest velocity. Predictions update as the ball curves and assume no further steering.
 
@@ -34,7 +34,7 @@ The predictor checks the first defensive contact directly or after one bank. It 
 
 ### Browser lifecycle
 
-Request orientation on Start. Support mouse lock, drag and an independent catch control. Cancel the press on pointer cancellation or hiding. Pause hidden play, clear accumulated frame time and preserve elapsed simulation time. An interrupted catch needs a new grip before release. Reset creates a new round. Recenter leaves the rally alone.
+Request orientation on Start. Support mouse lock, drag and an independent catch control. Cancel the press on pointer cancellation or hiding. Pause hidden play, clear accumulated frame time and preserve elapsed simulation time. An interrupted catch needs a new grip before release. Reset creates a new round. The controls, ball meshes and both reflection shaders share MAX_BALLS from tuning.ts. Recenter leaves the rally alone.
 
 ## Shared state and events
 

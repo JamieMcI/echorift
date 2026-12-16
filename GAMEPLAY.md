@@ -8,11 +8,11 @@ Play Blue against three bots. Amber is across the diagonal, Jade on the left and
 
 Each seat covers a half dome of nine 20° sectors. The three visible rows in each sector share one damage state. An unguarded strike breaks that sector and the ball rebounds. A later unguarded strike through the opening puts the seed to sleep. You can still defend a gap with the Iris. An exposed crystal is a visual cue. The game checks the open sector, so a shot need not hit the tiny crystal mesh.
 
-If Blue goes dormant, you can spectate. The last active seed holds the court. Reset restores every shell and clears held shots, keeping the selected ball count and Height setting. The [canopy unfolds](VISUALS.md#the-round) over 1.6 seconds. The first serve leaves at 1.8 seconds. A sector becomes vulnerable immediately on break, even as its scales pull back. There is no mid-round healing or cumulative score.
+If Blue goes dormant, you can spectate. The last active seed holds the court. Reset restores every shell and clears held shots, keeping the selected ball count and Height setting. The [canopy unfolds](VISUALS.md#the-round) over 1.6 seconds. The first serve leaves at 1.8 seconds. Select one to six balls with + and −. Additional serves arrive at least 0.7 seconds apart. Held balls count toward the limit. Lowering the count restarts the round. A sector becomes vulnerable immediately on break, even as its scales pull back. There is no mid-round healing or cumulative score.
 
 ## The Iris
 
-Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks the 17° interception width for all four seats. You can look beyond the court. The Iris stops at the limit of your shell, 81.5° to either side of center. Recenter faces the opposite seat.
+Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks the 17° interception width for all four seats. You can look beyond the court. The Iris stops at the limit of your shell, 81.5° to either side of center. Recenter makes the current phone direction face Amber and the current tilt level, even if the camera has reached a stop.
 
 | At arrival | Result |
 | --- | --- |
@@ -28,7 +28,7 @@ Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendr
 
 Track a crossing fireball while pressing with an empty Iris. For the first second, you can prepare a normal catch without disturbing the flight. The pull then builds slowly, reaching a quarter of its strength at two seconds and full strength at three. Beyond three seconds the edges of the view begin to distort.
 
-The strongest pull is straight ahead of the Iris. It fades to zero at 22° off aim. Both free balls can curve. Height adds vertical steering. The ball keeps its speed and still has to meet the 17° Iris to be caught. Lift early to let the ball continue on its new course. Catching ends the pull on both balls immediately and starts the usual charge sequence.
+The strongest pull is straight ahead of the Iris. It fades to zero at 22° off aim. Every free ball in reach can curve. Height adds vertical steering. The ball keeps its speed and still has to meet the 17° Iris to be caught. Lift early to let the ball continue on its new course. Catching ends that Iris’s pull on all balls immediately and starts the usual charge sequence.
 
 Amber gets the first chance to track a distant ball 4.5 seconds into play. The opportunity rotates through Amber, Jade and Violet every 5.25 seconds, skipping dormant seeds. Each attempt lasts up to 3.5 seconds. A bot gives an immediate save priority and follows the same pull curve as Blue. Opposing pulls can cancel while both colors remain visible in the tail.
 
@@ -78,7 +78,7 @@ The current predictor considers a direct arrival or one bank and selects the ear
 1. Face Amber. Block the opening serve. Reset and catch it instead. Compare a quick return with a full charge.
 2. Try direct, shallow and ceiling banks. Name the next surface before impact. Repeat with Height off.
 3. Let a tile break. Once its warning fades, identify the gap and save a shot headed through it.
-4. Add a second orb. Hold one, turn away from the other and follow the edge cue. Try a quick throw in time to block the next arrival.
+4. Add a second orb, then raise the count to six. Hold one and follow the earliest threat using the edge cue. Try a quick throw in time to block the next arrival.
 5. Watch a corner go dark. Reset. Verify all four shells return and no held ball launches accidentally.
 
 Record one moment when you deliberately blocked, released early or regretted holding. That choice tells us more than a win count.

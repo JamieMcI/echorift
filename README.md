@@ -15,6 +15,8 @@ npm run dev
 
 Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173). Press **Start**. Face Amber across the diagonal. Let the opening ball rebound from the center of your Iris. Reset and hold Space at least 0.3 seconds before it arrives. Watch the tendrils connect and the rim pulse. Turn toward Jade or Violet, then release.
 
+Watch the rival Iris. Lit filaments mean a catch is being prepared. Inward ripples mean the rival is pulling. A streak of their color in the tail tells you which ball is in reach.
+
 ## Start on an iPhone
 
 1. Connect the Mac and phone to the same Wi-Fi. After installing dependencies, run `npm run dev:phone` on the Mac.

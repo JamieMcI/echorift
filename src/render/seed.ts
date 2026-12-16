@@ -147,6 +147,8 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
           vec3 lightBlue = mix(tint,vec3(.38,1.,.91),flow*channel);
           gl_FragColor = vec4(lightBlue,fade*intensity*(sap+nearFade*(.018*wave+.19*returning)));
         #else
+          float vessels = feeding*smoothstep(.62,.96,alignment);
+          light += tint*vessels*(.78+1.6*pow(.5+.5*cos(5.*distanceFromSeed-phase*5.),4.));
           gl_FragColor = vec4(light*fade*intensity,1.);
         #endif
         #include <colorspace_fragment>
@@ -213,7 +215,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
   function update(life: Life, visibility: number, aim: number) {
     reveal.value = home ? visibility : 1
     seed.visible = reveal.value > 0
-    feeding.value = life.feeding
+    feeding.value = home ? life.feeding : life.preparing
     const d = direction(aim)
     toward.set(d.x,d.z)
     const { breath, fold, sleep, returnLight, roots, branches } = life

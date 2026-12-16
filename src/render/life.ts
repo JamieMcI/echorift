@@ -1,5 +1,5 @@
 import { breathPhase } from '../breath'
-import { DORMANCY_SECONDS, REGROW_SECONDS } from '../tuning'
+import { CATCH_PREP_SECONDS, DORMANCY_SECONDS, REGROW_SECONDS } from '../tuning'
 import type { FourCorners } from '../sim/fourCorners'
 
 type Corner = FourCorners['corners'][number]
@@ -35,6 +35,9 @@ export function lifeAt(seat: number, corner: Corner, elapsed: number, reduced = 
       contraction = Math.max(contraction,pulse(elapsed-at,.16,.16),.45*pulse(elapsed-at,.32,.24))
     }
   }
+  const prep = corner.preparation
+  const preparing = corner.alive && !corner.held && prep && prep.ended === undefined
+    ? rise((elapsed-prep.since)/CATCH_PREP_SECONDS) : 0
   const feeding = corner.held && corner.alive ? rise((elapsed-corner.held.since)/.22) : 0
   const intactAt = (tile: number) => {
     if (!corner.broken.has(tile)) return 1
@@ -59,7 +62,7 @@ export function lifeAt(seat: number, corner: Corner, elapsed: number, reduced = 
     return { open, ripple, recoil, lost: corner.broken.has(tile) }
   }
 
-  return { contraction, feeding, phase, roots, branches, energy, fold, breath, sleep, sector, intactAt, returnLight,
+  return { contraction, preparing, feeding, phase, roots, branches, energy, fold, breath, sleep, sector, intactAt, returnLight,
     inward: reduced || blockAge > .7 || !corner.alive ? -1 : blockAge/.7,
     reflection: energy*(1+.08*breath+.25*returnLight) }
 }

@@ -27,6 +27,8 @@ describe('Inhale', () => {
   it('breaks a repeating side bank when tracked and catches at the original speed', () => {
     const idle = createFourCorners(), active = createFourCorners()
     for (const match of [idle,active]) {
+      // Isolate the human gesture from the new rotating bot attempts.
+      for (const rival of match.corners.slice(1)) rival.alive = false
       const ball = crossing()
       ball.p.x = -16
       match.balls.push(ball)
@@ -45,6 +47,7 @@ describe('Inhale', () => {
     const bend = (aim: number) => {
       const match = ready()
       stepFourCorners(match,dt,{ ...press, aim })
+      if (aim === 24) expect(match.balls[0].pulls?.[0]).toBe(0)
       return match.balls[0].v.z
     }
     expect(bend(0)).toBeGreaterThan(bend(14))
@@ -56,6 +59,7 @@ describe('Inhale', () => {
       const v = { ...match.balls[0].v }
       stepFourCorners(match,dt,input)
       expect(match.balls[0].v).toEqual(v)
+      expect(match.balls[0].pulls?.[0]).toBe(0)
     }
   })
 
@@ -79,11 +83,30 @@ describe('Inhale', () => {
     expect(second.v).toEqual(v)
   })
 
-  it('cancels equal pulls across the diagonal', () => {
+  it('lets Amber track a repeating bank and then relax the field', () => {
+    const match = createFourCorners()
+    const ball = crossing(4)
+    ball.p.x = -16
+    match.balls.push(ball)
+    const advance = (frames: number) => {
+      for (let i=0; i<frames; i++) stepFourCorners(match,dt,{...press, grip:false, armed:false})
+    }
+    advance(300)
+    expect(match.corners[2].preparation).toBeDefined()
+    expect(ball.pulls?.[2]).toBe(0)
+    advance(120)
+    expect(ball.pulls?.[2]).toBeGreaterThan(.45)
+    expect(ball.p.z).toBeLessThan(0)
+    advance(75)
+    expect(ball.pulls?.[2]).toBe(0)
+  })
+
+  it('retains both colors when equal pulls cancel across the diagonal', () => {
     const match = ready()
     match.corners[2].preparation = { since: 0 }
     const ball = match.balls[0]
     bendFlight(match,ball,SEATS,GUARD_RADIUS,dt)
+    expect(ball.pulls).toEqual([1,0,1,0])
     expect(ball.v.x).toBeCloseTo(8)
     expect(ball.v.z).toBeCloseTo(0)
   })

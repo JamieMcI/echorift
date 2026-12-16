@@ -18,6 +18,10 @@ export function inhaleStrength(corner: Corner, elapsed: number) {
 // transverse component changes the path. Charge remains the source of speed.
 export function bendFlight(state: FourCorners, ball: Ball, seats: readonly { center: Point }[],
   radius: number, dt: number) {
+  // Keep each contribution before cancellation so a contested ball can
+  // show both colors even when the net steering is zero.
+  const pulls = ball.pulls ??= new Array(state.corners.length)
+  pulls.fill(0)
   let x = 0, y = 0, z = 0
   for (let i=0; i<state.corners.length; i++) {
     const corner = state.corners[i]
@@ -34,7 +38,8 @@ export function bendFlight(state: FourCorners, ball: Ball, seats: readonly { cen
     if (alignment <= edge) continue
     const focus = Math.min(1,(alignment-edge)/(1-edge))
     const tx = radius*ax-dx, ty = radius*ay-dy, tz = radius*az-dz
-    const weight = strength*focus*focus/Math.max(1,Math.hypot(tx,ty,tz))
+    pulls[i] = strength*focus*focus
+    const weight = pulls[i]/Math.max(1,Math.hypot(tx,ty,tz))
     x += tx*weight
     y += ty*weight
     z += tz*weight

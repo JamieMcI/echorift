@@ -46,7 +46,9 @@ Does the loss of precision make you want to let go while still giving you contro
 
 ### Silent trial — Inhale
 
-Track a ball crossing between walls. Compare a short press, three seconds of tracking and a lift just before contact. Can you break a repeating bank or redirect a shot toward a rival without catching it? With two balls, check that grabbing the first leaves the second free. Try both Height settings. The bots retain their existing catch choices.
+Track a ball crossing between walls. Compare a short press, three seconds of tracking and a lift just before contact. Can you break a repeating bank or redirect a shot toward a rival without catching it? With two balls, check that grabbing the first leaves the second free. Try both Height settings.
+
+Face Amber and block the opener. Watch for filaments around 4.5 seconds, then inward rings if Amber keeps tracking. If a save interrupts, watch Jade around 10 seconds. Track the same ball with Space until two colors appear in its tail. Lift and check that Blue disappears while the rival can keep pulling. Repeat with Height on and off. Can you tell who is trying and which ball they reach?
 
 ## 4. The Hunt
 

@@ -3,7 +3,8 @@ import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
 import { createMembrane } from './membrane'
 import { createTendrils } from './tendrils'
-import { irisMotion } from './irisMotion'
+import { createRivalInhale } from './rivalInhale'
+import { irisMotion, tendrilMotion } from './irisMotion'
 
 const vertexShader = `
   varying vec2 local;
@@ -95,6 +96,8 @@ export function createLens(radius: number, seat: number) {
       transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
     }))
   // Only the player's membrane needs a copy of the completed scene.
+  const rival = local ? null : createRivalInhale(radius,uniforms.tint.value)
+  if (rival) lens.add(rival.mesh)
   const tendrils = local ? createTendrils(radius) : null
   const membrane = local ? createMembrane(background,size) : null
   if (tendrils && membrane) {
@@ -119,6 +122,10 @@ export function createLens(radius: number, seat: number) {
     }
     const state = irisMotion(corner, elapsed, reduced)
     uniforms.time.value = reduced ? 0 : elapsed
+    if (rival) {
+      const gesture = tendrilMotion(corner,elapsed)
+      rival.update(gesture.preparing ? gesture.reach : 0,state.pull,uniforms.time.value)
+    }
     uniforms.motion.value = reduced ? 0 : 1
     uniforms.fire.value.setHex(BALL_COLORS[state.ballId % BALL_COLORS.length])
     uniforms.charge.value = state.charge

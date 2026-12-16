@@ -30,6 +30,8 @@ Track a crossing fireball while pressing with an empty Iris. For the first secon
 
 The strongest pull is straight ahead of the Iris. It fades to zero at 22° off aim. Both free balls can curve. Height adds vertical steering. The ball keeps its speed and still has to meet the 17° Iris to be caught. Lift early to let the ball continue on its new course. Catching ends the pull on both balls immediately and starts the usual charge sequence.
 
+Amber gets the first chance to track a distant ball 4.5 seconds into play. The opportunity rotates through Amber, Jade and Violet every 5.25 seconds, skipping dormant seeds. Each attempt lasts up to 3.5 seconds. A bot gives an immediate save priority and follows the same pull curve as Blue. Opposing pulls can cancel while both colors remain visible in the tail.
+
 ### Looking down
 
 The camera can look 68° down. The empty Iris stops at 30° below level with Height on. While holding, the Iris stops sooner so the whole fireball clears the floor. A downward release banks off the stone. With Height off, the Iris and throws stay level. Looking down leaves the clock, threats and damage running. An offscreen warning can appear above the seed in either mode.

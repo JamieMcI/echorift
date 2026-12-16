@@ -37,6 +37,12 @@ Face Amber and look down. Blue is anchored 0.68 m into the court from the eye po
 
 The roots catch the returning light of a block. A damaged sector makes the bud contract briefly. While holding a fireball, light runs outward along the roots nearest the Iris. Breach, rest and reset share the other seeds’ timing. Try looking down during a two-ball rally and check that the upper edge warning stays legible.
 
+### Reading a rival
+
+Watch the light move inward. As a rival prepares, branches on the shell light up toward its Iris and fine filaments gather at the rim. Once the pull begins, rings contract toward the membrane. Reduced motion holds the rings still.
+
+The tail shows which fields reach a fireball. Two colors weave together even if the ball flies straight. Keep the head and its floor reflection clear so players can still judge position.
+
 ### The Iris trial
 
 The **Iris** is the seed’s clear, movable membrane. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.

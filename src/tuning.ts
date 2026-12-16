@@ -24,6 +24,9 @@ export const INHALE = {
   start: 1, full: 3, halfAngleDeg: 22, acceleration: 9,
 } as const
 
+// Stagger distant attempts to leave quiet stretches between pulls.
+export const BOT_INHALE = { first: 4.5, interval: 5.25, duration: 3.5 }
+
 export const FIXED_STEP_SECONDS = 1 / 60
 
 export const MAX_FRAME_SECONDS = 0.1

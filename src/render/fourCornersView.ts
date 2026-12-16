@@ -240,7 +240,7 @@ export function createFourCornersView() {
         glow.scale.setScalar(item.scale * 2.5)
         pool.material.color.setHex(color)
         pool.position.set(item.p.x, 0.018, item.p.z)
-        trail.update(item.ball.trail, mesh.position, camera, color, state.elapsed)
+        trail.update(item.ball.trail, mesh.position, camera, color, state, item.ball.pulls)
       })
       const age = state.impact ? now - state.impact.since : Infinity
       impact.visible = age < 0.24

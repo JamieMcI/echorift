@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { PITCH_LIMIT_ELEVATED_DEG, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { BOT_INHALE, PITCH_LIMIT_ELEVATED_DEG, PITCH_LIMIT_DEG, REGROW_SECONDS, CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { bendFlight } from './inhale'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
@@ -14,6 +14,7 @@ type Ball = {
   vy?: number
   owner: number | null
   trail: TrailPoint[]
+  pulls?: number[]
 }
 type Held = { ball: Ball; since: number; speed: number }
 type Corner = {
@@ -369,6 +370,24 @@ function serve(state: FourCorners): void {
   })
 }
 
+// Rotate the opportunity among surviving bots. Track one free ball for the
+// duration of a gesture. An imminent save always takes priority.
+function distantAttempt(state: FourCorners) {
+  const age = state.elapsed-BOT_INHALE.first
+  if (age < 0 || age % BOT_INHALE.interval >= BOT_INHALE.duration) return
+  const turn = Math.floor(age/BOT_INHALE.interval)
+  const seats = [2,1,3].filter(i => state.corners[i].alive)
+  const seat = seats[turn % seats.length]
+  if (seat === undefined || state.corners[seat].held) return
+  const ball = state.balls[turn % state.balls.length]
+  if (!ball) return
+  const offset = add(ball.p,SEATS[seat].center,-1)
+  const distance = length(offset)
+  if (distance < GUARD_RADIUS+1) return
+  const pitch = radToDeg(Math.atan2(ballY(ball)-COURT.ballAltitude,distance))
+  return { seat, aim: heading(offset), pitch: irisPitch(pitch,state.elevated,false) }
+}
+
 export function stepFourCorners(state: FourCorners, dt: number, input: MatchInput): void {
   if (state.winner !== null) return
   const start = state.elapsed
@@ -388,11 +407,13 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
   }
   if (input.release && input.grip && local.alive) releaseCorner(state, 0)
   const preparing = [input.armed && input.grip]
+  const attempt = distantAttempt(state)
   for (let seat = 1; seat < SEATS.length; seat++) {
     const corner = state.corners[seat]!
     if (!corner.alive) continue
     const threat = threatFor(state, seat)
     let desired = corner.aim
+    let pitch = 0
     if (corner.held) {
       const rivals = state.corners.map((c, i) => ({ c, i }))
         .filter(({ c, i }) => c.alive && i !== seat)
@@ -404,7 +425,12 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
     } else if (threat && threat.hit.t < 0.8 + seat * 0.08) {
       desired = heading(threat.hit.normal) + 5 * Math.sin(threat.ball.id * 2 + seat)
       preparing[seat] = (threat.ball.id + seat) % 3 !== 0
+    } else if (attempt?.seat === seat) {
+      desired = attempt.aim
+      pitch = attempt.pitch
+      preparing[seat] = true
     }
+    corner.pitch = state.elevated ? corner.pitch+Math.max(-70*dt,Math.min(70*dt,pitch-corner.pitch)) : 0
     const delta = shortestDelta(corner.aim, protectedAim(seat, desired))
     corner.aim = protectedAim(seat, corner.aim + Math.max(-110 * dt, Math.min(110 * dt, delta)))
   }

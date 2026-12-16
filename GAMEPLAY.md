@@ -17,11 +17,12 @@ Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks
 | At arrival | Result |
 | --- | --- |
 | Aligned, thumb up | Block at unchanged speed. The Iris remains free |
-| Aligned, thumb down | Catch the fireball. It contracts and stays outside the Iris |
+| Aligned, tendrils still reaching | Block at unchanged speed. Keep pressing to finish preparing |
+| Aligned, tendrils connected | Catch the fireball. It contracts and stays outside the Iris |
 | Already holding | A second ball passes the Iris even if aligned. The shell or an opening takes the hit |
 | Off target | Flight continues until the next contact |
 
-Press before contact to arm a catch. An early lift disarms it. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
+Press and hold for 0.3 seconds to prepare a catch. The rim pulses when the tendrils connect. This timing applies to all four seats. You can wait ready indefinitely. Charge and loss of sight begin counting from the catch. Lifting before contact retracts the tendrils and the next press starts fresh. Once holding, turn to aim and lift to throw along the current aim. The Iris is immediately available again. After an interruption, press again before lifting to release. See [controls](README.md#controls).
 
 ## Charging a throw
 

@@ -38,7 +38,8 @@ A second approaching ball outranks a held ball's charge tone. Soften the lower l
 | Bank | A brief sound at the contact point, with distinct glass, floor and ceiling attacks | Where the path turned. The moving voice continues away from that point |
 | Threat | A localized resonance in the threatened sector | Where a save may be needed. Keep it distinguishable from the ball's present location |
 | Block | A short glass ring answered by a softer inward bloom | The Iris is free |
-| Catch | An intake of breath. The moving voice gathers into the membrane | The Iris is occupied |
+| Prepare | Draw breath on press. Let the harmonics converge at 0.3 seconds. Fade on an early lift | The Iris is ready to catch |
+| Catch | The moving voice gathers into the membrane | The Iris is occupied |
 | Hold | A wet finger around a glass rim. Harmonics gather toward parity and full charge | How much speed is available. Avoid obscuring the second ball |
 | Overhold | After full charge, let the seed’s breath tighten around the listener. Keep the pitch steady and leave space for the second ball | Sight is narrowing. Power has stopped increasing |
 | Release | An exhale and a clear shift from close resonance to receding motion | Where the throw went |

@@ -43,8 +43,8 @@ export function createTendrils(radius: number) {
         vec2 tangent = vec2(-dir.y,dir.x);
         float aspect = projectionMatrix[1][1]/projectionMatrix[0][0];
         vec2 screen = vec2(1.,aspect);
-        vec2 root = 1.12*dir/max(abs(dir.x),abs(dir.y*aspect));
-        float t = position.y*clamp(reach*(1.2-.2*depth),0.,1.);
+        vec2 root = 1.035*dir/max(abs(dir.x),abs(dir.y*aspect));
+        float t = position.y*reach*(1.-.25*depth*(1.-reach));
         float split = fork*smoothstep(.26+.24*depth,1.,t);
         float angle = a+.22*sin(seed)+split*.24;
         vec4 anchor = projectionMatrix*modelViewMatrix*vec4(radius*vec2(-cos(angle),sin(angle)),0.,1.);
@@ -55,7 +55,7 @@ export function createTendrils(radius: number) {
         float bend = .16*sway+.053*writhe+growth*(.28*writhe+.12*sway);
         vec2 p = mix(root,end,t)+tangent*bend*sin(t*3.14159);
         p -= dir*cover*t*t*(.47+.21*depth);
-        float width = (.008+.012*feed+.18*growth*growth+.24*cover)
+        float width = (.012+.008*feed+.18*growth*growth+.24*cover)
           *(.61+.69*depth)*(1.-.52*t)*(1.-.47*fork);
         width *= 1.-.98*smoothstep(.78,1.,position.y)*max(cover,1.-reach);
         width *= 1.+.14*sin(seed+t*12.)+.08*sway;
@@ -95,7 +95,7 @@ export function createTendrils(radius: number) {
     uniforms.growth.value = m.growth
     uniforms.cover.value = m.cover
     uniforms.fade.value = m.fade
-    uniforms.fire.value.setHex(BALL_COLORS[m.ballId % BALL_COLORS.length])
+    uniforms.fire.value.setHex(m.preparing ? 0x91eaff : BALL_COLORS[m.ballId % BALL_COLORS.length])
   }
   return { mesh, update }
 }

@@ -52,8 +52,8 @@ const edges = new Map(CUE_SIDES.map((side) => [side, required(`#edge-${side}`, H
 const coarsePointer = window.matchMedia('(pointer: coarse)').matches
 
 hint.textContent = window.matchMedia('(pointer: fine)').matches
-  ? 'Click the view, then move the mouse. Hold Space to catch. + adds a second orb. V toggles height. X starts another round. R recenters.'
-  : 'Turn the phone to look. Hold the glass to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
+  ? 'Click the view, then move the mouse. Hold Space 0.3s before impact to catch. + adds a second orb. V toggles height. X starts another round. R recenters.'
+  : 'Turn the phone to look. Hold the glass 0.3s before impact to catch. + adds a second orb. Height, Reset, and Recenter stay off the glass.'
 
 let match = createFourCorners()
 let elevated = true
@@ -124,6 +124,9 @@ const catchInput = createCatchInput({
     releaseQueued = true
   },
   onCancel() {
+    // A hidden tab may resume with a new press before the next simulation step.
+    const prep = match.corners[0].preparation
+    if (prep && prep.ended === undefined) prep.ended = match.elapsed
     catchArmed = false
     gripValid = false
     releaseQueued = false

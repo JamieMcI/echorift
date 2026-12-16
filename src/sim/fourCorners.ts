@@ -1,5 +1,5 @@
 import { degToRad, radToDeg, shortestDelta } from '../angles'
-import { COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
+import { CATCH_PREP_SECONDS, COURT, EYE_HEIGHT, FORTRESS, HORIZONTAL_FOV_DEG, TRAIL_SAMPLES } from '../tuning'
 import { launchSpeed } from './charge'
 import { type CueSide, type EdgeCue } from './cue'
 
@@ -21,6 +21,7 @@ type Corner = {
   broken: Set<number>
   held: Held | null
   alive: boolean
+  preparation?: { since: number; ended?: number }
   lastReturn?: { at: number; ballId: number } & (
     { kind: 'block' } | { kind: 'release'; heldSeconds: number }
   )
@@ -354,6 +355,7 @@ function serve(state: FourCorners): void {
 
 export function stepFourCorners(state: FourCorners, dt: number, input: MatchInput): void {
   if (state.winner !== null) return
+  const start = state.elapsed
   state.elapsed += dt
   while (state.banks.length && state.elapsed - state.banks[0].since >= BANK_LIFETIME) {
     state.banks.shift()
@@ -369,7 +371,7 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
     }
   }
   if (input.release && input.grip && local.alive) releaseCorner(state, 0)
-  const armed = [input.armed]
+  const preparing = [input.armed && input.grip]
   for (let seat = 1; seat < SEATS.length; seat++) {
     const corner = state.corners[seat]!
     if (!corner.alive) continue
@@ -385,11 +387,23 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
       if (state.elapsed - corner.held.since > 1 || (threat && threat.hit.t < 0.45)) releaseCorner(state, seat)
     } else if (threat && threat.hit.t < 0.8 + seat * 0.08) {
       desired = heading(threat.hit.normal) + 5 * Math.sin(threat.ball.id * 2 + seat)
-      armed[seat] = (threat.ball.id + seat) % 3 !== 0
+      preparing[seat] = (threat.ball.id + seat) % 3 !== 0
     }
     const delta = shortestDelta(corner.aim, protectedAim(seat, desired))
     corner.aim = protectedAim(seat, corner.aim + Math.max(-110 * dt, Math.min(110 * dt, delta)))
   }
+  // Every seat needs an uninterrupted press. Record a lift even when the
+  // next press arrives in the same frame, so readiness cannot carry over.
+  state.corners.forEach((corner, seat) => {
+    const prep = corner.preparation
+    if (corner.alive && !corner.held && preparing[seat]) {
+      if (!prep || prep.ended !== undefined || (seat === 0 && input.release)) {
+        corner.preparation = { since: start }
+      }
+    } else if (prep && prep.ended === undefined) {
+      prep.ended = start
+    }
+  })
   const live = state.balls.length + state.corners.filter((corner) => corner.held).length
   if (live < state.ballLimit && state.elapsed >= state.nextServe) {
     serve(state)
@@ -414,7 +428,11 @@ export function stepFourCorners(state: FourCorners, dt: number, input: MatchInpu
       if (hit.bank !== undefined) state.banks.push({ ...state.impact, surface: hit.bank })
       if (corner && hit.tile === undefined) {
         ball.owner = hit.seat!
-        if (armed[hit.seat!]) {
+        // Test the swept contact instant, even if the rim connects later in this tick.
+        const prep = corner.preparation
+        const contactTime = state.elapsed - remaining
+        if (prep && prep.ended === undefined && contactTime + 1e-9 >= prep.since + CATCH_PREP_SECONDS) {
+          corner.preparation = undefined
           corner.held = { ball, since: state.elapsed, speed: Math.hypot(ball.v.x, ballVy(ball), ball.v.z) }
           consumed = true
           break

@@ -23,7 +23,7 @@ const vertexShader = `
 
 const fragmentShader = `
   varying vec2 local;
-  uniform float time, charge, cup, strain, progress, pulse, motion;
+  uniform float time, charge, cup, strain, progress, pulse, motion, ready;
   uniform vec3 tint, fire;
   #ifdef LOCAL_IRIS
     uniform vec2 size;
@@ -59,6 +59,7 @@ const fragmentShader = `
     float wave = pulse*thread(r-(.1+progress*1.17),.065);
     vec3 sap = mix(glass,fire,.83*cup);
     vec3 light = glass*((.24+.36*slack)*film+.12*sheen+.15*pow(r,12.)+.69*rim);
+    light += ready*vec3(.28,.78,1.)*(.52*film+.16*sheen+.5*vessels);
     light += sap*vessels*(.095+cup*(.11+.41*flow+.23*charge));
     light += fire*shoulder*(.14+.13*charge) + mix(glass,fire,.35)*wave*.23;
     light += glass*strain*(.12+.10*tremor)*smoothstep(.52,1.,r);
@@ -84,7 +85,7 @@ export function createLens(radius: number, seat: number) {
     background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
     fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
     radius: { value: radius }, orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
-    progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
+    ready: { value: 0 }, progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
   }
   const lens = new THREE.Mesh(new THREE.RingGeometry(0,radius,local ? 96 : 48,local ? 24 : 12),
     new THREE.ShaderMaterial({
@@ -118,6 +119,7 @@ export function createLens(radius: number, seat: number) {
     uniforms.cup.value = state.cup
     uniforms.orbRadius.value = COURT.ballRadius*state.scale
     uniforms.strain.value = reduced ? 0 : Math.max(instability, state.strain)
+    uniforms.ready.value = state.ready
     uniforms.progress.value = state.progress
     uniforms.pulse.value = state.pulse
     uniforms.recoil.value = state.recoil

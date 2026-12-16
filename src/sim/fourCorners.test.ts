@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SEATS, createFourCorners, direction, nextCornerContact, stepFourCorners } from './fourCorners'
+import { COURT } from '../tuning'
+import { GUARD_RADIUS, SEATS, createFourCorners, direction, nextCornerContact, stepFourCorners } from './fourCorners'
 
 const input = { aim: 0, armed: false, release: false, grip: false }
 const forward = direction(SEATS[0]!.heading)
@@ -43,14 +44,46 @@ describe('Four Corners', () => {
     expect(contact?.t).toBeLessThan(5 / 8)
   })
 
+  it.each([false, true])('uses the 300ms contact deadline with Height %s', elevated => {
+    const press = { ...input, armed: true, grip: true, elevated }
+    for (const arrival of [.299, .3, .301]) {
+      const state = createFourCorners()
+      feed(state, GUARD_RADIUS + COURT.ballRadius + 8*arrival)
+      stepFourCorners(state,.29,press)
+      stepFourCorners(state,.02,press)
+      const blue = state.corners[0]
+      if (arrival < .3) {
+        expect(blue.held).toBeNull()
+        expect(blue.lastReturn?.kind).toBe('block')
+        expect(Math.hypot(state.balls[0].v.x, state.balls[0].v.z, state.balls[0].vy ?? 0)).toBeCloseTo(8)
+      } else {
+        expect(blue.held?.ball.id).toBe(0)
+        expect(blue.preparation).toBeUndefined()
+      }
+    }
+  })
+
+  it('requires fresh preparation after lifting or losing the grip', () => {
+    const press = { ...input, armed: true, grip: true }
+    for (const stop of [input, { ...input, release: true, grip: true }, { ...press, release: true }]) {
+      const state = createFourCorners()
+      stepFourCorners(state,.4,press)
+      stepFourCorners(state,1/60,stop)
+      feed(state)
+      stepFourCorners(state,.1,press)
+      expect(state.corners[0].lastReturn?.kind).toBe('block')
+    }
+  })
+
   it('blocks at the same speed and catches and releases using the charge curve', () => {
     const state = createFourCorners()
     feed(state)
     stepFourCorners(state, 0.1, input)
     expect(Math.hypot(state.balls[0]!.v.x, state.balls[0]!.v.z)).toBeCloseTo(8)
     state.balls = []
+    stepFourCorners(state,.3,{ ...input, armed: true, grip: true, elevated: state.elevated })
     feed(state)
-    stepFourCorners(state, 0.1, { ...input, armed: true })
+    stepFourCorners(state, 0.1, { ...input, armed: true, grip: true })
     expect(state.corners[0]!.held).not.toBeNull()
     expect(state.balls).toHaveLength(0)
     stepFourCorners(state, 1 / 60, { ...input, release: true, grip: true })
@@ -100,8 +133,9 @@ describe('Four Corners', () => {
     expect(ball.vy).toBeLessThan(0)
     expect(ball.y).toBeLessThan(8)
     state.balls = []
+    stepFourCorners(state,.3,{ ...input, armed: true, grip: true, elevated: state.elevated })
     feed(state)
-    stepFourCorners(state, 0.1, { ...input, elevated: true, pitch: 0, armed: true })
+    stepFourCorners(state, 0.1, { ...input, elevated: true, pitch: 0, armed: true, grip: true })
     expect(state.corners[0]!.held).not.toBeNull()
     stepFourCorners(state, 1 / 60, { ...input, elevated: true, pitch: 24, release: true, grip: true })
     const thrown = state.balls[0]!

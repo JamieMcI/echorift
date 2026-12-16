@@ -35,9 +35,11 @@ Your seed is felt through the timing of light in the periphery. Keep the center 
 
 The **Iris** is the seed’s clear, movable membrane. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.
 
-| Time held | What Blue sees |
+| Moment | What Blue sees |
 | --- | --- |
-| First half second | The film cups the fireball in 0.16 seconds. Fine vessels reach from beyond the phone window to the rim. |
+| Thumb or Space down | Blue filaments reach inward from beyond the window. A ball arriving during the first 0.3 seconds still bounces. |
+| Ready | The rim pulses as the filaments connect, then keeps a faint blue glow. An early lift withdraws them from their current length over 0.2 seconds. |
+| First half second after capture | The connected filaments take on the ball’s color. The film cups the fireball in 0.16 seconds. All times below start at capture. |
 | 0.5–2 seconds | Pulses of light travel inward. The ball grows to full power. Leave the center and floor reflection readable. |
 | 2–3 seconds | The membrane strains. Branches thicken as the organism works to contain the fireball. |
 | 3–4 seconds | Dark stems with luminous veins writhe across the periphery. Gaps narrow. |

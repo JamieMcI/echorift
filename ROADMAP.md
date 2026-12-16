@@ -37,7 +37,7 @@ Follow the question that needs a playtest. A concept image describes a direction
 
 **Implemented for playtesting.** Compare the [Iris responses](VISUALS.md#the-iris-trial) on the opening serve. Reset between attempts.
 
-1. Block, then catch and release quickly. Can you judge the smaller rim while turning?
+1. Press just before impact and confirm a block. Reset and press early enough to see the rim pulse, then catch and release quickly. Can you judge the smaller rim while turning?
 2. Hold for two seconds. Can you track the second ball by its reflection or edge warning?
 3. Hold for five seconds, turn toward a rival and release. Does the view clear in time to follow the throw? Repeat with Height off and reduced motion enabled.
 

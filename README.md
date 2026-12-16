@@ -13,7 +13,7 @@ npm ci
 npm run dev
 ```
 
-Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173). Press **Start**. Face Amber across the diagonal. Let the opening ball rebound from the center of your Iris. Reset and hold Space before it arrives. Turn toward Jade or Violet, then release.
+Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173). Press **Start**. Face Amber across the diagonal. Let the opening ball rebound from the center of your Iris. Reset and hold Space at least 0.3 seconds before it arrives. Watch the tendrils connect and the rim pulse. Turn toward Jade or Violet, then release.
 
 ## Start on an iPhone
 
@@ -28,7 +28,7 @@ Open the local URL Vite prints, usually [localhost:5173](http://localhost:5173).
 | --- | --- | --- |
 | Aim | Turn and tilt, or drag in fallback mode | Move mouse or drag. Esc releases pointer lock |
 | Block | Align, thumb up | Align, Space up |
-| Catch and throw | Hold the play surface before contact, lift to release. Use the pad with drag | Hold Space before contact, release to throw |
+| Catch and throw | Press the play surface at least 0.3 seconds early, lift to release. Use the pad with drag | Hold Space at least 0.3 seconds early, release to throw |
 | Change flight | Height | V |
 | Add a ball or restart with one | + or − | + or − |
 | Face the diagonal | Recenter | R |

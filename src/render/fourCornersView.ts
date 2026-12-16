@@ -14,7 +14,7 @@ import { createFireTrail } from './fireTrail'
 import { createBankRipples } from './bankRipple'
 
 const ALT = COURT.ballAltitude
-// A threatened tile should be readable with time to place a 20° shield.
+// A threatened tile should be readable with time to place a 17° Iris.
 const TILE_WARNING_LEAD = 1.65
 
 export function createFourCornersView() {

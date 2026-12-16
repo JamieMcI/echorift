@@ -33,13 +33,18 @@ Your seed is felt through the timing of light in the periphery. Keep the center 
 
 ### The Iris trial
 
-The **Iris** is a membrane of liquid glass. All four seats share the cupping motion and the stable 20° boundary. Only Blue samples the scene for refraction. The inner film undulates beneath the rim, leaving a clear center for aiming.
+The **Iris** is the seed’s clear, movable membrane. All four seats share its 17° reach and cupping motion. Only Blue sees the refracted scene and the tendrils reaching in from the surrounding organism. A block sends a brief pulse across the film and leaves the view clear.
 
-- A block flashes briefly. A catch draws the membrane around the orb over 0.16 seconds. Fine vessels carry the ball’s color inward as it charges.
-- After two seconds at the grip, visible strain begins. It builds for two more seconds, then levels off. The camera stays steady. The speed cap and the player's choice of release are unchanged.
-- On release, the membrane recoils and an outward ripple fades over 0.42 seconds. The Iris is free immediately. Reduced motion suppresses the tremor, traveling ripple and recoil while preserving the held shape and charge cues.
+| Time held | What Blue sees |
+| --- | --- |
+| First half second | The film cups the fireball in 0.16 seconds. Fine vessels reach from beyond the phone window to the rim. |
+| 0.5–2 seconds | Pulses of light travel inward. The ball grows to full power. Leave the center and floor reflection readable. |
+| 2–3 seconds | The membrane strains. Branches thicken as the organism works to contain the fireball. |
+| 3–4 seconds | Dark stems with luminous veins writhe across the periphery. Gaps narrow. |
+| 4–5 seconds | The branches reach across the center. By five seconds only glimpses of the court remain. |
+| Release | The branches withdraw over 0.32 seconds. A ripple on the membrane fades over 0.42 seconds. The player can block again immediately. |
 
-For the phone trial, compare a block, quick catch and four-second hold. Track a second fireball using its floor reflection and edge cue. Check that you can turn and release accurately at peak strain.
+Keep the camera steady. Reduced motion removes the writhing, tremor and recoil while preserving the gradual loss of sight. Use match time so a pause freezes the hold.
 
 ## The round
 
@@ -51,7 +56,7 @@ These responses are proposals. The same moments drive the [sound design](SOUND.m
 | Rest | One slow breath moves seed, branches and scales in sequence. Offset the four phases |
 | Approach | Light gathers under the threatened scale. The Iris draws nearby filaments toward it |
 | Block | A short ripple spreads across neighboring scales and returns down the branches |
-| Catch and hold | The seed inhales. Light gathers at the Iris. The exposed shell stays readable |
+| Catch and hold | The seed inhales. Light gathers at the Iris. The exposed shell stays readable through full charge |
 | Release | A short recoil, then relaxation. Keep aim and collision timing exact |
 | Scale loss | A brief local scatter of fragments. Filaments retract and a lasting opening reveals the seed |
 | Exposed | A slightly quicker pulse inside the opening. Keep it distinct from the imminent-hit warning |

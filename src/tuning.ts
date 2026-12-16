@@ -34,7 +34,7 @@ export const MAX_PIXEL_RATIO = 2
 export const COURT = {
   ballRadius: 0.34,
   ballAltitude: 1.12,
-  shieldWidthDeg: 20,
+  shieldWidthDeg: 17,
 } as const
 
 export const FORTRESS = {

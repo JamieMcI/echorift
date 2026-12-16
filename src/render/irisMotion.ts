@@ -37,3 +37,23 @@ export function irisMotion(corner: Corner, elapsed: number, reduced = false) {
     recoil: reduced || block ? 0 : Math.sin(progress*Math.PI*3)*(1-progress)**2,
   }
 }
+
+// The view closes independently of launch speed. Use the original hold length
+// on release so a short catch never produces a full-screen withdrawal.
+export function tendrilMotion(corner: Corner, elapsed: number) {
+  const held = corner.alive && corner.held
+  const last = corner.alive && corner.lastReturn
+  const release = !held && last && last.kind === 'release' ? last : undefined
+  const age = held ? Math.max(0,elapsed-held.since) : release?.heldSeconds ?? 0
+  const retreat = release ? smooth(clamp((elapsed-release.at)/.32)) : 0
+  const reach = smooth(clamp(age/.45))*(1-retreat)
+  const growth = smooth(clamp((age-2)/3))
+  return {
+    reach,
+    feed: smooth(clamp(age/2)),
+    growth: growth*(1-retreat),
+    cover: smooth(clamp((age-3.5)/1.5))*(1-retreat)**3,
+    fade: 1-retreat,
+    ballId: held ? held.ball.id : release?.ballId ?? 0,
+  }
+}

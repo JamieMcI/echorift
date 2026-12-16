@@ -21,7 +21,9 @@ type Corner = {
   broken: Set<number>
   held: Held | null
   alive: boolean
-  lastReturn?: { kind: 'block' | 'release'; at: number; ballId: number }
+  lastReturn?: { at: number; ballId: number } & (
+    { kind: 'block' } | { kind: 'release'; heldSeconds: number }
+  )
 }
 export type MatchInput = {
   aim: number
@@ -82,7 +84,8 @@ const WALLS = PERIMETER.map((a, i) => {
 export function protectedAim(seat: number, worldHeading: number): number {
   const forward = SEATS[seat]!.heading
   const delta = shortestDelta(forward, worldHeading)
-  return forward + Math.max(-80, Math.min(80, delta))
+  const limit = 90 - SHIELD_ANGLE / 2
+  return forward + Math.max(-limit, Math.min(limit, delta))
 }
 
 export const tileHeading = (seat: number, tile: number): number =>
@@ -333,7 +336,7 @@ export function releaseCorner(state: FourCorners, seat: number): void {
   held.ball.vy = speed * Math.sin(pitch)
   held.ball.owner = seat
   held.ball.trail = []
-  corner.lastReturn = { kind: 'release', at: state.elapsed, ballId: held.ball.id }
+  corner.lastReturn = { kind: 'release', at: state.elapsed, ballId: held.ball.id, heldSeconds: state.elapsed - held.since }
   state.balls.push(held.ball)
   corner.held = null
 }

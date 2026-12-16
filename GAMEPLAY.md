@@ -12,7 +12,7 @@ If Blue goes dormant, you can spectate. The last active seed holds the court. Re
 
 ## The Iris
 
-Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks the 20° interception width. You can look beyond the court. The Iris stops at the limit of your shell, 80° to either side of center. Recenter faces the opposite seat.
+Turn the phone to aim. The window spans 45° horizontally. The glowing rim marks the 17° interception width for all four seats. You can look beyond the court. The Iris stops at the limit of your shell, 81.5° to either side of center. Recenter faces the opposite seat.
 
 | At arrival | Result |
 | --- | --- |
@@ -34,7 +34,11 @@ The held orb stops traveling. Its growing appearance communicates stored energy.
 | 1 s | 150% |
 | 2 s or longer | 200% |
 
-Interpolate between rows and cap the result at 16 m/s. An 8 m/s serve reaches 16 m/s after two seconds. A 12 m/s catch reaches the cap earlier. Time spent paused adds no charge. Full charge never forces a throw. See [charge.ts](src/sim/charge.ts) and [tuning.ts](src/tuning.ts).
+Interpolate between rows and cap the result at 16 m/s. An 8 m/s serve reaches 16 m/s after two seconds. A 12 m/s catch reaches the cap earlier. Time spent paused adds no charge. Full charge never forces a throw.
+
+**Holding past full charge costs sight.** At two seconds the orb has all the power it will get. The seed keeps feeding the Iris. Its tendrils thicken around the edges, close across your aim after about four seconds and hide almost the entire court by five. You can still turn and throw. The edge warning remains available, and another ball can still find a gap. Lifting clears the view and frees the Iris immediately for the next contact.
+
+For the speed curve see [charge.ts](src/sim/charge.ts) and [tuning.ts](src/tuning.ts).
 
 ## Reading the court
 

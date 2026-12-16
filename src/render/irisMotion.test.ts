@@ -1,19 +1,46 @@
 import { describe, expect, it } from 'vitest'
 import { createFourCorners, direction, SEATS, stepFourCorners } from '../sim/fourCorners'
-import { irisMotion, visualAim } from './irisMotion'
+import { irisMotion, tendrilMotion, visualAim } from './irisMotion'
 
 const input = { aim: 0, armed: true, grip: true, release: false }
-function arrival(armed = true) {
+function arrival(armed = true, aim = 0, elevated = false) {
   const match = createFourCorners()
   const { center, heading } = SEATS[0]
   const d = direction(heading)
   match.balls.push({ id: 1, p: { x: center.x+5*d.x, z: center.z+5*d.z },
     v: { x: -8*d.x, z: -8*d.z }, trail: [], owner: null })
-  stepFourCorners(match, .1, { ...input, armed })
+  stepFourCorners(match, .1, { ...input, armed, aim, elevated })
   return match
 }
 
 describe('Iris', () => {
+  it.each([false,true])('catches at 8° yaw and misses at 9° with Height %s', elevated => {
+    for (const sign of [-1,1]) {
+      expect(arrival(true,sign*8,elevated).corners[0].held).toBeTruthy()
+      expect(arrival(true,sign*9,elevated).corners[0].held).toBeNull()
+    }
+  })
+
+  it('keeps full power clear, then closes the view until the player throws', () => {
+    const match = arrival()
+    const corner = match.corners[0]
+    const at = (age: number) => tendrilMotion(corner,corner.held!.since+age)
+    expect(at(0).reach).toBe(0)
+    expect(at(.5).reach).toBe(1)
+    expect(at(2)).toMatchObject({ feed: 1, growth: 0, cover: 0 })
+    expect(at(3).growth).toBeGreaterThan(0)
+    expect(at(4).cover).toBeGreaterThan(0)
+    expect(at(5).cover).toBe(1)
+    match.elapsed += 6
+    stepFourCorners(match,1/60,{ ...input, aim: 35, release: true })
+    expect(corner.held).toBeNull()
+    expect(corner.aim).toBeCloseTo(SEATS[0].heading+35)
+    expect(tendrilMotion(corner,corner.lastReturn!.at).cover).toBe(1)
+    expect(tendrilMotion(corner,match.elapsed+.12).cover).toBeLessThan(.5)
+    expect(tendrilMotion(corner,match.elapsed+.33).reach).toBe(0)
+    expect(tendrilMotion(createFourCorners().corners[0],6).reach).toBe(0)
+  })
+
   it('tracks a turn between simulation steps without moving the simulated grip', () => {
     const match = arrival()
     match.elevated = true
@@ -30,8 +57,8 @@ describe('Iris', () => {
 
   it('respects the rim stops and planar flight when the camera looks beyond them', () => {
     const match = createFourCorners()
-    expect(visualAim(match,93,20).aim).toBe(SEATS[0].heading+80)
-    expect(visualAim(match,-120,-20).aim).toBe(SEATS[0].heading-80)
+    expect(visualAim(match,93,20).aim).toBe(SEATS[0].heading+81.5)
+    expect(visualAim(match,-120,-20).aim).toBe(SEATS[0].heading-81.5)
     expect(visualAim(match,30,20).pitch).toBe(0)
   })
 
@@ -55,6 +82,7 @@ describe('Iris', () => {
     expect(corner.lastReturn).toBeUndefined()
     stepFourCorners(match,1/60,{ ...input, release: true })
     const now = match.elapsed+.06
+    expect(tendrilMotion(corner,now).growth).toBe(0)
     expect(irisMotion(corner,now).recoil).toBeGreaterThan(0)
     expect(irisMotion(corner,now,true)).toMatchObject({ recoil: 0, pulse: 0 })
     expect(irisMotion(corner,now+1)).toMatchObject({ recoil: 0, pulse: 0 })
@@ -79,6 +107,7 @@ describe('Iris', () => {
     const match = arrival(false)
     const corner = match.corners[0]
     expect(corner.held).toBeNull()
+    expect(tendrilMotion(corner,match.elapsed).reach).toBe(0)
     expect(irisMotion(corner,match.elapsed)).toMatchObject({ pulse: .6, recoil: 0, cup: 0 })
     expect(irisMotion(corner,match.elapsed+.25).pulse).toBe(0)
   })

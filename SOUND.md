@@ -40,10 +40,13 @@ A second approaching ball outranks a held ball's charge tone. Soften the lower l
 | Block | A short glass ring answered by a softer inward bloom | The Iris is free |
 | Catch | An intake of breath. The moving voice gathers into the membrane | The Iris is occupied |
 | Hold | A wet finger around a glass rim. Harmonics gather toward parity and full charge | How much speed is available. Avoid obscuring the second ball |
+| Overhold | After full charge, let the seed’s breath tighten around the listener. Keep the pitch steady and leave space for the second ball | Sight is narrowing. Power has stopped increasing |
 | Release | An exhale and a clear shift from close resonance to receding motion | Where the throw went |
 | Scale loss | A short crystalline break and a quieter sustained overtone localized at the gap | Which sector remains open after the transient |
 | Dormancy | The harmonics fold down to a single fading tone | A voice has left the round |
 | Regrowth | Roots, branches and scales answer in sequence | All four are ready again |
+
+**Future listening trial.** Hold past five seconds and aim by ear. Can you pick out a rival through the seed’s breathing and still hear the other fireball approaching? Releasing restores sight during this voluntary hold. An eclipse belongs to the arena and continues independently of the thumb. Four Corners remains silent.
 
 ## Spatial architecture
 

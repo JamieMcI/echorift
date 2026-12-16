@@ -1,11 +1,12 @@
 import * as THREE from 'three'
 import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
+import { createTendrils } from './tendrils'
 import { irisMotion } from './irisMotion'
 
 const vertexShader = `
   varying vec2 local;
-  uniform float cup, orbRadius, clearance, recoil, strain, time;
+  uniform float radius, cup, orbRadius, clearance, recoil, strain, time;
   void main() {
     local = uv*2.-1.;
     float r = length(local);
@@ -13,7 +14,7 @@ const vertexShader = `
     // Leave space for the caught sphere on the court side. The raised
     // shoulder curls around it and falls back to the fixed outer ring.
     float bowl = clearance - sqrt(max(0.,orbRadius*orbRadius-d*d)) - .024;
-    float envelope = 1.-smoothstep(orbRadius*.84, .70, d);
+    float envelope = 1.-smoothstep(orbRadius*.84/radius, 1., r);
     float tremor = strain*.014*sin(time*29.+local.x*8.)*sin(r*11.);
     float z = cup*bowl*envelope + (tremor-.21*recoil)*(1.-r*r);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy,z,1.);
@@ -52,9 +53,9 @@ const fragmentShader = `
     float path = 7.*a + 1.35*sin(3.*a+4.*r+.4*sin(drift)) + .38*sin(14.*r+a) + .24*tremor;
     float trunk = thread(sin(path),.046);
     float fork = thread(sin(path+5.*(r-.74)),.026)*smoothstep(.72,.85,r);
-    float vessels = (trunk+.64*fork)*smoothstep(.78-.51*cup,.94-.48*cup,r);
+    float vessels = (trunk+.64*fork)*smoothstep(.79,.95,r);
     float flow = pow(.5+.5*cos(r*19.+time*(4.+3.*charge)+sin(a*3.)),4.);
-    float shoulder = cup*thread(r-(.38+.185*charge+.012*tension),.055);
+    float shoulder = cup*thread(r-(.44+.24*charge+.012*tension),.055);
     float wave = pulse*thread(r-(.1+progress*1.17),.065);
     vec3 sap = mix(glass,fire,.83*cup);
     vec3 light = glass*((.24+.36*slack)*film+.12*sheen+.15*pow(r,12.)+.69*rim);
@@ -82,7 +83,7 @@ export function createLens(radius: number, seat: number) {
   const uniforms = {
     background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
     fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
-    orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
+    radius: { value: radius }, orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
     progress: { value: 1 }, pulse: { value: 0 }, recoil: { value: 0 }, motion: { value: 1 }, time: { value: 0 },
   }
   const lens = new THREE.Mesh(new THREE.RingGeometry(0,radius,local ? 96 : 48,local ? 24 : 12),
@@ -91,7 +92,9 @@ export function createLens(radius: number, seat: number) {
       transparent: true, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true,
     }))
   // Only the player's membrane needs a copy of the completed scene.
-  if (local) {
+  const tendrils = local ? createTendrils(radius) : null
+  if (tendrils) {
+    lens.add(tendrils.mesh)
     lens.renderOrder = 100
     lens.onBeforeRender = (renderer) => {
       renderer.getDrawingBufferSize(size)
@@ -106,6 +109,7 @@ export function createLens(radius: number, seat: number) {
   }
 
   function update(corner: FourCorners['corners'][number], elapsed: number, reduced: boolean, instability: number) {
+    tendrils?.update(corner,elapsed,reduced)
     const state = irisMotion(corner, elapsed, reduced)
     uniforms.time.value = reduced ? 0 : elapsed
     uniforms.motion.value = reduced ? 0 : 1

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { BANK_LIFETIME, type FourCorners } from '../sim/fourCorners'
 
-export const honeycomb = `
+const honeycomb = `
   float hexLine(vec2 p, float width) {
     // Two offset rows of centers form a hexagonal lattice fixed to the glass.
     vec2 spacing = vec2(1., 1.73205);

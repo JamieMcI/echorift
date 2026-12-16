@@ -46,7 +46,7 @@ Does the loss of precision make you want to let go while still giving you contro
 
 ### Silent trial — Court boundaries
 
-Face Amber and tilt down slowly. Follow the lower rim onto the stone, sweep sideways and return to Blue. Can you find the seed without seeing a fade? Catch a low shot and watch where the tendrils meet the film. Look up, bank a throw and compare the ceiling reflection with the real ball. Check that the glass stays quiet at level aim. Repeat with Height off and check that the canopy disappears while the frame remains.
+Face Amber and tilt down slowly. Follow the lower rim onto the stone, sweep sideways and return to Blue. Can you find the seed without seeing a fade? Catch a low shot and watch where the tendrils meet the film. Look up and bank a throw. Can you tell the reflection from the real ball? Watch for a smooth surface on approach, a local honeycomb at contact and a return to clear glass. Check that the glass stays quiet at level aim. Repeat with Height off and check that the canopy disappears while the frame remains.
 
 ### Silent trial — Crown defense
 

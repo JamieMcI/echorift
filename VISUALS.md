@@ -18,7 +18,7 @@ The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264c
 
 ## Where the court ends
 
-With Height on, look up through the crystal canopy. The blue-violet film has a slow current of its own. Broad facets become clearer overhead. A free ball near the ceiling casts a broken reflection and lights smaller cells on the same lattice as the impact ripple. Reduced motion holds the current still. The inlaid frame stays in both modes.
+With Height on, look up through a seamless sheet of liquid light. Slow teal folds move independently of the violet sky. The four seeds cast diffuse color into the glass. A free ball approaching the ceiling produces a broken reflection that converges on the ball at contact. Only a confirmed impact reveals the honeycomb. Keep that pattern off the resting ceiling so the fortress scales remain distinct. Reduced motion holds the current still. The bronze frame stays in both modes.
 
 As the Iris meets the obsidian, its lower rim flattens and the sides widen. The tendrils follow the film. A narrow glint remains when the empty Iris points below the lowest playable shot. This deformation is visual. It adds no interception area and leaves the held orb on its existing path.
 

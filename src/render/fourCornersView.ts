@@ -13,7 +13,7 @@ import { heldScale } from './irisMotion'
 import { createLens } from './lens'
 import { createFireTrail } from './fireTrail'
 import { createContact, floorPose } from './groundFilm'
-import { createCanopy } from './canopy'
+import { canopyFrame, createCanopy } from './canopy'
 import { createBankRipples } from './bankRipple'
 
 const ALT = COURT.ballAltitude
@@ -30,11 +30,10 @@ export function createFourCornersView() {
 
   const outline = new THREE.Shape(PERIMETER.map(({ x, z }) => new THREE.Vector2(x, -z)))
   const environment = observatory(scene, outline)
-  const canopy = createCanopy(outline)
+  const canopy = createCanopy(outline,environment.grainMap)
   const ceiling = canopy.mesh
   scene.add(ceiling)
-  const inlay = new THREE.MeshBasicMaterial({ color: 0x6887a8 })
-  const frame = new THREE.MeshBasicMaterial({ color: 0x42354a })
+  const frame = canopyFrame()
   const railMaterial = new THREE.MeshStandardMaterial({ color: 0xba7842, roughness: 0.35, metalness: 0.42 })
   const bankMaterial = new THREE.MeshBasicMaterial({ color: 0xba8344, toneMapped: false })
   const bronze = new THREE.MeshBasicMaterial({ color: 0xffb859 })
@@ -64,9 +63,7 @@ export function createFourCornersView() {
       }
     }
     trim(.045,.065,.09,bronze)
-    trim(COURT_HEIGHT,.14,.21,frame)
-    trim(COURT_HEIGHT-.073,.012,.164,inlay)
-    trim(COURT_HEIGHT-.075,.015,.028,bankMaterial)
+    trim(COURT_HEIGHT,.18,.26,frame)
     trim(ALT,.028,.045,bankMaterial)
     const post = new THREE.Mesh(new THREE.BoxGeometry(0.11, COURT_HEIGHT, 0.11), railMaterial)
     post.position.set(-span / 2, COURT_HEIGHT / 2, 0)
@@ -205,7 +202,7 @@ export function createFourCornersView() {
           })
         })
       })
-      canopy.update(state,reduceMotion.matches)
+      canopy.update(state,reduceMotion.matches,lives)
       updateBanks(state)
       const items = state.balls.map((ball) => ({
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,

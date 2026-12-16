@@ -1,3 +1,4 @@
+import { pressFilm } from './groundFilm'
 import * as THREE from 'three'
 import { BALL_COLORS, type FourCorners } from '../sim/fourCorners'
 import { tendrilMotion } from './irisMotion'
@@ -24,6 +25,7 @@ function branches() {
 
 export function createTendrils(radius: number) {
   const uniforms = {
+    press: { value: 0 }, sink: { value: 0 },
     pull: { value: 0 }, radius: { value: radius }, reach: { value: 0 }, feed: { value: 0 }, growth: { value: 0 },
     cover: { value: 0 }, fade: { value: 0 }, time: { value: 0 }, fire: { value: new THREE.Color() },
   }
@@ -33,6 +35,7 @@ export function createTendrils(radius: number) {
     vertexShader: `
       uniform float radius, pull, reach, feed, growth, cover, time;
       varying vec4 strand;
+      ${pressFilm}
       void main() {
         float id = floor(position.z*.5);
         float fork = mod(position.z,2.);
@@ -47,7 +50,7 @@ export function createTendrils(radius: number) {
         float t = position.y*reach*(1.-.25*depth*(1.-reach));
         float split = fork*smoothstep(.26+.24*depth,1.,t);
         float angle = a+.22*sin(seed)+split*.24;
-        vec4 anchor = projectionMatrix*modelViewMatrix*vec4(radius*vec2(-cos(angle),sin(angle)),0.,1.);
+        vec4 anchor = projectionMatrix*modelViewMatrix*vec4(pressed(radius*vec2(-cos(angle),sin(angle))),0.,1.);
         vec2 end = clamp(anchor.xy/max(.1,anchor.w),vec2(-1.35),vec2(1.35))/screen;
 
         float sway = sin(time*(.85+depth*.44)+seed+t*6.);

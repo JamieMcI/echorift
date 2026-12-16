@@ -39,7 +39,7 @@ const petalShader = {
   `,
   fragmentShader: `
     uniform vec3 tint;
-    uniform float phase, petals, energy, reveal;
+    uniform float phase, petals, energy;
     varying vec3 seed, facing;
     void main() {
       float h = seed.y;
@@ -61,7 +61,7 @@ const petalShader = {
         color += vec3(.42,.45,.89)*heart*heart + .45*pow(skin,3.);
       #endif
       vec3 bud = vec3(.012,.009,.023)+tint*(.027*inner+.07*skin);
-      gl_FragColor = vec4(mix(bud,color,energy),reveal);
+      gl_FragColor = vec4(mix(bud,color,energy),1.);
       #include <colorspace_fragment>
     }
   `,
@@ -89,13 +89,13 @@ function strand(points: THREE.Vector3[], width: number) {
 export function createSeed(seat: number, tint: THREE.Color, phase: { value: number }, halo: THREE.Texture) {
   const core = new THREE.Group()
   const home = seat === 0
-  const reveal = { value: 1 }, feeding = { value: 0 }
+  const feeding = { value: 0 }
   const forward = direction(SEATS[0].heading)
   const origin = new V(forward.x,0,forward.z).multiplyScalar(home ? HOME_SEED_OFFSET : 0)
   const toward = new THREE.Vector2()
   const energy = { value: 1 }, unfolding = { value: 1 }
   const seed = new THREE.Mesh(seedGeometry(seat), new THREE.ShaderMaterial({
-    ...petalShader, defines: home ? { HOME: 1 } : {}, transparent: home, uniforms: { reveal, tint: { value: tint }, phase, energy, unfolding, petals: { value: 4+seat } },
+    ...petalShader, defines: home ? { HOME: 1 } : {}, uniforms: { tint: { value: tint }, phase, energy, unfolding, petals: { value: 4+seat } },
   }))
   seed.position.y = COURT.ballAltitude
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({
@@ -117,7 +117,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
     defines: seat === 0 ? { INSIDE: 1 } : {},
     transparent: seat === 0, depthWrite: seat !== 0,
     blending: seat === 0 ? THREE.AdditiveBlending : THREE.NormalBlending,
-    uniforms: { phase, inward, reveal, feeding, toward: { value: toward }, origin: { value: origin }, tint: { value: tint }, intensity: { value: 1 } },
+    uniforms: { phase, inward, feeding, toward: { value: toward }, origin: { value: origin }, tint: { value: tint }, intensity: { value: 1 } },
     vertexShader: `
       uniform vec3 origin;
       uniform vec2 toward;
@@ -130,7 +130,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
       }
     `,
     fragmentShader: `
-      uniform float phase, intensity, inward, reveal, feeding;
+      uniform float phase, intensity, inward, feeding;
       uniform vec3 tint;
       varying float distanceFromSeed, alignment;
       void main() {
@@ -143,7 +143,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
           float nearFade = smoothstep(.85,2.,distanceFromSeed);
           float flow = pow(.5+.5*cos(10.*distanceFromSeed-7.*phase),5.);
           float channel = feeding*smoothstep(.68,.97,alignment);
-          float sap = reveal*(.12+.24*wave+.32*returning+.6*flow*channel);
+          float sap = (.12+.24*wave)*(1.-.84*nearFade)+.32*returning+.6*flow*channel;
           vec3 lightBlue = mix(tint,vec3(.38,1.,.91),flow*channel);
           gl_FragColor = vec4(lightBlue,fade*intensity*(sap+nearFade*(.018*wave+.19*returning)));
         #else
@@ -212,9 +212,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
   }
   const rootMesh = new THREE.Mesh(mergeGeometries(roots),sap)
   core.add(rootMesh)
-  function update(life: Life, visibility: number, aim: number) {
-    reveal.value = home ? visibility : 1
-    seed.visible = reveal.value > 0
+  function update(life: Life, aim: number) {
     feeding.value = home ? life.feeding : life.preparing
     const d = direction(aim)
     toward.set(d.x,d.z)
@@ -237,8 +235,7 @@ export function createSeed(seat: number, tint: THREE.Color, phase: { value: numb
     glow.scale.setScalar(4.3*(.32+.68*fold+.22*returnLight))
     if (home) {
       glow.scale.multiplyScalar(.37)
-      glow.material.opacity *= visibility
-      glow.visible = glow.visible && visibility > 0
+      glow.material.opacity *= .78
     }
     inward.value = sleep > 0 && sleep < 1 ? sleep : life.inward
     sap.uniforms.intensity.value = roots*(1+1.4*(1-branches))

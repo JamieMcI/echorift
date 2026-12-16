@@ -16,6 +16,12 @@ The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264c
 | Horizon | Three distant monoliths, layered volcanic ridges and violet haze | Stable landmarks when looking away |
 | Sky | A vast cropped planet, drifting violet clouds crossing the window in about three minutes | Scale and time. Avoid star grids, small moving lights and discs the size of the Iris |
 
+## Where the court ends
+
+With Height on, look up through the crystal canopy. The blue-violet film has a slow current of its own. Broad facets become clearer overhead. A free ball near the ceiling casts a broken reflection and lights smaller cells on the same lattice as the impact ripple. Reduced motion holds the current still. The inlaid frame stays in both modes.
+
+As the Iris meets the obsidian, its lower rim flattens and the sides widen. The tendrils follow the film. A narrow glint remains when the empty Iris points below the lowest playable shot. This deformation is visual. It adds no interception area and leaves the held orb on its existing path.
+
 ## Outside the shell
 
 Imagine a seed held in the fork of a small tree. Its branches have grown a canopy of overlapping smoky quartz scales. Seen from the side, the edges lift and curl over one another. Light escapes through the thin edges. The centers catch cool sky reflections and retain the dark color of the stone.
@@ -33,7 +39,7 @@ Your seed is felt through the timing of light in the periphery. Keep the center 
 
 ### Blue up close
 
-Face Amber and look down. Blue is anchored 0.68 m into the court from the eye position. The bud and its pool of light fade into view between 31° and 49° below level. At about 60° the blue folds fill the center of the phone. Turning away leaves the seed in place.
+Face Amber and look down. Blue is anchored 0.68 m into the court from the eye position. The bud, its roots and the light on the stone stay in the world at every camera angle. At a shallow tilt the tip of the bud enters the bottom of the frame. At about 60° the blue folds fill the center of the phone. Turning away leaves the seed in place.
 
 The roots catch the returning light of a block. A damaged sector makes the bud contract briefly. While holding a fireball, light runs outward along the roots nearest the Iris. Breach, rest and reset share the other seeds’ timing. Try looking down during a two-ball rally and check that the upper edge warning stays legible.
 

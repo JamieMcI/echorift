@@ -1,3 +1,4 @@
+import { pressFilm } from './groundFilm'
 import * as THREE from 'three'
 import { BALL_COLORS, SEATS, type FourCorners } from '../sim/fourCorners'
 import { COURT, FORTRESS } from '../tuning'
@@ -9,6 +10,7 @@ import { irisMotion, tendrilMotion } from './irisMotion'
 const vertexShader = `
   varying vec2 local;
   uniform float radius, pull, cup, orbRadius, clearance, recoil, strain, time;
+  ${pressFilm}
   void main() {
     local = uv*2.-1.;
     float r = length(local);
@@ -19,7 +21,7 @@ const vertexShader = `
     float envelope = 1.-smoothstep(orbRadius*.84/radius, 1., r);
     float tremor = strain*.014*sin(time*29.+local.x*8.)*sin(r*11.);
     float z = cup*bowl*envelope + (.36*pull+tremor-.21*recoil)*(1.-r*r);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position.xy,z,1.);
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pressed(position.xy),z*(1.-sink),1.);
   }
 `
 
@@ -85,6 +87,7 @@ export function createLens(radius: number, seat: number) {
   const size = new THREE.Vector2()
   const background = { value: local ? new THREE.FramebufferTexture(1, 1) : null }
   const uniforms = {
+    press: { value: 0 }, sink: { value: 0 },
     background, size: { value: size }, tint: { value: new THREE.Color(SEATS[seat].color) },
     fire: { value: new THREE.Color() }, clearance: { value: FORTRESS.orbClearance },
     radius: { value: radius }, orbRadius: { value: 0 }, cup: { value: 0 }, charge: { value: 0 }, strain: { value: 0 },
@@ -115,8 +118,12 @@ export function createLens(radius: number, seat: number) {
     }
   }
 
-  function update(corner: FourCorners['corners'][number], elapsed: number, reduced: boolean, instability: number) {
+  function update(corner: FourCorners['corners'][number], elapsed: number, reduced: boolean, instability: number, press: number, sink: number) {
+    uniforms.sink.value = sink
+    uniforms.press.value = press
     if (tendrils && membrane) {
+      tendrils.mesh.material.uniforms.press.value = press
+      tendrils.mesh.material.uniforms.sink.value = sink
       const cover = tendrils.update(corner,elapsed,reduced)
       membrane.update(cover,reduced ? 0 : elapsed)
     }

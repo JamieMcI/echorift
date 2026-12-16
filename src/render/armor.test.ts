@@ -43,19 +43,18 @@ describe('Living Seed', () => {
     expect(visible()).toBe(intact)
   })
 
-  it('reveals Blue below the eye, contracts on damage and stays anchored while turning', () => {
+  it('keeps Blue present below the eye, contracts on damage and stays anchored while turning', () => {
     const shell = armor(0)
     const blue = createFourCorners().corners[0]
     const seed = shell.core.children[0]
     shell.update(lifeAt(0,blue,3),0)
-    expect(seed.visible).toBe(false)
-    shell.update(lifeAt(0,blue,3),1)
+    expect(shell.core.children[1].visible).toBe(true)
     expect(seed.visible).toBe(true)
     expect(seed.position.y).toBeLessThan(.5)
     const { x,z } = seed.position
     const width = seed.scale.x
     blue.brokenAt.set(4,2.84)
-    shell.update(lifeAt(0,blue,3),1,75)
+    shell.update(lifeAt(0,blue,3),75)
     expect(seed.scale.x).toBeLessThan(width)
     expect(seed.position).toMatchObject({ x,z })
     expect(lifeAt(0,blue,3,true).contraction).toBe(0)

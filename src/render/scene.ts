@@ -3,6 +3,7 @@ import type { Quat } from '../quat'
 import { cameraQuaternion, quatMultiply } from '../quat'
 import { SEATS, type FourCorners } from '../sim/fourCorners'
 import { EYE_HEIGHT, HORIZONTAL_FOV_DEG, MAX_PIXEL_RATIO } from '../tuning'
+import { visualAim } from './irisMotion'
 import { createFourCornersView } from './fourCornersView'
 import { verticalFovDegrees } from './fov'
 
@@ -77,7 +78,7 @@ export function createView(stage: HTMLElement, effects = {
       charged = full
       lastGrip = grip
       lastImpact = match.impact
-      matchView.update(match, camera, effects)
+      matchView.update(match, camera, effects, visualAim(match, headingDeg, pitchDeg))
       renderer.render(matchView.scene, camera)
     },
   }

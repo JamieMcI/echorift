@@ -36,11 +36,14 @@ const fragmentShader = `
   void main() {
     float r = length(local);
     float a = atan(local.y,local.x+.00001);
-    float drift = time*.62;
-    float tension = sin(a*5.+drift)+.48*sin(a*9.-drift*1.7);
+    float drift = time*1.18;
+    // A slow traveling fold just inside the fixed interception boundary.
+    float tension = .62*sin(a*3.+drift)+.38*sin(a*2.-drift*1.43);
+    float slack = motion*(1.-cup);
     float tremor = strain*sin(time*28.+a*6.+r*11.);
-    float edge = .958 + .014*motion*tension + .022*tremor;
-    float film = thread(r-edge,.016);
+    float edge = .958 - .035*slack + (.014*motion+.052*slack)*tension + .022*tremor;
+    float film = thread(r-edge,.016+.01*slack);
+    float sheen = thread(r-edge,.068)*slack;
     float rim = smoothstep(.979,.996,r);
     vec3 pearl = .55+.45*cos(vec3(.3,2.6,4.5)+a*3.+drift+tension*.54);
     vec3 glass = mix(tint,pearl,.54);
@@ -54,13 +57,13 @@ const fragmentShader = `
     float shoulder = cup*thread(r-(.38+.185*charge+.012*tension),.055);
     float wave = pulse*thread(r-(.1+progress*1.17),.065);
     vec3 sap = mix(glass,fire,.83*cup);
-    vec3 light = glass*(.24*film+.24*pow(r,12.)+.76*rim);
+    vec3 light = glass*((.24+.36*slack)*film+.12*sheen+.15*pow(r,12.)+.69*rim);
     light += sap*vessels*(.095+cup*(.11+.41*flow+.23*charge));
     light += fire*shoulder*(.14+.13*charge) + mix(glass,fire,.35)*wave*.23;
     light += glass*strain*(.12+.10*tremor)*smoothstep(.52,1.,r);
     #ifdef LOCAL_IRIS
       vec2 uv = gl_FragCoord.xy/size;
-      float distortion = .011+.013*cup+.019*shoulder+.022*wave*motion+.014*tremor;
+      float distortion = .004+.016*sheen+.02*cup+.019*shoulder+.022*wave*motion+.014*tremor;
       vec2 bend = local*(1.-r*r)*distortion*smoothstep(.13,.6,r);
       vec3 image = texture2D(background,uv+bend*vec2(1.,size.x/size.y)).rgb;
       gl_FragColor = vec4(image+light+vec3(.004,.012,.022),1.);

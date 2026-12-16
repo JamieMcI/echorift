@@ -1,7 +1,17 @@
 import { chargeRatio } from '../sim/charge'
-import type { FourCorners } from '../sim/fourCorners'
+import { protectedAim, SEATS, type FourCorners } from '../sim/fourCorners'
 
 type Corner = FourCorners['corners'][number]
+// The camera may turn between fixed steps. Give the Iris, filaments and
+// held orb the same pose for this draw without advancing the simulation.
+export function visualAim(match: FourCorners, heading: number, pitch: number): Corner {
+  const blue = match.corners[0]
+  const aim = protectedAim(0, SEATS[0].heading + heading)
+  const elevation = match.elevated ? pitch : 0
+  if (blue.aim === aim && blue.pitch === elevation) return blue
+  return { ...blue, aim, pitch: elevation }
+}
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n))
 const smooth = (n: number) => n*n*(3-2*n)
 

@@ -148,11 +148,12 @@ export function createFourCornersView() {
 
   return {
     scene,
-    update(state: FourCorners, camera: THREE.Camera, effects: { instability: number }) {
+    update(state: FourCorners, camera: THREE.Camera, effects: { instability: number },
+      blue: FourCorners['corners'][number]) {
       environment.update(camera, state.corners.map(c => c.alive), state.elapsed)
       const threat = threatFor(state, 0)
       seats.forEach(({ tiles, armor, shield, iris }, index) => {
-        const corner = state.corners[index]!
+        const corner = index === 0 ? blue : state.corners[index]!
         const aim = direction(corner.aim)
         const pitch = state.elevated ? corner.pitch : 0
         const climb = degToRad(pitch)
@@ -185,7 +186,8 @@ export function createFourCornersView() {
       const items = state.balls.map((ball) => ({
         ball, p: ball.p, y: ball.y ?? ALT, scale: 1, glow: 0.66,
       }))
-      state.corners.forEach(({ held, aim, pitch }, i) => {
+      state.corners.forEach((corner, i) => {
+        const { held, aim, pitch } = i === 0 ? blue : corner
         if (!held) return
         const center = SEATS[i]!.center
         const forward = direction(aim)

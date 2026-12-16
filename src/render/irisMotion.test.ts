@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFourCorners, direction, SEATS, stepFourCorners } from '../sim/fourCorners'
-import { irisMotion } from './irisMotion'
+import { irisMotion, visualAim } from './irisMotion'
 
 const input = { aim: 0, armed: true, grip: true, release: false }
 function arrival(armed = true) {
@@ -14,6 +14,27 @@ function arrival(armed = true) {
 }
 
 describe('Iris', () => {
+  it('tracks a turn between simulation steps without moving the simulated grip', () => {
+    const match = arrival()
+    match.elevated = true
+    const forward = SEATS[0].heading
+    const left = visualAim(match,356,12)
+    const right = visualAim(match,4,-8)
+    expect(left.aim).toBeCloseTo(forward-4)
+    expect(right.aim).toBeCloseTo(forward+4)
+    expect(right.pitch).toBe(-8)
+    expect(left.held).toBe(match.corners[0].held)
+    expect(match.corners[0].aim).toBe(forward)
+    expect(match.corners[0].pitch).toBe(0)
+  })
+
+  it('respects the rim stops and planar flight when the camera looks beyond them', () => {
+    const match = createFourCorners()
+    expect(visualAim(match,93,20).aim).toBe(SEATS[0].heading+80)
+    expect(visualAim(match,-120,-20).aim).toBe(SEATS[0].heading-80)
+    expect(visualAim(match,30,20).pitch).toBe(0)
+  })
+
   it('cups the orb, then strains only past full charge using match time', () => {
     const match = arrival()
     const corner = match.corners[0]

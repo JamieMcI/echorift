@@ -14,11 +14,11 @@ The [Obsidian Court revision](https://github.com/JamieMcI/echorift/commit/3c264c
 | Glass | A local honeycomb ripple in the ball's color for about half a second on the struck wall or ceiling | The precise plane of impact. Keep the rest of the pane quiet |
 | Plateau | Rough fractured basalt flush with the court, occasional obsidian shards, dim embers, fading gold seams and contact shadows | The court belongs to a landscape in every direction |
 | Horizon | Three distant monoliths, smoky slate ridges, burnt sienna and dusty rose at dusk | Stable landmarks when looking away |
-| Sky | A stationary black eclipse with an ivory-gold corona, low drifting smoke and clear charcoal overhead | Scale and time. Avoid star grids, small moving lights and discs the size of the Iris |
+| Sky | Low drifting smoke above the ridges and clear charcoal overhead | Scale and time. Avoid star grids, small moving lights and discs the size of the Iris |
 
 ## Where the court ends
 
-The eclipse sits 35° left of Amber and 32° above the horizon. Its 34° diameter spans twice the Iris. The stationary corona gives a bearing when turning back toward the court. Keep the sky above it quiet. Reserve strong color for living organisms and fireballs.
+Keep the sky clear during ordinary play so the Iris and fireballs stand out. Reserve strong color for living organisms and fireballs.
 
 With Height on, the ceiling shows itself through the rippled reflection of a nearby fireball. The reflection converges on the ball at contact. Only the impact reveals the honeycomb. Reduced motion holds the ripple texture still. The bronze frame stays in both modes.
 

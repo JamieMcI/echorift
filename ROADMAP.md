@@ -46,7 +46,7 @@ Does the loss of precision make you want to let go while still giving you contro
 
 ### Silent trial — Volcanic dusk
 
-The persistent honeycomb competed with the scales. The aurora and high clouds made the crown hard to read. Face Amber, turn 35° left and lift the Iris toward the eclipse. Can you distinguish both silhouettes immediately? Track a ceiling bank, then look straight up and return to Amber. Check that the reflection remains legible, the sky stays quiet and a threatened scale still catches your eye. Repeat with Height off.
+The persistent honeycomb competed with the scales. The aurora and high clouds made the crown hard to read. The fixed eclipse drew attention away from the ball. Face Amber, turn 35° left and lift the Iris into the clear sky. Track a ceiling bank, then look straight up and return to Amber. Check that the reflection remains legible, the sky stays quiet and a threatened scale still catches your eye. Repeat with Height off.
 
 ### Silent trial — Court boundaries
 
@@ -66,7 +66,7 @@ Face Amber and block the opener. Watch for filaments around 4.5 seconds, then in
 
 **Proposed.** Can the ear lead the turn? Follow the [listening trials](SOUND.md#listening-trials). Deliver one spatial ball, one bank and mute first. Compare identical rallies in silence, with headphones and briefly with the picture hidden. Test wrist-only versus head-and-phone turns.
 
-Add the held voice and a second free ball before introducing a quartet of seeds. If players can follow a ball but lose it when the music enters, simplify the mix. Try an opt-in eclipse only after repeatable blind saves. Keep silent play available.
+Add the held voice and a second free ball before introducing a quartet of seeds. If players can follow a ball but lose it when the music enters, simplify the mix. After repeatable blind saves, try an opt-in eclipse that appears briefly to signal a blackout. Keep silent play available.
 
 ## 5. The Duel
 
